@@ -24,13 +24,13 @@ ALLOWED_ORIGINS = [
 ARTIFACTS_DIR = BACKEND_ROOT / "app" / "artifacts"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash").strip()
 GEMINI_EXTRACT_MODEL = os.getenv("GEMINI_EXTRACT_MODEL", "gemini-3.5-flash-lite").strip()
 GEMINI_FALLBACK_MODELS = [
     m.strip()
     for m in os.getenv(
         "GEMINI_FALLBACK_MODELS",
-        "gemini-4-hydrogen,gemini-3.5-flash-lite,gemini-helium",
+        "gemini-3.5-flash,gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-2.5-flash,gemini-4-hydrogen,gemini-helium",
     ).split(",")
     if m.strip()
 ]

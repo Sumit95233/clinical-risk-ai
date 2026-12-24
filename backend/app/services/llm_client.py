@@ -21,7 +21,7 @@ def generate_with_fallback(
     client = genai.Client(
         api_key=GEMINI_API_KEY,
         http_options=types.HttpOptions(
-            timeout=timeout_ms,
+            timeout=max(int(timeout_ms), 12000),
             retry_options=types.HttpRetryOptions(attempts=1),
         ),
     )
@@ -50,4 +50,12 @@ def generate_with_fallback(
                 continue
             raise
 
-    raise RuntimeError(f"All Gemini models unavailable: {last_error}")
+    err_str = str(last_error or "")
+    if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str or "quota" in err_str.lower():
+        raise RuntimeError(
+            "AI free-tier daily quota is temporarily exhausted across all configured models. "
+            "Please wait for quota reset or update GEMINI_API_KEY in backend/.env."
+        )
+    raise RuntimeError(
+        "AI service is temporarily busy across all fallback models. Please try again in a few seconds."
+    )
