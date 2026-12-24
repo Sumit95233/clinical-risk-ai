@@ -10,13 +10,61 @@ from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.report_analysis import ReportAnalysis
 from app.models.user import User
-from app.schemas.chat import ChatAnalyzeResponse, ReportHistoryItem
+from app.schemas.chat import ChatAnalyzeResponse, ReportHistoryItem, TranscribeResponse
 from app.services.chat_agent import analyze_symptoms_and_report
 from app.services.report_parser import ALLOWED_MIME_TYPES
+from app.services.transcriber import ALLOWED_AUDIO_MIME_TYPES, transcribe_audio_clip
 
 router = APIRouter(prefix="/chat", tags=["Chat & Lab Reports"])
 
 MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
+MAX_AUDIO_BYTES = 12 * 1024 * 1024  # Up to ~12 MB voice clip
+
+
+def _resolve_audio_mime(upload: UploadFile) -> str:
+    content_type = (upload.content_type or "").split(";", 1)[0].strip().lower()
+    if content_type in ALLOWED_AUDIO_MIME_TYPES:
+        return content_type
+    if upload.filename:
+        guessed, _ = mimetypes.guess_type(upload.filename)
+        if guessed and guessed.lower() in ALLOWED_AUDIO_MIME_TYPES:
+            return guessed.lower()
+    return content_type or "audio/webm"
+
+
+@router.post("/transcribe", response_model=TranscribeResponse)
+async def chat_transcribe(
+    audio: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),  # noqa: ARG001
+):
+    mime_type = _resolve_audio_mime(audio)
+    if mime_type not in ALLOWED_AUDIO_MIME_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Unsupported audio format: {mime_type}. "
+                "Supported: WebM, OGG, MP4/M4A, WAV, MP3, AAC, FLAC."
+            ),
+        )
+
+    data = await audio.read(MAX_AUDIO_BYTES + 1)
+    if len(data) > MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="Audio clip exceeds 12 MB limit.")
+    if not data:
+        raise HTTPException(status_code=400, detail="Audio clip is empty.")
+
+    try:
+        return await run_in_threadpool(transcribe_audio_clip, data, mime_type)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except genai_errors.APIError as exc:
+        code = getattr(exc, "code", None)
+        detail = getattr(exc, "message", None) or str(exc)
+        status = code if isinstance(code, int) and 400 <= code < 600 else 502
+        raise HTTPException(
+            status_code=status,
+            detail=f"Audio transcription error ({code or 'unknown'}): {detail}",
+        ) from exc
 
 
 def _resolve_mime_type(upload: UploadFile) -> str | None:

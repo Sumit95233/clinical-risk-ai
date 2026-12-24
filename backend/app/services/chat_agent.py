@@ -46,8 +46,9 @@ ALLOWED_STATUS = {"normal", "borderline", "low", "high", "critical"}
 ALLOWED_LIKELIHOOD = {"high", "moderate", "low"}
 
 LANGUAGE_LABELS = {
-    "auto": "the same language the user used (English, Hindi, Hinglish, or any regional language)",
+    "auto": "the same language the user spoke or wrote (automatically match ANY language worldwide)",
     "en-IN": "simple, easy-to-understand English",
+    "en-US": "simple, easy-to-understand English",
     "hi-IN": "simple everyday Hindi in Devanagari script (सरल हिन्दी)",
     "hinglish": "simple friendly Hinglish (Hindi words written in Roman/English letters)",
     "bn-IN": "simple everyday Bengali in Bengali script (সহজ বাংলা)",
@@ -58,7 +59,39 @@ LANGUAGE_LABELS = {
     "pa-IN": "simple everyday Punjabi in Gurmukhi script (ਆਸਾਨ ਪੰਜਾਬੀ)",
     "kn-IN": "simple everyday Kannada in Kannada script (ಸರಳ ಕನ್ನಡ)",
     "ml-IN": "simple everyday Malayalam in Malayalam script (ലളിതമായ മലയാളം)",
+    "or-IN": "simple everyday Odia in Odia script (ସରଳ ଓଡ଼ିଆ)",
+    "as-IN": "simple everyday Assamese in Assamese script (সহজ অসমীয়া)",
     "ur-IN": "simple everyday Urdu in Urdu script (آسان اردو)",
+    "ne-NP": "simple everyday Nepali in Devanagari script (सरल नेपाली)",
+    "si-LK": "simple everyday Sinhala",
+    "es-ES": "simple everyday Spanish (Español)",
+    "fr-FR": "simple everyday French (Français)",
+    "de-DE": "simple everyday German (Deutsch)",
+    "pt-BR": "simple everyday Portuguese (Português)",
+    "it-IT": "simple everyday Italian (Italiano)",
+    "nl-NL": "simple everyday Dutch (Nederlands)",
+    "pl-PL": "simple everyday Polish (Polski)",
+    "ru-RU": "simple everyday Russian (Русский)",
+    "uk-UA": "simple everyday Ukrainian (Українська)",
+    "tr-TR": "simple everyday Turkish (Türkçe)",
+    "ar-SA": "simple everyday Arabic (العربية)",
+    "fa-IR": "simple everyday Persian / Farsi (فارسی)",
+    "he-IL": "simple everyday Hebrew (עברית)",
+    "zh-CN": "simple everyday Simplified Chinese (简体中文)",
+    "zh-TW": "simple everyday Traditional Chinese (繁體中文)",
+    "ja-JP": "simple everyday Japanese (日本語)",
+    "ko-KR": "simple everyday Korean (한국어)",
+    "vi-VN": "simple everyday Vietnamese (Tiếng Việt)",
+    "th-TH": "simple everyday Thai (ภาษาไทย)",
+    "id-ID": "simple everyday Indonesian (Bahasa Indonesia)",
+    "ms-MY": "simple everyday Malay (Bahasa Melayu)",
+    "tl-PH": "simple everyday Filipino / Tagalog",
+    "sw-KE": "simple everyday Swahili (Kiswahili)",
+    "el-GR": "simple everyday Greek (Ελληνικά)",
+    "sv-SE": "simple everyday Swedish (Svenska)",
+    "ro-RO": "simple everyday Romanian (Română)",
+    "cs-CZ": "simple everyday Czech (Čeština)",
+    "hu-HU": "simple everyday Hungarian (Magyar)",
 }
 
 CLINICAL_REPORT_SYSTEM = """You are a senior clinical decision-support and accessible voice-first medical report interpretation assistant inside an Explainable Clinical Risk AI platform.
@@ -355,7 +388,10 @@ def analyze_symptoms_and_report(
     ]
 
     lang_key = (language or "auto").strip()
-    lang_instruction = LANGUAGE_LABELS.get(lang_key, LANGUAGE_LABELS["auto"])
+    if lang_key in LANGUAGE_LABELS:
+        lang_instruction = LANGUAGE_LABELS[lang_key]
+    else:
+        lang_instruction = f"simple, everyday language corresponding to locale '{lang_key}' (clear and jargon-free)"
 
     context_prompt = (
         f"REQUIRED RESPONSE LANGUAGE: {lang_instruction}\n"

@@ -78,6 +78,13 @@ class ChatAnalyzeResponse(BaseModel):
     disclaimer: str
 
 
+class TranscribeResponse(BaseModel):
+    transcript: str
+    detected_language: str = "Unknown"
+    detected_bcp47: str = "en-US"
+    model_used: str = "none"
+
+
 class ReportHistoryItem(BaseModel):
     id: int
     file_name: str | None = None
