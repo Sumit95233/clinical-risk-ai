@@ -1,43 +1,32 @@
 # Clinical Risk AI
 
-Explainable multi-disease clinical risk prediction platform powered by Platt-calibrated gradient boosted models, per-patient SHAP explanations, FastAPI, React + Vite, and Gemini AI symptom & lab report triage.
+Explainable multi-disease clinical risk prediction and multimodal lab report triage platform powered by Platt-calibrated gradient boosted models, per-patient SHAP explanations, FastAPI, React + Vite, JWT authentication, and Gemini AI.
 
-> **Educational Prototype:** Risk scores are generated from public research datasets and are not a medical diagnosis. Always consult a qualified healthcare professional.
+> **Educational Prototype:** Risk scores, possible conditions, and medication guidance are educational only—not a confirmed medical diagnosis or prescription. Always consult a qualified doctor or pharmacist.
 
 ## Features
 
+- **User Authentication & Private History**
+  - Register, sign in, and manage optional patient profile (`age`, `sex`, which auto-fill screening forms).
+  - Passwords hashed with `scrypt` (random salt); stateless HMAC-SHA256 Bearer tokens.
+  - All predictions and lab report analyses are strictly isolated per authenticated user.
+- **Industry-Level Lab Report Analyzer (PDF / Image + Symptoms)**
+  - Drag-and-drop upload for CBC, Lipid, KFT, HbA1c, LFT, or Urine reports (PDF, JPG, PNG, WebP up to 5 MB).
+  - Structured clinical report dashboard:
+    - **Urgency triage banner** (`routine`, `soon`, `urgent`, `emergency`)
+    - **Possible conditions** with likelihood tier, clinical reasoning, and supporting markers
+    - **Lab biomarkers table** sorted abnormal-first with reference ranges & plain-language meaning
+    - **Auto-triggered calibrated ML + SHAP assessments** when enough vitals are extracted
+    - **Precautions & lifestyle guidance**
+    - **Educational medication guidance** (OTC supportive care vs Rx classes commonly evaluated, with safety disclaimer)
+    - **Recommended follow-up tests, specialists, & red flags**
+    - **Print / Export PDF** report view
+  - Bilingual / multilingual support (English, Hindi, Hinglish).
 - **Multi-Disease Calibrated ML Models**
   - **Heart Disease** (`XGBoost`, calibrated) — UCI Heart dataset (302 unique rows)
-  - **Diabetes** (`LightGBM`, calibrated) — Pima Indians Diabetes dataset (768 rows, zero-as-missing clinical imputation)
+  - **Diabetes** (`LightGBM`, calibrated) — Pima Indians Diabetes dataset (768 rows, zero-as-missing imputation)
   - **Chronic Kidney Disease** (`XGBoost`, calibrated) — UCI CKD dataset (400 rows; note near-separable test AUC of `1.0`)
-- **Per-Patient SHAP Explainability** — Diverging horizontal bar chart highlighting which patient values push risk higher or lower.
-- **AI Symptom & Lab Report Chat** — Describe symptoms (English, Hindi, or Hinglish) or upload PDF/JPG/PNG/WebP lab reports (up to 5 MB). When enough vitals are extracted, the matching ML + SHAP models trigger automatically.
-- **Prediction History** — Persistent history (SQLite locally, PostgreSQL via `DATABASE_URL` in production) with disease filtering, expandable SHAP factors, and deletion.
-
-## Repository Structure
-
-```text
-clinical-risk-ai/
-├── backend/
-│   ├── app/
-│   │   ├── api/v1/          # health, predict, history, chat endpoints
-│   │   ├── artifacts/       # Joblib model artifacts & feature_metadata.json
-│   │   ├── core/            # Config and SQLAlchemy database setup
-│   │   ├── models/          # PredictionRecord ORM model
-│   │   ├── schemas/         # Pydantic request/response schemas
-│   │   └── services/        # Model loader, predictor, SHAP explainer, Gemini chat
-│   └── requirements.txt
-├── frontend/
-│   ├── src/
-│   │   ├── api/             # Axios client
-│   │   ├── components/      # Navbar, RiskGauge, ShapChart
-│   │   └── pages/           # Home, Predict, ChatAssistant, History
-│   └── package.json
-├── ml/
-│   ├── artifacts/           # Trained artifacts mirrored to backend/app/artifacts/
-│   └── src/                 # Preprocessing, training, and evaluation scripts
-└── render.yaml              # Render deployment blueprint for backend API
-```
+- **Unified History** — Filterable ML prediction records (with expandable SHAP charts) and saved Lab Report analyses (with expandable full structured reports).
 
 ## Model Metrics (Held-Out Test Split, Calibrated)
 
@@ -59,11 +48,13 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-Optional environment variables in `backend/.env`:
+Environment variables in `backend/.env`:
 
 ```env
 DATABASE_URL=                       # Empty falls back to local SQLite (local_dev.db)
 ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+JWT_SECRET=generate_a_long_random_secret
+TOKEN_EXPIRE_HOURS=72
 GEMINI_API_KEY=your_key_here
 GEMINI_MODEL=gemini-4-hydrogen
 GEMINI_EXTRACT_MODEL=gemini-3.5-flash-lite
@@ -79,25 +70,23 @@ npm install
 npm run dev
 ```
 
-Create `frontend/.env` (or copy from `frontend/.env.example`):
-
-```env
-VITE_API_BASE_URL=http://127.0.0.1:8000
-```
-
-### 3. ML Evaluation
-
-```powershell
-cd ml
-.\.venv\Scripts\python.exe src\evaluate.py
-```
-
 ## API Endpoints
 
+### Public
 - `GET /api/v1/health` — API health, DB connectivity, loaded models
 - `GET /api/v1/predict/metadata` — Model metadata, feature bounds, metrics
 - `GET /api/v1/predict/features/{disease}` — Feature specs for `heart`, `diabetes`, or `kidney`
-- `POST /api/v1/predict/{disease}` — Run calibrated prediction + SHAP explanation
-- `GET /api/v1/history?disease=&limit=20` — List saved assessments
-- `DELETE /api/v1/history/{record_id}` — Delete a saved assessment
-- `POST /api/v1/chat/analyze` — Multipart (`message`, optional `report` file) symptom & report analysis
+
+### Authentication
+- `POST /api/v1/auth/register` — Create user account & return Bearer token
+- `POST /api/v1/auth/login` — Authenticate user & return Bearer token
+- `GET /api/v1/auth/me` — Fetch current user profile
+- `PATCH /api/v1/auth/me` — Update `name`, `age`, or `sex`
+
+### Protected (Bearer Token Required)
+- `POST /api/v1/predict/{disease}` — Run calibrated prediction + SHAP explanation (saved to user)
+- `GET /api/v1/history?disease=&limit=50` — List user's saved ML assessments
+- `DELETE /api/v1/history/{record_id}` — Delete user's saved ML assessment
+- `POST /api/v1/chat/analyze` — Multipart (`message`, optional `report`) structured clinical analysis + auto-ML
+- `GET /api/v1/chat/history?limit=30` — List user's saved lab report analyses
+- `DELETE /api/v1/chat/history/{analysis_id}` — Delete user's saved lab report analysis
