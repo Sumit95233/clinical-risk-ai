@@ -12,18 +12,21 @@ import {
   Loader2,
   Lock,
   Mail,
+  MessageCircle,
   Mic,
   Phone,
   ShieldCheck,
+  Sparkles,
   Stethoscope,
   User,
 } from "lucide-react";
 import { loginUser, registerUser } from "../api/client";
-import HeartOrbitCanvas from "./HeartOrbitCanvas";
 
+const CONTACT_NAME = "Sumit Raj";
 const CONTACT_EMAIL = "Sumitrajslm2018@gmail.com";
 const CONTACT_PHONE_HREF = "+919523334322";
 const CONTACT_PHONE_DISPLAY = "+91 95233 34322";
+const WHATSAPP_URL = "https://wa.me/919523334322";
 
 const SHOWCASE_TABS = [
   { id: "report", label: "Report Reader", icon: FileText },
@@ -70,7 +73,7 @@ export default function AuthPage({
   const [activeShowcase, setActiveShowcase] = useState("report");
   const [pauseCycle, setPauseCycle] = useState(false);
   const cardRef = useRef(null);
-  const heartTiltRef = useRef(null);
+  const heroLayerRef = useRef(null);
 
   const isSignup = mode === "signup";
   const strength = getPasswordStrength(password);
@@ -85,11 +88,11 @@ export default function AuthPage({
   }, [pauseCycle]);
 
   function handleScenePointerMove(e) {
-    const layer = heartTiltRef.current;
+    const layer = heroLayerRef.current;
     if (!layer) return;
-    const nx = e.clientX / Math.max(window.innerWidth, 1) - 0.5;
-    const ny = e.clientY / Math.max(window.innerHeight, 1) - 0.5;
-    layer.style.transform = `perspective(1200px) translate3d(${(nx * -12).toFixed(1)}px, ${(ny * -10).toFixed(1)}px, 0) rotateY(${(nx * 14).toFixed(2)}deg) rotateX(${(ny * -9).toFixed(2)}deg)`;
+    const x = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * -18;
+    const y = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * -12;
+    layer.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
   }
 
   function handleCardPointerMove(e) {
@@ -144,59 +147,91 @@ export default function AuthPage({
       onPointerMove={handleScenePointerMove}
       className="auth-full-shell relative flex min-h-screen w-full flex-col justify-between overflow-x-hidden text-white"
     >
-      {/* SILKY VELVET BACKDROP — ZERO BANDING, UNIFIED LIGHTING */}
+      {/* CINEMATIC FULL-BLEED FROSTED-GLASS HEART STAGE */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div
+          ref={heroLayerRef}
+          className="absolute -inset-6 transition-transform duration-500 ease-out"
+        >
+          <img
+            src="/hero-clinical.jpg"
+            alt=""
+            aria-hidden="true"
+            className="animate-slow-breathe h-full w-full object-cover object-[56%_48%] opacity-90 sm:object-[54%_50%]"
+          />
+        </div>
+
+        {/* Editorial lighting scrims — keep the glass heart razor clear between columns */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#02080d]/92 via-[#02080d]/30 to-[#02080d]/72" />
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#02080d]/80 via-[#02080d]/25 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#02080d]/95 via-[#02080d]/45 to-transparent" />
         <div className="auth-grain absolute inset-0" />
 
-        {/* Whisper-light ambient horizon heartbeat wave */}
+        {/* Whisper-light animated ECG heartbeat horizon line */}
         <svg
-          className="absolute bottom-[50px] left-0 right-0 h-12 w-full opacity-22"
+          className="absolute bottom-[58px] left-0 right-0 h-14 w-full opacity-30"
           viewBox="0 0 1440 80"
           fill="none"
           preserveAspectRatio="none"
         >
           <path
             className="animate-ecg"
-            d="M0 44 H300 L318 44 L330 24 L344 64 L358 14 L372 56 L386 44 H702 L720 44 L732 24 L746 64 L760 14 L774 56 L788 44 H1440"
+            d="M0 44 H280 L300 44 L314 22 L330 66 L346 12 L362 56 L378 44 H760 L780 44 L794 26 L810 62 L826 16 L842 54 L858 44 H1440"
             stroke="url(#ecgWarm)"
-            strokeWidth="1.25"
+            strokeWidth="1.4"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <defs>
             <linearGradient id="ecgWarm" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#2dd4bf" stopOpacity="0" />
-              <stop offset="30%" stopColor="#5eead4" stopOpacity="0.55" />
-              <stop offset="52%" stopColor="#fb9276" stopOpacity="0.72" />
-              <stop offset="76%" stopColor="#38bdf8" stopOpacity="0.45" />
+              <stop offset="28%" stopColor="#5eead4" stopOpacity="0.7" />
+              <stop offset="56%" stopColor="#fb9276" stopOpacity="0.85" />
+              <stop offset="84%" stopColor="#38bdf8" stopOpacity="0.55" />
               <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
             </linearGradient>
           </defs>
         </svg>
       </div>
 
-      {/* CLEAN, MINIMAL TOP BRAND HEADER */}
-      <header className="relative z-10 mx-auto flex w-full max-w-[1520px] items-center justify-between px-6 pb-1 pt-5 sm:px-10 lg:px-12">
+      {/* MINIMAL, CONFIDENT TOP BAR */}
+      <header className="relative z-10 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 px-6 pb-2 pt-5 sm:px-10 lg:px-14">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-300 via-cyan-300 to-[#fda88a] text-slate-950 shadow-[0_0_32px_rgba(94,234,212,0.38)]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-300 via-cyan-300 to-[#fda88a] text-slate-950 shadow-[0_0_32px_rgba(94,234,212,0.35)]">
             <Stethoscope className="h-5 w-5 stroke-[2.3]" />
           </span>
           <div>
             <p className="text-[16px] font-extrabold leading-tight tracking-tight text-white">
               Clinical Risk AI
             </p>
-            <p className="text-[10px] font-medium tracking-[0.08em] text-slate-300/75">
+            <p className="text-[10px] font-medium tracking-[0.06em] text-slate-300/80">
               INTELLIGENT CARE · EVERY LANGUAGE
             </p>
           </div>
         </div>
+
+        <div className="flex items-center gap-2.5">
+          <a
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="hidden items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-medium text-slate-200 backdrop-blur-xl transition hover:border-emerald-300/45 hover:bg-emerald-400/10 hover:text-white sm:inline-flex"
+          >
+            <MessageCircle className="h-3.5 w-3.5 text-emerald-300" />
+            <span>Connect with Sumit</span>
+          </a>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#fda88a]/25 bg-[#fda88a]/[0.08] px-3 py-1.5 text-[11px] font-semibold text-[#fed7c5] backdrop-blur-xl">
+            <Sparkles className="h-3.5 w-3.5 text-[#fda88a]" />
+            <span>v2.0</span>
+          </span>
+        </div>
       </header>
 
-      {/* TRUE 3-COLUMN GRID — HEART SITS 100% UNOBSCURED IN THE CENTER SPOTLIGHT */}
-      <main className="relative z-10 mx-auto grid w-full max-w-[1520px] flex-1 items-center gap-8 px-6 py-4 sm:px-10 lg:grid-cols-[minmax(320px,1.02fr)_minmax(300px,0.96fr)_minmax(340px,0.88fr)] lg:gap-4 lg:px-12 lg:py-2 xl:gap-8">
-        {/* LEFT COLUMN: HUMAN HEADLINE + INTERACTIVE PREVIEW */}
+      {/* MAIN STAGE — BREATHING CENTER LEFT OPEN SO GLASS HEART SHINES */}
+      <main className="relative z-10 mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-10 px-6 py-6 sm:px-10 lg:grid-cols-[1.05fr_0.45fr_0.9fr] lg:gap-4 lg:px-14 lg:py-4">
+        {/* LEFT COLUMN: HUMAN STORY + COMPACT INTERACTIVE PREVIEW */}
         <section className="flex flex-col justify-center space-y-6">
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/14 bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-medium text-slate-100 backdrop-blur-xl">
+          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/14 bg-black/30 px-3.5 py-1.5 text-[11px] font-medium text-slate-100 backdrop-blur-xl">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#fb9276] opacity-70" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[#fb9276]" />
@@ -205,30 +240,30 @@ export default function AuthPage({
           </div>
 
           <div className="space-y-4">
-            <h1 className="text-[40px] font-extrabold leading-[1.02] tracking-[-0.035em] text-white sm:text-[52px] xl:text-[62px]">
+            <h1 className="text-[42px] font-extrabold leading-[1.02] tracking-[-0.035em] text-white sm:text-[54px] xl:text-[64px]">
               Your health,
               <span className="mt-0.5 block">
-                <span className="font-editorial bg-gradient-to-r from-[#fed7c5] via-[#99f6e4] to-cyan-200 bg-clip-text pr-2.5 text-[50px] font-normal italic leading-[0.95] tracking-normal text-transparent sm:text-[62px] xl:text-[74px]">
+                <span className="font-editorial pr-2.5 text-[52px] font-normal italic leading-[0.95] tracking-normal bg-gradient-to-r from-[#fed7c5] via-[#99f6e4] to-cyan-200 bg-clip-text text-transparent sm:text-[64px] xl:text-[78px]">
                   clearly
                 </span>
                 understood.
               </span>
             </h1>
 
-            <p className="max-w-[420px] text-[14px] leading-[1.68] text-slate-200/85 sm:text-[14.5px]">
+            <p className="max-w-[440px] text-[14px] leading-[1.68] text-slate-200/85 sm:text-[15px]">
               Upload a lab report photo or speak naturally in your own language.
               Get calm, plain-language insights, early heart, sugar &amp; kidney
               screening, and safe next steps in seconds.
             </p>
           </div>
 
-          {/* Interactive 3-Tab Product Moment Card — matching obsidian crystal glass */}
+          {/* Interactive 3-Tab Product Moment Card (compact so the heart breathes freely) */}
           <div
             onMouseEnter={() => setPauseCycle(true)}
             onMouseLeave={() => setPauseCycle(false)}
-            className="max-w-[420px] overflow-hidden rounded-2xl border border-white/[0.09] bg-[#040a10]/50 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)] backdrop-blur-2xl"
+            className="max-w-[430px] overflow-hidden rounded-2xl border border-white/12 bg-[#040d14]/65 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-2xl"
           >
-            <div className="flex items-center gap-1 border-b border-white/[0.07] bg-white/[0.02] p-1.5">
+            <div className="flex items-center gap-1 border-b border-white/[0.08] bg-white/[0.025] p-1.5">
               {SHOWCASE_TABS.map(({ id, label, icon: Icon }) => {
                 const active = activeShowcase === id;
                 return (
@@ -236,9 +271,9 @@ export default function AuthPage({
                     key={id}
                     type="button"
                     onClick={() => setActiveShowcase(id)}
-                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-[11px] font-medium transition ${
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition ${
                       active
-                        ? "bg-white/[0.09] text-white ring-1 ring-white/10"
+                        ? "bg-white/[0.11] text-white shadow-sm ring-1 ring-white/15"
                         : "text-slate-400 hover:text-slate-200"
                     }`}
                   >
@@ -249,21 +284,22 @@ export default function AuthPage({
               })}
             </div>
 
-            <div className="relative min-h-[112px] p-4">
+            <div className="relative min-h-[118px] p-4">
               {activeShowcase === "report" && (
-                <div key="report" className="relative animate-fade-up space-y-2.5">
+                <div key="report" className="relative animate-fade-up space-y-2.5 overflow-hidden">
+                  <div className="animate-scan-beam pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-transparent via-teal-300/20 to-transparent" />
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="font-medium text-slate-300">HbA1c · Fasting Sugar · Creatinine</span>
-                    <span className="rounded-full border border-[#fb9276]/30 bg-[#fb9276]/12 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#fed7c5]">
+                    <span className="rounded-full border border-[#fb9276]/35 bg-[#fb9276]/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#fed7c5]">
                       2 Flagged
                     </span>
                   </div>
-                  <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2.5">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-teal-400/15 text-teal-300">
-                      <Check className="h-3.5 w-3.5" />
+                  <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-400/15 text-teal-300">
+                      <Check className="h-4 w-4" />
                     </span>
                     <p className="text-[11.5px] leading-snug text-slate-200">
-                      Blood sugar looks elevated (<strong className="text-white">8.1%</strong>). Cut refined sugar, stay hydrated &amp; review HbA1c with your doctor.
+                      Blood sugar looks elevated (<strong className="text-white">8.1%</strong>). Cut refined sugar, stay hydrated &amp; discuss HbA1c review with your doctor.
                     </p>
                   </div>
                 </div>
@@ -332,53 +368,19 @@ export default function AuthPage({
           </div>
         </section>
 
-        {/* CENTER COLUMN: MONUMENTAL TRANSPARENT 3D GLASS HEART — CLEAN & PURE */}
-        <section
-          aria-hidden="true"
-          className="relative flex h-[340px] w-full items-center justify-center sm:h-[430px] lg:h-[min(78vh,630px)]"
-        >
-          <div
-            ref={heartTiltRef}
-            className="relative flex h-full w-full items-center justify-center transition-transform duration-300 ease-out"
-            style={{ transformStyle: "preserve-3d" }}
-          >
-            {/* Subtle ambient light pool grounding the floating heart */}
-            <div
-              className="pointer-events-none absolute bottom-3 h-10 w-[56%] rounded-full blur-2xl"
-              style={{
-                background:
-                  "radial-gradient(ellipse at center, rgba(94,234,212,0.22) 0%, rgba(251,146,118,0.12) 48%, transparent 80%)",
-              }}
-            />
-
-            {/* Pure transparent 3D frosted-glass heart (only its own photorealistic arcs) */}
-            <div className="animate-heart-3d relative z-10 flex h-full w-full items-center justify-center">
-              <div className="animate-heart-beat relative flex h-full w-full items-center justify-center">
-                <img
-                  src="/hero-heart-blend.png"
-                  alt=""
-                  className="pointer-events-none h-full w-auto max-w-[116%] select-none object-contain"
-                />
-              </div>
-            </div>
-
-            {/* Restrained warm core pulse + sparse rising embers (no tangled rings) */}
-            <div className="pointer-events-none absolute -inset-x-[10%] -inset-y-[4%] z-20 mix-blend-screen">
-              <HeartOrbitCanvas />
-            </div>
-          </div>
-        </section>
+        {/* CENTER BREATHING WINDOW FOR THE SCULPTURAL FROSTED-GLASS HEART */}
+        <div className="hidden lg:block" aria-hidden="true" />
 
         {/* RIGHT COLUMN: JEWEL-LIKE FROSTED GLASS AUTH CARD */}
         <section className="flex w-full justify-center lg:justify-end">
-          <div className="auth-card-shell w-full max-w-[396px] animate-fade-up">
+          <div className="auth-card-shell w-full max-w-[420px] animate-fade-up">
             <div
               ref={cardRef}
               onPointerMove={handleCardPointerMove}
-              className="auth-card-inner p-6 sm:p-7"
+              className="auth-card-inner p-7 sm:p-8"
             >
               {/* Luminous warm-to-cool top specular hairline */}
-              <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#fed7c5]/75 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#fed7c5]/70 to-transparent" />
 
               {notice && (
                 <div className="mb-4 rounded-xl border border-teal-400/30 bg-teal-500/10 px-3.5 py-2.5 text-xs font-medium text-teal-100">
@@ -386,11 +388,11 @@ export default function AuthPage({
                 </div>
               )}
 
-              {/* Crisp neutral glass Segmented Switcher */}
-              <div className="relative grid w-full grid-cols-2 rounded-xl border border-white/[0.08] bg-black/35 p-1">
+              {/* Smooth Sliding Segmented Switcher */}
+              <div className="relative grid w-full grid-cols-2 rounded-xl border border-white/10 bg-black/45 p-1">
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white/[0.11] shadow-sm ring-1 ring-white/15 transition-transform duration-300 ease-out ${
+                  className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-gradient-to-r from-teal-400/25 via-cyan-400/18 to-[#fda88a]/20 shadow-sm ring-1 ring-white/20 transition-transform duration-300 ease-out ${
                     isSignup ? "translate-x-full" : "translate-x-0"
                   }`}
                 />
@@ -421,7 +423,7 @@ export default function AuthPage({
               </div>
 
               <div className="mt-6">
-                <h2 className="text-[26px] font-extrabold tracking-tight text-white">
+                <h2 className="text-[28px] font-extrabold tracking-tight text-white">
                   {isSignup ? "Begin your journey" : "Welcome back"}
                 </h2>
                 <p className="mt-1 text-[13px] leading-relaxed text-slate-300/75">
@@ -431,7 +433,7 @@ export default function AuthPage({
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                 {isSignup && (
                   <label className="block">
                     <span className="mb-1.5 block text-xs font-semibold text-slate-200/90">
@@ -558,7 +560,7 @@ export default function AuthPage({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="btn-shimmer relative mt-1 flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#f4f7f9] px-4 py-3.5 text-sm font-bold text-[#041016] shadow-[0_14px_34px_-12px_rgba(255,255,255,0.28)] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                  className="btn-shimmer relative mt-1 flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#f8f4f0] via-[#b8f7ec] to-teal-300 px-4 py-3.5 text-sm font-extrabold text-slate-950 shadow-[0_14px_38px_-10px_rgba(153,246,228,0.5)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {loading ? (
                     <>
@@ -606,15 +608,26 @@ export default function AuthPage({
         </section>
       </main>
 
-      {/* WHISPER-CLEAN SEAMLESS FOOTER — MELTS INTO CANVAS */}
-      <footer className="relative z-10 border-t border-white/[0.06] bg-transparent">
-        <div className="mx-auto flex w-full max-w-[1520px] flex-col items-start justify-between gap-2.5 px-6 py-3.5 sm:px-10 md:flex-row md:items-center lg:px-12">
+      {/* SEAMLESS GLASS FOOTER — HUMAN IDENTITY & ONE-TAP CONNECT */}
+      <footer className="relative z-10 border-t border-white/[0.08] bg-[#02070c]/55 backdrop-blur-xl">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-3 px-6 py-3.5 sm:px-10 md:flex-row md:items-center lg:px-14">
           <p className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-300/80" />
             Educational AI health companion — always confirm diagnoses with a qualified doctor.
           </p>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px]">
+            <div className="inline-flex items-center gap-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#fda88a] to-teal-300 text-[10px] font-extrabold text-slate-950 shadow-[0_0_16px_rgba(253,168,138,0.3)]">
+                SR
+              </span>
+              <span className="text-slate-400">
+                Crafted by <strong className="font-semibold text-white">{CONTACT_NAME}</strong>
+              </span>
+            </div>
+
+            <span className="hidden h-3.5 w-px bg-white/12 sm:inline-block" />
+
             <div className="inline-flex items-center gap-1">
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
@@ -662,6 +675,16 @@ export default function AuthPage({
                 )}
               </button>
             </div>
+
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-200 transition hover:border-emerald-300/50 hover:bg-emerald-400/20 hover:text-white"
+            >
+              <MessageCircle className="h-3 w-3" />
+              WhatsApp
+            </a>
           </div>
         </div>
       </footer>
