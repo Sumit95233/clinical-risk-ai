@@ -144,46 +144,31 @@ export default function AuthPage({
       onPointerMove={handleScenePointerMove}
       className="auth-full-shell relative flex min-h-screen w-full flex-col justify-between overflow-x-hidden text-white"
     >
-      {/* DEEP ATMOSPHERIC BACKDROP & AMBIENT HORIZON PULSE */}
+      {/* SILKY VELVET BACKDROP — ZERO BANDING, UNIFIED LIGHTING */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute left-1/2 top-1/2 h-[82vh] w-[82vh] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-90"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(251,146,118,0.13) 0%, rgba(20,184,166,0.12) 38%, rgba(56,189,248,0.05) 60%, transparent 74%)",
-          }}
-        />
-        <div
-          className="absolute -left-32 -top-32 h-[540px] w-[540px] rounded-full opacity-60 blur-[120px]"
-          style={{ background: "rgba(13, 148, 136, 0.2)" }}
-        />
-        <div
-          className="absolute -bottom-32 -right-24 h-[520px] w-[520px] rounded-full opacity-55 blur-[130px]"
-          style={{ background: "rgba(56, 189, 248, 0.16)" }}
-        />
         <div className="auth-grain absolute inset-0" />
 
-        {/* Subtle ECG heartbeat horizon line */}
+        {/* Whisper-light ambient horizon heartbeat wave */}
         <svg
-          className="absolute bottom-[54px] left-0 right-0 h-14 w-full opacity-35"
+          className="absolute bottom-[50px] left-0 right-0 h-12 w-full opacity-22"
           viewBox="0 0 1440 80"
           fill="none"
           preserveAspectRatio="none"
         >
           <path
             className="animate-ecg"
-            d="M0 44 H280 L300 44 L314 22 L330 66 L346 12 L362 56 L378 44 H700 L720 44 L734 24 L750 64 L766 14 L782 56 L798 44 H1440"
+            d="M0 44 H300 L318 44 L330 24 L344 64 L358 14 L372 56 L386 44 H702 L720 44 L732 24 L746 64 L760 14 L774 56 L788 44 H1440"
             stroke="url(#ecgWarm)"
-            strokeWidth="1.5"
+            strokeWidth="1.25"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <defs>
             <linearGradient id="ecgWarm" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#2dd4bf" stopOpacity="0" />
-              <stop offset="28%" stopColor="#5eead4" stopOpacity="0.72" />
-              <stop offset="52%" stopColor="#fb9276" stopOpacity="0.9" />
-              <stop offset="80%" stopColor="#38bdf8" stopOpacity="0.6" />
+              <stop offset="30%" stopColor="#5eead4" stopOpacity="0.55" />
+              <stop offset="52%" stopColor="#fb9276" stopOpacity="0.72" />
+              <stop offset="76%" stopColor="#38bdf8" stopOpacity="0.45" />
               <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
             </linearGradient>
           </defs>
@@ -237,13 +222,13 @@ export default function AuthPage({
             </p>
           </div>
 
-          {/* Interactive 3-Tab Product Moment Card */}
+          {/* Interactive 3-Tab Product Moment Card — matching obsidian crystal glass */}
           <div
             onMouseEnter={() => setPauseCycle(true)}
             onMouseLeave={() => setPauseCycle(false)}
-            className="max-w-[420px] overflow-hidden rounded-2xl border border-white/12 bg-[#040d14]/70 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-2xl"
+            className="max-w-[420px] overflow-hidden rounded-2xl border border-white/[0.09] bg-[#040a10]/50 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)] backdrop-blur-2xl"
           >
-            <div className="flex items-center gap-1 border-b border-white/[0.08] bg-white/[0.025] p-1.5">
+            <div className="flex items-center gap-1 border-b border-white/[0.07] bg-white/[0.02] p-1.5">
               {SHOWCASE_TABS.map(({ id, label, icon: Icon }) => {
                 const active = activeShowcase === id;
                 return (
@@ -251,9 +236,9 @@ export default function AuthPage({
                     key={id}
                     type="button"
                     onClick={() => setActiveShowcase(id)}
-                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-[11px] font-semibold transition ${
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-[11px] font-medium transition ${
                       active
-                        ? "bg-white/[0.11] text-white shadow-sm ring-1 ring-white/15"
+                        ? "bg-white/[0.09] text-white ring-1 ring-white/10"
                         : "text-slate-400 hover:text-slate-200"
                     }`}
                   >
@@ -264,22 +249,21 @@ export default function AuthPage({
               })}
             </div>
 
-            <div className="relative min-h-[116px] p-4">
+            <div className="relative min-h-[112px] p-4">
               {activeShowcase === "report" && (
-                <div key="report" className="relative animate-fade-up space-y-2.5 overflow-hidden">
-                  <div className="animate-scan-beam pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-transparent via-teal-300/20 to-transparent" />
+                <div key="report" className="relative animate-fade-up space-y-2.5">
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="font-medium text-slate-300">HbA1c · Fasting Sugar · Creatinine</span>
-                    <span className="rounded-full border border-[#fb9276]/35 bg-[#fb9276]/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#fed7c5]">
+                    <span className="rounded-full border border-[#fb9276]/30 bg-[#fb9276]/12 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#fed7c5]">
                       2 Flagged
                     </span>
                   </div>
-                  <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-400/15 text-teal-300">
-                      <Check className="h-4 w-4" />
+                  <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2.5">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-teal-400/15 text-teal-300">
+                      <Check className="h-3.5 w-3.5" />
                     </span>
                     <p className="text-[11.5px] leading-snug text-slate-200">
-                      Blood sugar looks elevated (<strong className="text-white">8.1%</strong>). Cut refined sugar, stay hydrated &amp; discuss HbA1c review with your doctor.
+                      Blood sugar looks elevated (<strong className="text-white">8.1%</strong>). Cut refined sugar, stay hydrated &amp; review HbA1c with your doctor.
                     </p>
                   </div>
                 </div>
@@ -348,29 +332,38 @@ export default function AuthPage({
           </div>
         </section>
 
-        {/* CENTER COLUMN: 100% SEAMLESS TRANSPARENT 3D ROTATING HEART CENTERPIECE */}
+        {/* CENTER COLUMN: MONUMENTAL TRANSPARENT 3D GLASS HEART — CLEAN & PURE */}
         <section
           aria-hidden="true"
-          className="relative flex h-[320px] w-full items-center justify-center sm:h-[400px] lg:h-[min(74vh,590px)]"
+          className="relative flex h-[340px] w-full items-center justify-center sm:h-[430px] lg:h-[min(78vh,630px)]"
         >
           <div
             ref={heartTiltRef}
             className="relative flex h-full w-full items-center justify-center transition-transform duration-300 ease-out"
             style={{ transformStyle: "preserve-3d" }}
           >
-            {/* True RGBA transparent 3D frosted-glass heart — zero box, zero seam */}
-            <div className="animate-heart-3d relative flex h-full w-full items-center justify-center">
+            {/* Subtle ambient light pool grounding the floating heart */}
+            <div
+              className="pointer-events-none absolute bottom-3 h-10 w-[56%] rounded-full blur-2xl"
+              style={{
+                background:
+                  "radial-gradient(ellipse at center, rgba(94,234,212,0.22) 0%, rgba(251,146,118,0.12) 48%, transparent 80%)",
+              }}
+            />
+
+            {/* Pure transparent 3D frosted-glass heart (only its own photorealistic arcs) */}
+            <div className="animate-heart-3d relative z-10 flex h-full w-full items-center justify-center">
               <div className="animate-heart-beat relative flex h-full w-full items-center justify-center">
                 <img
                   src="/hero-heart-blend.png"
                   alt=""
-                  className="pointer-events-none h-[96%] w-auto max-w-full select-none object-contain drop-shadow-[0_0_55px_rgba(45,212,191,0.22)] drop-shadow-[0_0_90px_rgba(251,146,118,0.18)]"
+                  className="pointer-events-none h-full w-auto max-w-[116%] select-none object-contain"
                 />
               </div>
             </div>
 
-            {/* Live 60fps 3D gyroscopic orbital rings, comets & lub-dub sonar pulses */}
-            <div className="pointer-events-none absolute -inset-x-[12%] -inset-y-[6%] mix-blend-screen">
+            {/* Restrained warm core pulse + sparse rising embers (no tangled rings) */}
+            <div className="pointer-events-none absolute -inset-x-[10%] -inset-y-[4%] z-20 mix-blend-screen">
               <HeartOrbitCanvas />
             </div>
           </div>
@@ -393,11 +386,11 @@ export default function AuthPage({
                 </div>
               )}
 
-              {/* Smooth Sliding Segmented Switcher */}
-              <div className="relative grid w-full grid-cols-2 rounded-xl border border-white/10 bg-black/45 p-1">
+              {/* Crisp neutral glass Segmented Switcher */}
+              <div className="relative grid w-full grid-cols-2 rounded-xl border border-white/[0.08] bg-black/35 p-1">
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-gradient-to-r from-teal-400/25 via-cyan-400/18 to-[#fda88a]/20 shadow-sm ring-1 ring-white/20 transition-transform duration-300 ease-out ${
+                  className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white/[0.11] shadow-sm ring-1 ring-white/15 transition-transform duration-300 ease-out ${
                     isSignup ? "translate-x-full" : "translate-x-0"
                   }`}
                 />
@@ -565,7 +558,7 @@ export default function AuthPage({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="btn-shimmer relative mt-1 flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#f8f4f0] via-[#b8f7ec] to-teal-300 px-4 py-3.5 text-sm font-extrabold text-slate-950 shadow-[0_14px_38px_-10px_rgba(153,246,228,0.5)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="btn-shimmer relative mt-1 flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#f4f7f9] px-4 py-3.5 text-sm font-bold text-[#041016] shadow-[0_14px_34px_-12px_rgba(255,255,255,0.28)] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {loading ? (
                     <>
@@ -613,8 +606,8 @@ export default function AuthPage({
         </section>
       </main>
 
-      {/* CLEAN, SEAMLESS GLASS FOOTER — EMAIL & PHONE BLENDED */}
-      <footer className="relative z-10 border-t border-white/[0.08] bg-[#02070c]/55 backdrop-blur-xl">
+      {/* WHISPER-CLEAN SEAMLESS FOOTER — MELTS INTO CANVAS */}
+      <footer className="relative z-10 border-t border-white/[0.06] bg-transparent">
         <div className="mx-auto flex w-full max-w-[1520px] flex-col items-start justify-between gap-2.5 px-6 py-3.5 sm:px-10 md:flex-row md:items-center lg:px-12">
           <p className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-300/80" />

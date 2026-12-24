@@ -35,53 +35,51 @@
   }
 }
 
-/* Full-bleed unified obsidian-emerald canvas seamlessly hugging the transparent 3D heart */
+/* Ultra-smooth OLED velvet obsidian canvas (zero banding circles) */
 .auth-full-shell {
   background:
-    radial-gradient(ellipse 56% 52% at 50% 48%, rgba(25, 118, 128, 0.22), transparent 68%),
-    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(251, 146, 118, 0.11), transparent 66%),
-    radial-gradient(ellipse 65% 55% at 10% 14%, rgba(20, 184, 166, 0.14), transparent 62%),
-    radial-gradient(ellipse 60% 55% at 92% 86%, rgba(56, 189, 248, 0.14), transparent 62%),
-    linear-gradient(145deg, #02080f 0%, #04131c 48%, #020911 100%);
+    radial-gradient(ellipse 68% 62% at 50% 48%, rgba(16, 78, 86, 0.28) 0%, rgba(7, 34, 42, 0.14) 44%, transparent 78%),
+    radial-gradient(ellipse 46% 42% at 50% 50%, rgba(245, 138, 110, 0.08) 0%, transparent 72%),
+    radial-gradient(ellipse 60% 50% at 8% 12%, rgba(20, 184, 166, 0.09) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 50% at 94% 88%, rgba(56, 189, 248, 0.08) 0%, transparent 70%),
+    linear-gradient(155deg, #02070c 0%, #030e15 52%, #02060b 100%);
 }
 
-/* Harmonized warm rose-gold + pearl-teal frosted glass card */
+/* Museum-grade obsidian crystal glass auth card */
 .auth-card-shell {
   position: relative;
-  border-radius: 1.75rem;
+  border-radius: 1.5rem;
   padding: 1px;
   background: linear-gradient(
-    148deg,
-    rgba(253, 186, 156, 0.34) 0%,
-    rgba(255, 255, 255, 0.1) 34%,
-    rgba(94, 234, 212, 0.24) 72%,
-    rgba(125, 211, 252, 0.34) 100%
+    165deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.07) 40%,
+    rgba(94, 234, 212, 0.14) 80%,
+    rgba(253, 186, 156, 0.16) 100%
   );
   box-shadow:
-    0 36px 96px -24px rgba(0, 0, 0, 0.88),
-    0 0 80px -36px rgba(251, 146, 118, 0.24),
-    0 0 60px -32px rgba(45, 212, 191, 0.28);
+    0 32px 84px -20px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .auth-card-inner {
   position: relative;
   overflow: hidden;
-  border-radius: calc(1.75rem - 1px);
+  border-radius: calc(1.5rem - 1px);
   background:
     radial-gradient(
-      380px circle at var(--mx, 50%) var(--my, 0%),
-      rgba(94, 234, 212, 0.12),
-      rgba(253, 186, 156, 0.04) 42%,
-      transparent 70%
+      340px circle at var(--mx, 50%) var(--my, 0%),
+      rgba(255, 255, 255, 0.06),
+      transparent 68%
     ),
     linear-gradient(
-      172deg,
-      rgba(9, 20, 29, 0.72) 0%,
-      rgba(4, 11, 18, 0.84) 100%
+      175deg,
+      rgba(6, 14, 21, 0.62) 0%,
+      rgba(3, 8, 13, 0.72) 100%
     );
-  backdrop-filter: blur(28px) saturate(135%);
-  -webkit-backdrop-filter: blur(28px) saturate(135%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(32px) saturate(145%);
+  -webkit-backdrop-filter: blur(32px) saturate(145%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .font-editorial {
@@ -90,44 +88,44 @@
 
 @keyframes heartFloat3D {
   0%, 100% {
-    transform: perspective(1100px) rotateY(-14deg) rotateX(4deg) rotateZ(-2.2deg) scale(1.0);
+    transform: perspective(1200px) rotateY(-12deg) rotateX(3deg) rotateZ(-1.8deg) translateY(0px);
   }
   25% {
-    transform: perspective(1100px) rotateY(-2deg) rotateX(-2.5deg) rotateZ(0.8deg) scale(1.035);
+    transform: perspective(1200px) rotateY(-2deg) rotateX(-2deg) rotateZ(0.6deg) translateY(-6px);
   }
   50% {
-    transform: perspective(1100px) rotateY(14deg) rotateX(3.5deg) rotateZ(2.4deg) scale(1.01);
+    transform: perspective(1200px) rotateY(12deg) rotateX(3deg) rotateZ(1.8deg) translateY(-2px);
   }
   75% {
-    transform: perspective(1100px) rotateY(2deg) rotateX(-3.2deg) rotateZ(-0.6deg) scale(1.04);
+    transform: perspective(1200px) rotateY(2deg) rotateX(-2.5deg) rotateZ(-0.5deg) translateY(4px);
   }
 }
 
 @keyframes heartLubDub {
   0%, 100% {
     transform: scale(1);
-    filter: brightness(1) saturate(1.04);
+    filter: brightness(1) saturate(1.05);
   }
   12% {
-    transform: scale(1.048);
-    filter: brightness(1.16) saturate(1.16);
+    transform: scale(1.036);
+    filter: brightness(1.12) saturate(1.14);
   }
   22% {
-    transform: scale(1.01);
-    filter: brightness(1.04) saturate(1.06);
+    transform: scale(1.008);
+    filter: brightness(1.03) saturate(1.06);
   }
   32% {
-    transform: scale(1.032);
-    filter: brightness(1.12) saturate(1.12);
+    transform: scale(1.024);
+    filter: brightness(1.09) saturate(1.1);
   }
   48% {
     transform: scale(1);
-    filter: brightness(1) saturate(1.04);
+    filter: brightness(1) saturate(1.05);
   }
 }
 
 .animate-heart-3d {
-  animation: heartFloat3D 14s ease-in-out infinite;
+  animation: heartFloat3D 16s ease-in-out infinite;
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -170,7 +168,7 @@
 }
 
 .auth-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
 }
 
 .auth-input:-webkit-autofill,
