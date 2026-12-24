@@ -86,6 +86,12 @@ export const deleteHistory = (id) =>
   api.delete(`/api/v1/history/${id}`).then((r) => r.data);
 
 // AI Report Analyzer, Voice Care & Chat endpoints (auth required)
+export const transcribeAudio = (audioBlob, filename = "voice.webm") => {
+  const formData = new FormData();
+  formData.append("audio", audioBlob, filename);
+  return api.post("/api/v1/chat/transcribe", formData).then((r) => r.data);
+};
+
 export const analyzeChat = (message, file = null, language = "auto") => {
   const formData = new FormData();
   formData.append("message", message);

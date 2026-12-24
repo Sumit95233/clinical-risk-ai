@@ -10,9 +10,10 @@ Explainable multi-disease clinical risk prediction and multimodal lab report tri
   - Register, sign in, and manage optional patient profile (`age`, `sex`, which auto-fill screening forms).
   - Passwords hashed with `scrypt` (random salt); stateless HMAC-SHA256 Bearer tokens.
   - All predictions and lab report analyses are strictly isolated per authenticated user.
-- **Accessible Multilingual Voice Care (Built for Low-Literacy Users)**
-  - **12+ Languages**: Hindi (`hi-IN`), Hinglish, English (`en-IN`), Bengali, Tamil, Telugu, Marathi, Gujarati, Punjabi, Kannada, Malayalam, Urdu.
-  - **Two-Way Voice Assistant**: Live Web Speech API voice input with animated pulse orb + Gemini-generated jargon-free `voice_script` read aloud via Text-to-Speech (with Auto-Speak & Slow/Normal speed toggle).
+- **Accessible Global Voice Care (Built for Everyone, Including Low-Literacy Users)**
+  - **45+ World Languages** searchable website & response language selector in the Navbar (`Auto`, English, Hindi, Hinglish, Bengali, Tamil, Telugu, Marathi, Gujarati, Punjabi, Kannada, Malayalam, Odia, Assamese, Urdu, Nepali, Sinhala, Spanish, French, German, Portuguese, Italian, Dutch, Polish, Russian, Ukrainian, Turkish, Arabic, Persian, Hebrew, Chinese, Japanese, Korean, Vietnamese, Thai, Indonesian, Malay, Filipino, Swahili, Greek, Swedish, Romanian, Czech, Hungarian).
+  - **High-Accuracy Gemini Multimodal Audio STT (`POST /api/v1/chat/transcribe`)**: Real `MediaRecorder` audio capture + live `AudioContext` waveform visualizer — auto-detects **100+ spoken languages & accents** with zero manual voice-language selection and preserves medical terms & numbers accurately (e.g. `102°F`, `HbA1c 8.1%`).
+  - **Jargon-Free Spoken Replies (`voice_script`)**: Text-to-Speech playback with Auto-Speak & Slow/Normal speed toggle.
   - **Visual Symptom Icon Picker**: Tap large emoji/icon cards (no reading or typing required) + one-tap mobile camera report capture (`capture="environment"`).
   - **Family & Emergency Support**: One-tap WhatsApp share, Copy summary, Print/PDF export, and prominent `108 / 112` emergency call banner for urgent cases.
 - **Full Dark Obsidian-Teal Glass UI** — Full-bleed edge-to-edge login screen with interactive 60fps 3D DNA double helix `<canvas>` animation, plus cohesive dark frosted glass across Overview, Voice Care, Report Analyzer, Risk Predict, and History.

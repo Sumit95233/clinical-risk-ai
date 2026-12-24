@@ -11,10 +11,11 @@ import {
   UploadCloud,
   X,
 } from "lucide-react";
-import { analyzeChat } from "../api/client";
+import { analyzeChat, transcribeAudio } from "../api/client";
 import ClinicalReportCard from "../components/ClinicalReportCard";
 import { getLanguageConfig } from "../data/languages";
-import { createRecognizer, isSpeechRecognitionSupported, stopSpeaking } from "../utils/speech";
+import { isMediaRecorderSupported, startAudioSession } from "../utils/audioRecorder";
+import { stopSpeaking } from "../utils/speech";
 
 const ALLOWED_TYPES = new Set([
   "application/pdf",
@@ -57,11 +58,12 @@ export default function ChatAssistant({ language = "hinglish" }) {
   const [previewUrl, setPreviewUrl] = useState("");
   const [dragActive, setDragActive] = useState(false);
   const [listening, setListening] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [stageIdx, setStageIdx] = useState(0);
   const [error, setError] = useState("");
   const fileRef = useRef(null);
-  const recRef = useRef(null);
+  const sessionRef = useRef(null);
 
   useEffect(() => {
     if (!previewUrl) return;
@@ -78,11 +80,7 @@ export default function ChatAssistant({ language = "hinglish" }) {
 
   useEffect(() => {
     return () => {
-      try {
-        recRef.current?.stop();
-      } catch {
-        // ignore
-      }
+      sessionRef.current?.cancel();
       stopSpeaking();
     };
   }, []);
@@ -108,32 +106,41 @@ export default function ChatAssistant({ language = "hinglish" }) {
     if (fileRef.current) fileRef.current.value = "";
   }
 
-  function toggleMic() {
+  async function toggleMic() {
+    if (transcribing) return;
     if (listening) {
-      try {
-        recRef.current?.stop();
-      } catch {
-        // ignore
-      }
       setListening(false);
+      setTranscribing(true);
+      setError("");
+      try {
+        const audio = await sessionRef.current?.stop();
+        sessionRef.current = null;
+        if (audio?.blob && audio.blob.size >= 400) {
+          const res = await transcribeAudio(audio.blob, audio.filename);
+          if (res.transcript?.trim()) {
+            setInput((prev) =>
+              prev.trim() ? `${prev.trim()} ${res.transcript.trim()}` : res.transcript.trim()
+            );
+          }
+        }
+      } catch {
+        setError("Voice transcription failed. Please try again.");
+      } finally {
+        setTranscribing(false);
+      }
       return;
     }
-    if (!isSpeechRecognitionSupported()) {
-      setError("Voice input requires Chrome / Edge browser.");
+
+    if (!isMediaRecorderSupported()) {
+      setError("Microphone recording is not supported in this browser.");
       return;
     }
-    const rec = createRecognizer({
-      lang: langCfg.speechLang,
-      onFinal: (chunk) => setInput((prev) => (prev ? `${prev} ${chunk}` : chunk)),
-      onError: () => setListening(false),
-      onEnd: () => setListening(false),
-    });
-    if (!rec) return;
-    recRef.current = rec;
     try {
-      rec.start();
+      setError("");
+      sessionRef.current = await startAudioSession();
       setListening(true);
     } catch {
+      setError("Microphone permission denied.");
       setListening(false);
     }
   }
@@ -201,7 +208,7 @@ export default function ChatAssistant({ language = "hinglish" }) {
             </p>
           </div>
           <span className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-teal-200">
-            12+ Languages + Audio
+            45+ World Languages + AI Voice
           </span>
         </div>
 
@@ -288,15 +295,22 @@ export default function ChatAssistant({ language = "hinglish" }) {
         >
           <button
             type="button"
+            disabled={transcribing}
             onClick={toggleMic}
-            title="Speak symptoms"
+            title="Speak in any language (Gemini AI auto-detect STT)"
             className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition ${
               listening
                 ? "border-rose-400 bg-rose-500 text-white shadow-[0_0_20px_rgba(244,63,94,0.5)]"
                 : "border-white/15 bg-black/35 text-teal-300 hover:border-teal-400/50 hover:bg-teal-500/15"
             }`}
           >
-            {listening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+            {transcribing ? (
+              <Loader2 className="h-5 w-5 animate-spin text-cyan-300" />
+            ) : listening ? (
+              <MicOff className="h-5 w-5" />
+            ) : (
+              <Mic className="h-5 w-5" />
+            )}
           </button>
 
           <input

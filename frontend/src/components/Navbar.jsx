@@ -1,14 +1,13 @@
 import {
   Activity,
   FileSearch,
-  Globe2,
   History,
   Home,
   LogOut,
   Mic,
   Stethoscope,
 } from "lucide-react";
-import { LANGUAGES } from "../data/languages";
+import LanguagePicker from "./LanguagePicker";
 
 const NAV_ITEMS = [
   { id: "home", label: "Overview", icon: Home },
@@ -89,22 +88,7 @@ export default function Navbar({
         </nav>
 
         <div className="flex items-center gap-2">
-          {/* Global Language Switcher */}
-          <label className="relative hidden items-center rounded-xl border border-white/10 bg-white/[0.04] px-2 py-1.5 text-[11px] font-semibold text-slate-200 sm:flex">
-            <Globe2 className="mr-1.5 h-3.5 w-3.5 text-teal-300" />
-            <select
-              value={language}
-              onChange={(e) => onLanguageChange(e.target.value)}
-              aria-label="Select language"
-              className="bg-transparent pr-1 text-[11px] font-bold text-white outline-none"
-            >
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code} className="bg-slate-900 text-white">
-                  {l.nativeName} ({l.short})
-                </option>
-              ))}
-            </select>
-          </label>
+          <LanguagePicker value={language} onChange={onLanguageChange} />
 
           <div className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-semibold text-slate-300 xl:flex">
             <span className={`h-2 w-2 rounded-full ${statusDot}`} />

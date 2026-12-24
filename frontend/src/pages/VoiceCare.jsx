@@ -2,35 +2,40 @@ import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Camera,
+  CheckCircle2,
   FileText,
-  Globe2,
   Loader2,
   Mic,
-  MicOff,
   PhoneCall,
   Sparkles,
+  Square,
   Volume2,
   VolumeX,
   X,
 } from "lucide-react";
-import { analyzeChat } from "../api/client";
+import { analyzeChat, transcribeAudio } from "../api/client";
 import ClinicalReportCard from "../components/ClinicalReportCard";
-import { getLanguageConfig, LANGUAGES, SYMPTOM_ICONS } from "../data/languages";
-import {
-  createRecognizer,
-  isSpeechRecognitionSupported,
-  speakText,
-  stopSpeaking,
-} from "../utils/speech";
+import { getLanguageConfig, SYMPTOM_ICONS } from "../data/languages";
+import { isMediaRecorderSupported, startAudioSession } from "../utils/audioRecorder";
+import { speakText, stopSpeaking } from "../utils/speech";
 
-const WAVE_HEIGHTS = [16, 30, 22, 38, 26, 40, 20, 34, 18];
+const DEFAULT_LEVELS = Array.from({ length: 12 }, () => 0.16);
 
-export default function VoiceCare({ language, onLanguageChange }) {
+function formatTimer(sec = 0) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+export default function VoiceCare({ language }) {
   const langCfg = getLanguageConfig(language);
   const [selectedSymptoms, setSelectedSymptoms] = useState([]);
   const [transcript, setTranscript] = useState("");
-  const [interim, setInterim] = useState("");
-  const [listening, setListening] = useState(false);
+  const [detected, setDetected] = useState(null); // { language, bcp47, model }
+  const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const [recSeconds, setRecSeconds] = useState(0);
+  const [levels, setLevels] = useState(DEFAULT_LEVELS);
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [slowVoice, setSlowVoice] = useState(true);
   const [file, setFile] = useState(null);
@@ -38,9 +43,8 @@ export default function VoiceCare({ language, onLanguageChange }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
-  const [speechSupported] = useState(() => isSpeechRecognitionSupported());
 
-  const recRef = useRef(null);
+  const sessionRef = useRef(null);
   const fileRef = useRef(null);
 
   useEffect(() => {
@@ -49,24 +53,26 @@ export default function VoiceCare({ language, onLanguageChange }) {
   }, [previewUrl]);
 
   useEffect(() => {
+    if (!recording) return;
+    const timer = setInterval(() => {
+      setRecSeconds((s) => s + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [recording]);
+
+  useEffect(() => {
     return () => {
-      if (recRef.current) {
-        try {
-          recRef.current.stop();
-        } catch {
-          // ignore
-        }
-      }
+      sessionRef.current?.cancel();
       stopSpeaking();
     };
   }, []);
 
   function toggleSymptom(sym) {
+    const adding = !selectedSymptoms.includes(sym.id);
     setSelectedSymptoms((prev) =>
-      prev.includes(sym.id) ? prev.filter((id) => id !== sym.id) : [...prev, sym.id]
+      adding ? [...prev, sym.id] : prev.filter((id) => id !== sym.id)
     );
-    // Gentle audio confirmation for low-literacy users
-    if (autoSpeak && !selectedSymptoms.includes(sym.id)) {
+    if (autoSpeak && adding) {
       speakText(language === "hi-IN" ? sym.hi : sym.en, {
         lang: langCfg.ttsLang,
         rate: 0.95,
@@ -74,56 +80,66 @@ export default function VoiceCare({ language, onLanguageChange }) {
     }
   }
 
-  function startStopMic() {
-    if (listening) {
+  async function toggleRecording() {
+    if (transcribing) return;
+
+    // Stop & transcribe via Gemini multimodal audio STT
+    if (recording) {
+      setRecording(false);
+      setLevels(DEFAULT_LEVELS);
+      setTranscribing(true);
+      setError("");
       try {
-        recRef.current?.stop();
-      } catch {
-        // ignore
+        const audio = await sessionRef.current?.stop();
+        sessionRef.current = null;
+        if (!audio || !audio.blob || audio.blob.size < 400) {
+          setError("No clear audio captured. Please hold/speak for at least 1–2 seconds.");
+          return;
+        }
+        const res = await transcribeAudio(audio.blob, audio.filename);
+        if (res.transcript?.trim()) {
+          setTranscript((prev) => (prev.trim() ? `${prev.trim()} ${res.transcript.trim()}` : res.transcript.trim()));
+          setDetected({
+            language: res.detected_language,
+            bcp47: res.detected_bcp47,
+            model: res.model_used,
+          });
+        } else {
+          setError("Could not hear clear speech. Please speak a little closer to the mic.");
+        }
+      } catch (err) {
+        const detail = err.response?.data?.detail;
+        setError(
+          typeof detail === "string"
+            ? detail
+            : "Voice transcription failed. Please check backend connection and try again."
+        );
+      } finally {
+        setTranscribing(false);
       }
-      setListening(false);
-      setInterim("");
       return;
     }
 
+    // Start recording
     stopSpeaking();
     setError("");
-    if (!speechSupported) {
+    if (!isMediaRecorderSupported()) {
       setError(
-        "Voice recognition is not supported in this browser. Please use Google Chrome / Edge, or tap the symptom icons below."
+        "Microphone recording is not supported in this browser. Please use Chrome, Edge, or Safari."
       );
       return;
     }
-
-    const rec = createRecognizer({
-      lang: langCfg.speechLang,
-      onInterim: (txt) => setInterim(txt),
-      onFinal: (chunk) => {
-        setTranscript((prev) => (prev ? `${prev} ${chunk}` : chunk));
-      },
-      onError: (code) => {
-        setListening(false);
-        setInterim("");
-        if (code === "not-allowed") {
-          setError("Microphone permission denied. Please allow mic access in your browser.");
-        } else if (code !== "aborted" && code !== "no-speech") {
-          setError(`Voice input error (${code}). You can tap the symptom icons instead.`);
-        }
-      },
-      onEnd: () => {
-        setListening(false);
-        setInterim("");
-      },
-    });
-
-    if (!rec) return;
-    recRef.current = rec;
     try {
-      rec.start();
-      setListening(true);
+      setRecSeconds(0);
+      const session = await startAudioSession({
+        barCount: 12,
+        onLevels: (lvl) => setLevels(lvl),
+      });
+      sessionRef.current = session;
+      setRecording(true);
     } catch {
-      setError("Could not start microphone. Please try again.");
-      setListening(false);
+      setError("Microphone access denied. Please allow microphone permission in your browser.");
+      setRecording(false);
     }
   }
 
@@ -161,13 +177,11 @@ export default function VoiceCare({ language, onLanguageChange }) {
       return;
     }
 
-    if (listening) {
-      try {
-        recRef.current?.stop();
-      } catch {
-        // ignore
-      }
-      setListening(false);
+    if (recording) {
+      sessionRef.current?.cancel();
+      sessionRef.current = null;
+      setRecording(false);
+      setLevels(DEFAULT_LEVELS);
     }
 
     setLoading(true);
@@ -175,7 +189,9 @@ export default function VoiceCare({ language, onLanguageChange }) {
     stopSpeaking();
 
     try {
-      const data = await analyzeChat(combined, file, language);
+      // If user chose "auto" as website language, respond in whatever language Gemini heard
+      const responseLang = language === "auto" && detected?.language ? "auto" : language;
+      const data = await analyzeChat(combined, file, responseLang);
       setResult(data);
 
       const spoken =
@@ -183,10 +199,12 @@ export default function VoiceCare({ language, onLanguageChange }) {
         data?.clinical_report?.summary ||
         data?.reply ||
         "";
+      const ttsLocale =
+        language === "auto" ? detected?.bcp47 || "en-IN" : langCfg.ttsLang;
       if (autoSpeak && spoken) {
         speakText(spoken, {
-          lang: langCfg.ttsLang,
-          rate: slowVoice ? 0.84 : 1.0,
+          lang: ttsLocale,
+          rate: slowVoice ? 0.85 : 1.0,
         });
       }
     } catch (err) {
@@ -202,10 +220,11 @@ export default function VoiceCare({ language, onLanguageChange }) {
   }
 
   const hasInput = Boolean(transcript.trim() || selectedSymptoms.length || file);
+  const effectiveCardLang = language === "auto" ? detected?.bcp47 || "en-IN" : language;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 animate-fade-up">
-      {/* Emergency & Accessibility Header */}
+      {/* Emergency Helpline Bar */}
       <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-400/25 bg-rose-500/10 px-4 py-3 text-xs text-rose-100 backdrop-blur-md">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-500/25 text-rose-300">
@@ -229,16 +248,16 @@ export default function VoiceCare({ language, onLanguageChange }) {
         </div>
       </div>
 
-      {/* Main Voice Hero Card */}
+      {/* Ultra-Clean Voice Hero (ZERO voice-language chip clutter!) */}
       <section className="no-print dark-glass relative overflow-hidden rounded-[28px] p-6 sm:p-8">
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-teal-400/15 blur-[100px]" />
         <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-cyan-500/15 blur-[100px]" />
 
-        {/* Language Picker Strip */}
-        <div className="relative flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-400/10 px-3 py-1 text-xs font-bold text-teal-200">
-            <Globe2 className="h-3.5 w-3.5 text-teal-300" />
-            Choose Your Language (अपनी भाषा चुनें)
+        {/* Clean Top Utility Strip */}
+        <div className="relative flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-400/10 px-3.5 py-1 text-[11px] font-bold text-teal-200">
+            <Sparkles className="h-3.5 w-3.5 text-teal-300" />
+            AI Voice Engine · Auto-detects 100+ Languages & Medical Terms
           </div>
 
           <div className="flex items-center gap-2">
@@ -262,36 +281,15 @@ export default function VoiceCare({ language, onLanguageChange }) {
               onClick={() => setSlowVoice((v) => !v)}
               className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-200 hover:bg-white/10"
             >
-              Speed: {slowVoice ? "Slow (Easy)" : "Normal"}
+              Speed: {slowVoice ? "Slow" : "Normal"}
             </button>
           </div>
         </div>
 
-        <div className="relative mt-3 flex flex-wrap gap-2">
-          {LANGUAGES.map((l) => {
-            const active = language === l.code;
-            return (
-              <button
-                key={l.code}
-                type="button"
-                onClick={() => onLanguageChange(l.code)}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
-                  active
-                    ? "border-teal-400/60 bg-gradient-to-r from-teal-500/30 to-cyan-500/25 text-white shadow-[0_0_20px_rgba(45,212,191,0.2)]"
-                    : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-teal-400/30 hover:bg-white/[0.08]"
-                }`}
-              >
-                {l.nativeName}
-                <span className="ml-1.5 text-[10px] font-medium opacity-70">{l.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Center Voice Orb & Camera CTA */}
-        <div className="relative mt-8 grid items-center gap-8 lg:grid-cols-12">
+        {/* Center Voice Orb & Right Transcript + Icon Picker */}
+        <div className="relative mt-7 grid items-center gap-8 lg:grid-cols-12">
           <div className="flex flex-col items-center text-center lg:col-span-5">
-            <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+            <h2 className="text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
               {langCfg.ui.voiceTitle}
             </h2>
             <p className="mt-2 max-w-sm text-xs leading-relaxed text-slate-300 sm:text-sm">
@@ -299,40 +297,58 @@ export default function VoiceCare({ language, onLanguageChange }) {
             </p>
 
             {/* Giant Pulsing Voice Orb */}
-            <div className="relative my-7 flex h-36 w-36 items-center justify-center">
-              {listening && (
+            <div className="relative my-7 flex h-40 w-40 items-center justify-center">
+              {recording && (
                 <>
-                  <span className="animate-voice-ring absolute inset-0 rounded-full border-2 border-teal-400/70" />
-                  <span className="animate-voice-ring-delay absolute inset-0 rounded-full border-2 border-cyan-400/60" />
+                  <span className="animate-voice-ring absolute inset-0 rounded-full border-2 border-rose-400/70" />
+                  <span className="animate-voice-ring-delay absolute inset-0 rounded-full border-2 border-orange-400/60" />
                 </>
+              )}
+              {transcribing && (
+                <span className="absolute inset-1 rounded-full border-2 border-dashed border-cyan-300/70 animate-spin" />
               )}
               <button
                 type="button"
-                onClick={startStopMic}
+                disabled={transcribing}
+                onClick={toggleRecording}
                 className={`relative flex h-28 w-28 flex-col items-center justify-center rounded-full shadow-2xl transition-all duration-300 ${
-                  listening
-                    ? "scale-105 bg-gradient-to-br from-rose-500 to-orange-500 text-white shadow-[0_0_45px_rgba(244,63,94,0.55)]"
-                    : "bg-gradient-to-br from-teal-400 via-cyan-400 to-emerald-400 text-slate-950 shadow-[0_0_42px_rgba(45,212,191,0.45)] hover:scale-105"
+                  recording
+                    ? "scale-105 bg-gradient-to-br from-rose-500 to-orange-500 text-white shadow-[0_0_50px_rgba(244,63,94,0.6)]"
+                    : transcribing
+                    ? "bg-slate-800 text-cyan-300"
+                    : "bg-gradient-to-br from-teal-400 via-cyan-400 to-emerald-400 text-slate-950 shadow-[0_0_45px_rgba(45,212,191,0.45)] hover:scale-105"
                 }`}
-                aria-label={listening ? "Stop recording" : "Start voice recording"}
+                aria-label={recording ? "Stop recording" : "Start recording"}
               >
-                {listening ? <MicOff className="h-10 w-10" /> : <Mic className="h-10 w-10" />}
+                {transcribing ? (
+                  <Loader2 className="h-9 w-9 animate-spin" />
+                ) : recording ? (
+                  <Square className="h-8 w-8 fill-current" />
+                ) : (
+                  <Mic className="h-10 w-10" />
+                )}
               </button>
             </div>
 
-            {listening ? (
+            {/* Real Audio Level Visualizer */}
+            {recording ? (
               <div className="flex flex-col items-center gap-2">
-                <div className="flex h-9 items-center gap-1">
-                  {WAVE_HEIGHTS.map((h, i) => (
+                <div className="flex h-10 items-center gap-1.5">
+                  {levels.map((lvl, idx) => (
                     <span
-                      key={i}
-                      style={{ height: `${h}px`, animationDelay: `${i * 0.08}s` }}
-                      className="animate-wave-bar w-1.5 rounded-full bg-gradient-to-t from-teal-400 to-cyan-300"
+                      key={idx}
+                      style={{ height: `${Math.round(8 + lvl * 32)}px` }}
+                      className="w-1.5 rounded-full bg-gradient-to-t from-rose-500 via-orange-400 to-amber-300 transition-all duration-75"
                     />
                   ))}
                 </div>
-                <p className="text-sm font-bold text-teal-300">{langCfg.ui.listening}</p>
+                <p className="text-sm font-bold text-rose-300">
+                  {langCfg.ui.listening} · {formatTimer(recSeconds)}
+                </p>
+                <p className="text-[11px] text-slate-400">{langCfg.ui.stopListening}</p>
               </div>
+            ) : transcribing ? (
+              <p className="text-sm font-bold text-cyan-300">{langCfg.ui.transcribing}</p>
             ) : (
               <p className="text-sm font-bold text-slate-200">{langCfg.ui.tapToSpeak}</p>
             )}
@@ -385,17 +401,26 @@ export default function VoiceCare({ language, onLanguageChange }) {
             </div>
           </div>
 
-          {/* Right Column: Live Transcript + Visual Symptom Icon Picker */}
+          {/* Right Column: Verbatim Transcript + Visual Symptom Icon Picker */}
           <div className="space-y-4 lg:col-span-7">
             <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-4">
-              <div className="mb-2 flex items-center justify-between text-xs">
-                <span className="font-bold text-teal-200">
-                  Your Spoken / Typed Message ({langCfg.nativeName})
-                </span>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="font-bold text-teal-200">{langCfg.ui.messageLabel}</span>
+                  {detected && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-200">
+                      <CheckCircle2 className="h-3 w-3" />
+                      Detected: {detected.language}
+                    </span>
+                  )}
+                </div>
                 {transcript && (
                   <button
                     type="button"
-                    onClick={() => setTranscript("")}
+                    onClick={() => {
+                      setTranscript("");
+                      setDetected(null);
+                    }}
                     className="text-[11px] font-semibold text-slate-400 hover:text-rose-300"
                   >
                     Clear
@@ -404,11 +429,14 @@ export default function VoiceCare({ language, onLanguageChange }) {
               </div>
               <textarea
                 rows={3}
-                value={interim ? `${transcript}${transcript ? " " : ""}${interim}` : transcript}
+                value={transcript}
                 onChange={(e) => setTranscript(e.target.value)}
-                placeholder="Bol kar batayein ya yahan likhein... (e.g., मुझे 3 दिन से बुखार और खाँसी है)"
-                className="w-full resize-none rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-teal-400 focus:ring-4 focus:ring-teal-400/15"
+                placeholder={langCfg.ui.placeholder}
+                className="w-full resize-none rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 text-sm leading-relaxed text-white placeholder-slate-500 outline-none focus:border-teal-400 focus:ring-4 focus:ring-teal-400/15"
               />
+              <p className="mt-1.5 text-[10px] text-slate-400">
+                Tip: Just speak naturally in any language — Hindi, English, Hinglish, Tamil, Bengali, Spanish, Arabic, etc. AI auto-detects and corrects medical numbers like 102°F or HbA1c 8.1%.
+              </p>
             </div>
 
             <div>
@@ -456,7 +484,7 @@ export default function VoiceCare({ language, onLanguageChange }) {
 
             <button
               type="button"
-              disabled={loading || !hasInput}
+              disabled={loading || transcribing || !hasInput}
               onClick={handleAnalyze}
               className="btn-shimmer relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-teal-400 via-cyan-400 to-emerald-400 px-6 py-4 text-base font-extrabold text-slate-950 shadow-[0_12px_34px_-8px_rgba(45,212,191,0.55)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -468,7 +496,7 @@ export default function VoiceCare({ language, onLanguageChange }) {
               ) : (
                 <>
                   <Sparkles className="h-5 w-5" />
-                  {langCfg.ui.analyzeBtn} ({langCfg.nativeName})
+                  {langCfg.ui.analyzeBtn}
                 </>
               )}
             </button>
@@ -477,7 +505,13 @@ export default function VoiceCare({ language, onLanguageChange }) {
       </section>
 
       {/* Spoken Clinical Report Output */}
-      {result && <ClinicalReportCard data={result} language={language} autoReadBadge={autoSpeak} />}
+      {result && (
+        <ClinicalReportCard
+          data={result}
+          language={effectiveCardLang}
+          autoReadBadge={autoSpeak}
+        />
+      )}
     </div>
   );
 }

@@ -156,10 +156,7 @@ export default function App() {
               onOpenVoice={() => setActiveTab("voice")}
             />
           ) : activeTab === "voice" ? (
-            <VoiceCare
-              language={language}
-              onLanguageChange={handleLanguageChange}
-            />
+            <VoiceCare language={language} />
           ) : activeTab === "chat" ? (
             <ChatAssistant language={language} />
           ) : activeTab === "predict" ? (
