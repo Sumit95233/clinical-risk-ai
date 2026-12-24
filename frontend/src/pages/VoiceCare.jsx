@@ -14,7 +14,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { analyzeChat, transcribeAudio } from "../api/client";
+import { analyzeChat, transcribeAudio, translateContent } from "../api/client";
 import ClinicalReportCard from "../components/ClinicalReportCard";
 import { useI18n } from "../context/useI18n";
 import { getLanguageConfig, SYMPTOM_ICONS } from "../data/languages";
@@ -34,6 +34,10 @@ export default function VoiceCare({ language }) {
   const langCfg = getLanguageConfig(language);
   const [selectedSymptoms, setSelectedSymptoms] = useState([]);
   const [transcript, setTranscript] = useState("");
+  const [originTranscript, setOriginTranscript] = useState("");
+  const [originLang, setOriginLang] = useState("");
+  const [showOrigTranscript, setShowOrigTranscript] = useState(false);
+  const [translatingText, setTranslatingText] = useState(false);
   const [detected, setDetected] = useState(null);
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
@@ -46,9 +50,70 @@ export default function VoiceCare({ language }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+  const [resultLang, setResultLang] = useState("");
 
   const sessionRef = useRef(null);
   const fileRef = useRef(null);
+  const transcriptCacheRef = useRef(new Map());
+
+  // Live-translate patient's spoken transcript whenever top Navbar language changes!
+  useEffect(() => {
+    const cleanOrig = originTranscript.trim();
+    if (!cleanOrig || !language || language === "auto") return;
+    if (originLang && originLang === language) {
+      let active = true;
+      queueMicrotask(() => {
+        if (active) {
+          setTranscript(originTranscript);
+          setTranslatingText(false);
+          setShowOrigTranscript(false);
+        }
+      });
+      return () => {
+        active = false;
+      };
+    }
+
+    const cacheKey = `${language}:${cleanOrig}`;
+    const hit = transcriptCacheRef.current.get(cacheKey);
+    if (hit) {
+      let active = true;
+      queueMicrotask(() => {
+        if (active) {
+          setTranscript(hit);
+          setTranslatingText(false);
+          setShowOrigTranscript(false);
+        }
+      });
+      return () => {
+        active = false;
+      };
+    }
+
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setTranslatingText(true);
+    });
+    translateContent({
+      target_language: language,
+      transcript: cleanOrig,
+    })
+      .then((res) => {
+        if (!active) return;
+        const translated = (res.transcript || cleanOrig).trim();
+        transcriptCacheRef.current.set(cacheKey, translated);
+        setTranscript(translated);
+        setShowOrigTranscript(false);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setTranslatingText(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [language, originTranscript, originLang]);
 
   useEffect(() => {
     if (!previewUrl) return;
@@ -100,9 +165,14 @@ export default function VoiceCare({ language }) {
         }
         const res = await transcribeAudio(audio.blob, audio.filename);
         if (res.transcript?.trim()) {
-          setTranscript((prev) =>
-            prev.trim() ? `${prev.trim()} ${res.transcript.trim()}` : res.transcript.trim()
-          );
+          const spoken = res.transcript.trim();
+          const nextOrig = originTranscript.trim()
+            ? `${originTranscript.trim()} ${spoken}`
+            : spoken;
+          setOriginTranscript(nextOrig);
+          setOriginLang(res.detected_bcp47 || "");
+          setTranscript(nextOrig);
+          setShowOrigTranscript(false);
           setDetected({
             language: res.detected_language,
             bcp47: res.detected_bcp47,
@@ -193,6 +263,9 @@ export default function VoiceCare({ language }) {
       const responseLang = language === "auto" && detected?.language ? "auto" : language;
       const data = await analyzeChat(combined, file, responseLang);
       setResult(data);
+      setResultLang(
+        responseLang === "auto" ? detected?.bcp47 || "en-IN" : responseLang
+      );
 
       const spoken =
         data?.clinical_report?.voice_script ||
@@ -444,7 +517,7 @@ export default function VoiceCare({ language }) {
           <div className="space-y-3.5 lg:col-span-7">
             <div className="rounded-2xl border border-white/10 bg-black/35 p-3.5 shadow-inner">
               <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-bold text-teal-200">{t("voice.messageLabel")}</span>
                   {detected && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-200">
@@ -452,12 +525,30 @@ export default function VoiceCare({ language }) {
                       {t("voice.detected")}: {detected.language}
                     </span>
                   )}
+                  {translatingText && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-500/15 px-2 py-0.5 text-[10px] font-bold text-cyan-200">
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                      {langCfg.nativeName}...
+                    </span>
+                  )}
+                  {!translatingText && originTranscript && originLang !== language && language !== "auto" && (
+                    <button
+                      type="button"
+                      onClick={() => setShowOrigTranscript((v) => !v)}
+                      className="rounded-full border border-teal-400/30 bg-teal-500/15 px-2 py-0.5 text-[10px] font-bold text-teal-200 hover:bg-teal-500/25"
+                    >
+                      {showOrigTranscript ? langCfg.nativeName : "Original"}
+                    </button>
+                  )}
                 </div>
-                {transcript && (
+                {(transcript || originTranscript) && (
                   <button
                     type="button"
                     onClick={() => {
                       setTranscript("");
+                      setOriginTranscript("");
+                      setOriginLang("");
+                      setShowOrigTranscript(false);
                       setDetected(null);
                     }}
                     className="text-[11px] font-semibold text-slate-400 hover:text-rose-300"
@@ -468,8 +559,13 @@ export default function VoiceCare({ language }) {
               </div>
               <textarea
                 rows={2}
-                value={transcript}
-                onChange={(e) => setTranscript(e.target.value)}
+                value={showOrigTranscript ? originTranscript : transcript}
+                onChange={(e) => {
+                  setShowOrigTranscript(false);
+                  setTranscript(e.target.value);
+                  setOriginTranscript(e.target.value);
+                  setOriginLang(language === "auto" ? "" : language);
+                }}
                 placeholder={t("voice.placeholder")}
                 className="w-full resize-none rounded-xl border border-white/[0.08] bg-slate-950/65 px-3.5 py-2 text-sm leading-relaxed text-white placeholder-slate-500 outline-none transition focus:border-teal-400 focus:ring-4 focus:ring-teal-400/15"
               />
@@ -557,6 +653,7 @@ export default function VoiceCare({ language }) {
         <ClinicalReportCard
           data={result}
           language={effectiveCardLang}
+          sourceLang={resultLang}
           autoReadBadge={autoSpeak}
         />
       )}

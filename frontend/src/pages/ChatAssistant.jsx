@@ -177,7 +177,10 @@ export default function ChatAssistant({ language = "hinglish" }) {
 
     try {
       const data = await analyzeChat(msg, fileToSend, language);
-      setMessages((prev) => [...prev, { role: "assistant", data }]);
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", data, sourceLang: language },
+      ]);
     } catch (err) {
       const detail = err.response?.data?.detail;
       setError(
@@ -404,7 +407,12 @@ export default function ChatAssistant({ language = "hinglish" }) {
               </div>
             </div>
           ) : (
-            <ClinicalReportCard key={idx} data={m.data} language={language} />
+            <ClinicalReportCard
+              key={idx}
+              data={m.data}
+              language={language}
+              sourceLang={m.sourceLang || ""}
+            />
           )
         )}
       </div>

@@ -68,6 +68,9 @@ export const translateUiStrings = (targetLanguage, strings) =>
     })
     .then((r) => r.data);
 
+export const translateContent = (payload) =>
+  api.post("/api/v1/i18n/translate-content", payload).then((r) => r.data);
+
 // Auth endpoints
 export const registerUser = (payload) =>
   api.post("/api/v1/auth/register", payload).then((r) => r.data);

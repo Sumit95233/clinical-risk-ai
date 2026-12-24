@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import {
   Activity,
@@ -9,7 +9,9 @@ import {
   ClipboardList,
   Copy,
   FlaskConical,
+  Globe2,
   HeartPulse,
+  Loader2,
   PhoneCall,
   Pill,
   Printer,
@@ -20,6 +22,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { translateContent } from "../api/client";
 import { useI18n } from "../context/useI18n";
 import { getLanguageConfig } from "../data/languages";
 import { speakText, stopSpeaking } from "../utils/speech";
@@ -105,6 +108,7 @@ function buildShareText(data) {
 export default function ClinicalReportCard({
   data,
   language = "hinglish",
+  sourceLang = "",
   allowPrint = true,
   autoReadBadge = false,
 }) {
@@ -112,15 +116,81 @@ export default function ClinicalReportCard({
   const langCfg = getLanguageConfig(language);
   const [speaking, setSpeaking] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(false);
+  const [translatingCard, setTranslatingCard] = useState(false);
+  const [translatedBundle, setTranslatedBundle] = useState(null);
+  const cacheRef = useRef(new Map());
 
   useEffect(() => {
     return () => stopSpeaking();
   }, []);
 
-  const report = data?.clinical_report;
+  const originalReport = data?.clinical_report;
+  const originalSymptoms = data?.extracted_symptoms || [];
+  const originalFindings = data?.report_findings || [];
+
+  useEffect(() => {
+    if (!originalReport || !language || language === "auto") return;
+    if (sourceLang && sourceLang === language) return;
+
+    const cached = cacheRef.current.get(language);
+    if (cached) {
+      let active = true;
+      queueMicrotask(() => {
+        if (active) {
+          setTranslatedBundle({ lang: language, ...cached });
+          setTranslatingCard(false);
+          setShowOriginal(false);
+        }
+      });
+      return () => {
+        active = false;
+      };
+    }
+
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setTranslatingCard(true);
+    });
+    translateContent({
+      target_language: language,
+      clinical_report: originalReport,
+      symptoms: originalSymptoms,
+      findings: originalFindings,
+    })
+      .then((res) => {
+        if (!active) return;
+        const bundle = {
+          clinical_report: res.clinical_report || originalReport,
+          symptoms: res.symptoms?.length ? res.symptoms : originalSymptoms,
+          findings: res.findings?.length ? res.findings : originalFindings,
+        };
+        cacheRef.current.set(language, bundle);
+        setTranslatedBundle({ lang: language, ...bundle });
+        setShowOriginal(false);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setTranslatingCard(false);
+      });
+
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language, sourceLang, originalReport]);
+
+  const hasTranslationForCurrent =
+    Boolean(translatedBundle) &&
+    translatedBundle.lang === language &&
+    (!sourceLang || sourceLang !== language);
+
+  const usingTranslated = !showOriginal && hasTranslationForCurrent;
+
+  const report = usingTranslated ? translatedBundle.clinical_report : originalReport;
   const mlAssessments = data?.ml_assessments || [];
-  const symptoms = data?.extracted_symptoms || [];
-  const findings = data?.report_findings || [];
+  const symptoms = usingTranslated ? translatedBundle.symptoms : originalSymptoms;
+  const findings = usingTranslated ? translatedBundle.findings : originalFindings;
 
   const speechText =
     report?.voice_script || report?.summary || data?.reply || "";
@@ -142,7 +212,9 @@ export default function ClinicalReportCard({
 
   async function handleCopy() {
     try {
-      await navigator.clipboard.writeText(buildShareText(data));
+      await navigator.clipboard.writeText(
+        buildShareText({ ...data, clinical_report: report })
+      );
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -151,7 +223,9 @@ export default function ClinicalReportCard({
   }
 
   function handleWhatsAppShare() {
-    const url = `https://wa.me/?text=${encodeURIComponent(buildShareText(data))}`;
+    const url = `https://wa.me/?text=${encodeURIComponent(
+      buildShareText({ ...data, clinical_report: report })
+    )}`;
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
@@ -216,9 +290,27 @@ export default function ClinicalReportCard({
             </div>
           </div>
 
-          <span className="no-print rounded-lg border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] font-semibold text-slate-200">
-            {data?.model_used || "ai"}
-          </span>
+          <div className="no-print flex items-center gap-1.5">
+            {translatingCard && (
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/15 px-2.5 py-1 text-[10px] font-bold text-cyan-200">
+                <Loader2 className="h-3 w-3 animate-spin" />
+                {langCfg.nativeName}...
+              </span>
+            )}
+            {!translatingCard && hasTranslationForCurrent && (
+              <button
+                type="button"
+                onClick={() => setShowOriginal((v) => !v)}
+                className="inline-flex items-center gap-1 rounded-lg border border-teal-400/30 bg-teal-500/15 px-2.5 py-1 text-[10px] font-bold text-teal-100 hover:bg-teal-500/25"
+              >
+                <Globe2 className="h-3 w-3" />
+                {showOriginal ? langCfg.nativeName : "Original"}
+              </button>
+            )}
+            <span className="rounded-lg border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] font-semibold text-slate-200">
+              {data?.model_used || "ai"}
+            </span>
+          </div>
         </div>
 
         {/* Action Bar: Voice Listen + WhatsApp + Copy + Print PDF */}
