@@ -12,7 +12,7 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { getHistory, getReportHistory } from "../api/client";
-import { useI18n } from "../context/I18nContext";
+import { useI18n } from "../context/useI18n";
 
 const DISEASE_CARDS = [
   {

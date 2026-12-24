@@ -1,4 +1,4 @@
-import { useI18n } from "../context/I18nContext";
+import { useI18n } from "../context/useI18n";
 
 export default function RiskGauge({
   percent = 0,

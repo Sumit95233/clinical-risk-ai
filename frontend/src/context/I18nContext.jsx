@@ -1,13 +1,15 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { translateUiStrings } from "../api/client";
 import { getLanguageConfig } from "../data/languages";
 import { BASE_STRINGS, BUILTIN_PACKS } from "../data/uiStrings";
+import { I18nContext } from "./useI18n";
 
 const LANG_KEY = "clinical_risk_ai_lang";
-const PACK_PREFIX = "clinical_risk_ai_i18n_v1_";
+const PACK_PREFIX = "clinical_risk_ai_i18n_v2_";
 const RTL_CODES = new Set(["ar-SA", "ur-IN", "fa-IR", "he-IL"]);
 
-const I18nContext = createContext(null);
+// Auto-bundle all pre-generated native JSON locale packs as instant 0ms Vite chunks!
+const LOCAL_PACK_LOADERS = import.meta.glob("../data/locales/*.json");
 
 function readInitialLang() {
   try {
@@ -32,7 +34,7 @@ function saveCachedPack(code, pack) {
   try {
     localStorage.setItem(PACK_PREFIX + code, JSON.stringify(pack));
   } catch {
-    // Ignore quota errors
+    // Ignore storage quota errors
   }
 }
 
@@ -44,6 +46,7 @@ export function I18nProvider({ children }) {
   });
   const [translating, setTranslating] = useState(false);
   const reqIdRef = useRef(0);
+  const memoryCacheRef = useRef(new Map());
 
   const isRtl = RTL_CODES.has(language);
   const langCfg = getLanguageConfig(language);
@@ -54,50 +57,95 @@ export function I18nProvider({ children }) {
     document.documentElement.dir = isRtl ? "rtl" : "ltr";
   }, [language, isRtl]);
 
-  const fetchAndApplyPack = useCallback((code) => {
+  const loadPack = useCallback(async (code) => {
     const myReqId = ++reqIdRef.current;
 
+    // 1) Instant built-in packs (EN, HI, Hinglish, Auto)
     if (BUILTIN_PACKS[code]) {
       setPack(BUILTIN_PACKS[code]);
       setTranslating(false);
       return;
     }
 
-    const cached = readCachedPack(code);
-    if (cached) {
-      setPack({ ...BASE_STRINGS, ...cached });
+    // 2) Instant in-memory cache
+    const mem = memoryCacheRef.current.get(code);
+    if (mem) {
+      setPack(mem);
       setTranslating(false);
       return;
     }
 
-    setTranslating(true);
-    translateUiStrings(code, BASE_STRINGS)
-      .then((res) => {
+    // 3) Instant pre-bundled native JSON chunk (~1-3ms, zero API call!)
+    const loader = LOCAL_PACK_LOADERS[`../data/locales/${code}.json`];
+    if (loader) {
+      try {
+        const mod = await loader();
+        const data = mod.default || mod;
         if (reqIdRef.current !== myReqId) return;
-        const merged = { ...BASE_STRINGS, ...(res.translations || {}) };
-        setPack(merged);
+        const merged = { ...BASE_STRINGS, ...data };
+        memoryCacheRef.current.set(code, merged);
         saveCachedPack(code, merged);
-      })
-      .catch(() => {
-        if (reqIdRef.current === myReqId) setPack(BASE_STRINGS);
-      })
-      .finally(() => {
-        if (reqIdRef.current === myReqId) setTranslating(false);
-      });
+        setPack(merged);
+        setTranslating(false);
+        return;
+      } catch {
+        // Fall through to localStorage / API fallback
+      }
+    }
+
+    // 4) Instant localStorage cache
+    const cached = readCachedPack(code);
+    if (cached) {
+      const merged = { ...BASE_STRINGS, ...cached };
+      memoryCacheRef.current.set(code, merged);
+      setPack(merged);
+      setTranslating(false);
+      return;
+    }
+
+    // 5) Rare tail language fallback -> cached backend Gemini API
+    setTranslating(true);
+    try {
+      const res = await translateUiStrings(code, BASE_STRINGS);
+      if (reqIdRef.current !== myReqId) return;
+      const merged = { ...BASE_STRINGS, ...(res.translations || {}) };
+      memoryCacheRef.current.set(code, merged);
+      saveCachedPack(code, merged);
+      setPack(merged);
+    } catch {
+      if (reqIdRef.current === myReqId) setPack(BASE_STRINGS);
+    } finally {
+      if (reqIdRef.current === myReqId) setTranslating(false);
+    }
   }, []);
 
-  // Fetch initial non-builtin language on mount if not cached
   useEffect(() => {
     const initial = readInitialLang();
-    if (BUILTIN_PACKS[initial] || readCachedPack(initial)) return;
+    if (BUILTIN_PACKS[initial]) return;
+    const loader = LOCAL_PACK_LOADERS[`../data/locales/${initial}.json`];
+    if (loader) {
+      let active = true;
+      loader()
+        .then((mod) => {
+          if (!active) return;
+          const merged = { ...BASE_STRINGS, ...(mod.default || mod) };
+          memoryCacheRef.current.set(initial, merged);
+          setPack(merged);
+        })
+        .catch(() => {});
+      return () => {
+        active = false;
+      };
+    }
+    if (readCachedPack(initial)) return;
     let active = true;
-    const myReqId = ++reqIdRef.current;
     translateUiStrings(initial, BASE_STRINGS)
       .then((res) => {
-        if (!active || reqIdRef.current !== myReqId) return;
+        if (!active) return;
         const merged = { ...BASE_STRINGS, ...(res.translations || {}) };
-        setPack(merged);
+        memoryCacheRef.current.set(initial, merged);
         saveCachedPack(initial, merged);
+        setPack(merged);
       })
       .catch(() => {});
     return () => {
@@ -113,9 +161,9 @@ export function I18nProvider({ children }) {
       } catch {
         // ignore
       }
-      fetchAndApplyPack(code);
+      loadPack(code);
     },
-    [fetchAndApplyPack]
+    [loadPack]
   );
 
   const t = useCallback(
@@ -130,10 +178,4 @@ export function I18nProvider({ children }) {
       {children}
     </I18nContext.Provider>
   );
-}
-
-export function useI18n() {
-  const ctx = useContext(I18nContext);
-  if (!ctx) throw new Error("useI18n must be used inside I18nProvider");
-  return ctx;
 }

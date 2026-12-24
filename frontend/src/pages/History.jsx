@@ -16,7 +16,7 @@ import {
 } from "../api/client";
 import ClinicalReportCard from "../components/ClinicalReportCard";
 import ShapChart from "../components/ShapChart";
-import { useI18n } from "../context/I18nContext";
+import { useI18n } from "../context/useI18n";
 
 const FILTERS = [
   { key: "", labelKey: "hist.all" },

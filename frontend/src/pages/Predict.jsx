@@ -12,7 +12,7 @@ import {
 import { predictDisease } from "../api/client";
 import RiskGauge from "../components/RiskGauge";
 import ShapChart from "../components/ShapChart";
-import { useI18n } from "../context/I18nContext";
+import { useI18n } from "../context/useI18n";
 
 const DISEASE_TABS = [
   { key: "heart", labelKey: "home.heartTitle", icon: Heart },

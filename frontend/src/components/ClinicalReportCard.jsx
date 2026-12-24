@@ -20,7 +20,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { useI18n } from "../context/I18nContext";
+import { useI18n } from "../context/useI18n";
 import { getLanguageConfig } from "../data/languages";
 import { speakText, stopSpeaking } from "../utils/speech";
 import RiskGauge from "./RiskGauge";

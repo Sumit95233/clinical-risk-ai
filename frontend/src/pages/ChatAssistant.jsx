@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { analyzeChat, transcribeAudio } from "../api/client";
 import ClinicalReportCard from "../components/ClinicalReportCard";
-import { useI18n } from "../context/I18nContext";
+import { useI18n } from "../context/useI18n";
 import { getLanguageConfig } from "../data/languages";
 import { isMediaRecorderSupported, startAudioSession } from "../utils/audioRecorder";
 import { stopSpeaking } from "../utils/speech";

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Globe2, Loader2, Search } from "lucide-react";
-import { useI18n } from "../context/I18nContext";
+import { useI18n } from "../context/useI18n";
 import { getLanguageConfig, LANGUAGES } from "../data/languages";
 
 const GROUP_ORDER = ["Popular", "India & South Asia", "World Languages"];

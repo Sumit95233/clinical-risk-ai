@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useI18n } from "../context/I18nContext";
+import { useI18n } from "../context/useI18n";
 
 const FEATURE_LABELS = {
   age: "Age",

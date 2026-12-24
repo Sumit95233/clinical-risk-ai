@@ -7,7 +7,7 @@ import {
   Mic,
   Stethoscope,
 } from "lucide-react";
-import { useI18n } from "../context/I18nContext";
+import { useI18n } from "../context/useI18n";
 import LanguagePicker from "./LanguagePicker";
 
 const NAV_ITEMS = [

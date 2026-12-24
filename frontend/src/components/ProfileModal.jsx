@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Loader2, LogOut, Save, User, X } from "lucide-react";
 import { updateMe } from "../api/client";
-import { useI18n } from "../context/I18nContext";
+import { useI18n } from "../context/useI18n";
 
 export default function ProfileModal({ user, onClose, onUpdated, onLogout }) {
   const { t } = useI18n();

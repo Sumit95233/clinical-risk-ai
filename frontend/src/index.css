@@ -5,10 +5,10 @@
     font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
       BlinkMacSystemFont, "Segoe UI", sans-serif;
     background:
-      radial-gradient(ellipse 75% 55% at 88% -8%, rgba(20, 184, 166, 0.19), transparent 60%),
-      radial-gradient(ellipse 65% 50% at 8% 0%, rgba(6, 182, 212, 0.14), transparent 58%),
-      radial-gradient(ellipse 65% 50% at 50% 105%, rgba(99, 102, 241, 0.14), transparent 62%),
-      linear-gradient(155deg, #02080e 0%, #05131d 48%, #040d17 100%);
+      radial-gradient(ellipse 75% 50% at 86% -6%, rgba(20, 184, 166, 0.22), transparent 58%),
+      radial-gradient(ellipse 65% 48% at 10% 2%, rgba(6, 182, 212, 0.16), transparent 58%),
+      radial-gradient(ellipse 60% 45% at 52% 105%, rgba(99, 102, 241, 0.18), transparent 60%),
+      linear-gradient(155deg, #02070d 0%, #05131d 46%, #030b15 100%);
     background-attachment: fixed;
     min-height: 100vh;
     color: #e2e8f0;
@@ -19,24 +19,23 @@
     cursor: pointer;
   }
 
-  /* Custom sleek dark scrollbar */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #040c14;
+    background: #030a12;
   }
   ::-webkit-scrollbar-thumb {
     background: rgba(94, 234, 212, 0.25);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(94, 234, 212, 0.45);
+    background: rgba(94, 234, 212, 0.48);
   }
 }
 
-/* Full-bleed dark biotech canvas (shared auth & app mood) */
+/* Full-bleed dark biotech canvas */
 .auth-full-shell {
   background:
     radial-gradient(ellipse 80% 60% at 12% 10%, rgba(20, 184, 166, 0.16), transparent 60%),
@@ -45,10 +44,10 @@
 }
 
 .app-dot-grid {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.13) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 20%, black 15%, transparent 95%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 20%, black 15%, transparent 95%);
+  background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px);
+  background-size: 30px 30px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 18%, black 15%, transparent 95%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 18%, black 15%, transparent 95%);
 }
 
 .auth-dot-grid {
@@ -58,12 +57,10 @@
   -webkit-mask-image: radial-gradient(ellipse 70% 65% at 38% 50%, black 20%, transparent 100%);
 }
 
-/* Subtle editorial film grain */
 .auth-grain {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
 }
 
-/* Keep Chrome autofill sleek inside dark glass inputs */
 .auth-input:-webkit-autofill,
 .auth-input:-webkit-autofill:hover,
 .auth-input:-webkit-autofill:focus {
@@ -73,17 +70,53 @@
   caret-color: #5eead4;
 }
 
+/* Luxury layered dark glass with specular top highlight */
 .dark-glass {
-  background: linear-gradient(180deg, rgba(15, 29, 43, 0.72) 0%, rgba(8, 18, 29, 0.72) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(16, 33, 49, 0.72) 0%,
+    rgba(7, 16, 27, 0.78) 100%
+  );
   border: 1px solid rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 18px 48px -20px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 24px 60px -24px rgba(0, 0, 0, 0.78);
 }
 
 .dark-glass-hover:hover {
-  border-color: rgba(45, 212, 191, 0.38);
-  box-shadow: 0 22px 54px -20px rgba(20, 184, 166, 0.25);
+  border-color: rgba(45, 212, 191, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(94, 234, 212, 0.25),
+    0 26px 62px -20px rgba(20, 184, 166, 0.28);
+}
+
+.symptom-tile {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.symptom-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(45, 212, 191, 0.45);
+  background: linear-gradient(
+    180deg,
+    rgba(45, 212, 191, 0.14) 0%,
+    rgba(6, 182, 212, 0.06) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(94, 234, 212, 0.22),
+    0 12px 26px -14px rgba(20, 184, 166, 0.45);
 }
 
 @keyframes fadeUp {
@@ -140,6 +173,15 @@
   }
 }
 
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @keyframes waveBar {
   0%, 100% {
     transform: scaleY(0.3);
@@ -167,6 +209,10 @@
 
 .animate-voice-ring-delay {
   animation: voiceRing 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) 0.6s infinite;
+}
+
+.animate-spin-slow {
+  animation: spinSlow 14s linear infinite;
 }
 
 .animate-wave-bar {
@@ -197,7 +243,6 @@
   animation: pulseLine 6.5s linear infinite;
 }
 
-/* Crisp readable PDF / Print output even from dark-mode UI */
 @media print {
   header,
   .no-print {

@@ -11,7 +11,7 @@ import {
 import AuthPage from "./components/AuthPage";
 import Navbar from "./components/Navbar";
 import ProfileModal from "./components/ProfileModal";
-import { useI18n } from "./context/I18nContext";
+import { useI18n } from "./context/useI18n";
 import ChatAssistant from "./pages/ChatAssistant";
 import History from "./pages/History";
 import Home from "./pages/Home";
