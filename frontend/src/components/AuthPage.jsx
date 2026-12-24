@@ -11,6 +11,7 @@ import {
   Loader2,
   Lock,
   Mail,
+  Phone,
   Pill,
   ShieldCheck,
   Sparkles,
@@ -49,7 +50,6 @@ const PREVIEW_SHAP = [
 export default function AuthPage({
   initialMode = "login",
   notice = "",
-  apiStatus = "checking",
   onSuccess,
 }) {
   const [mode, setMode] = useState(initialMode);
@@ -294,37 +294,15 @@ export default function AuthPage({
       </section>
 
       {/* FULL-BLEED RIGHT OBSIDIAN AUTH PANEL */}
-      <section className="relative flex flex-col justify-between border-t border-white/10 bg-[#050d16]/90 px-6 py-7 backdrop-blur-2xl sm:px-12 lg:border-l lg:border-t-0 lg:px-10 lg:py-8 xl:px-14">
+      <section className="relative flex flex-col justify-between border-t border-white/10 bg-[#050d16]/90 px-6 py-6 backdrop-blur-2xl sm:px-12 lg:overflow-y-auto lg:border-l lg:border-t-0 lg:px-10 lg:py-6 xl:px-14">
         {/* Luminous hairline left divider accent */}
         <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-px bg-gradient-to-b from-transparent via-teal-400/50 to-transparent lg:block" />
         {/* Soft corner glow inside right panel */}
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-cyan-500/12 blur-[100px]" />
         <div className="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-teal-500/10 blur-[100px]" />
 
-        {/* Right Top Status Bar */}
-        <div className="relative z-10 flex items-center justify-end">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                apiStatus === "ok"
-                  ? "bg-emerald-400 shadow-[0_0_10px_#34d399]"
-                  : apiStatus === "error"
-                  ? "bg-rose-400 shadow-[0_0_10px_#fb7185]"
-                  : "bg-amber-400"
-              }`}
-            />
-            <span>
-              {apiStatus === "ok"
-                ? "API Connected"
-                : apiStatus === "error"
-                ? "API Offline"
-                : "Checking API..."}
-            </span>
-          </div>
-        </div>
-
         {/* Centered Form Core */}
-        <div className="relative z-10 mx-auto my-8 w-full max-w-[390px] animate-fade-up lg:my-0">
+        <div className="relative z-10 mx-auto my-auto w-full max-w-[396px] animate-fade-up py-4">
           {notice && (
             <div className="mb-4 rounded-xl border border-teal-400/30 bg-teal-500/10 px-3.5 py-2.5 text-xs font-medium text-teal-100">
               {notice}
@@ -532,19 +510,50 @@ export default function AuthPage({
           </p>
         </div>
 
-        {/* Bottom Security Strip */}
-        <div className="relative z-10 flex flex-wrap items-center justify-center gap-3.5 border-t border-white/10 pt-5 text-[10px] font-medium text-slate-400">
-          <span className="inline-flex items-center gap-1">
-            <Lock className="h-3 w-3 text-teal-400" />
-            Scrypt Salted Hash
-          </span>
-          <span className="text-slate-700">•</span>
-          <span className="inline-flex items-center gap-1">
-            <ShieldCheck className="h-3 w-3 text-cyan-400" />
-            Bearer JWT
-          </span>
-          <span className="text-slate-700">•</span>
-          <span>Isolated User Data</span>
+        {/* Bottom Contact Card & Security Strip */}
+        <div className="relative z-10 mx-auto w-full max-w-[440px] space-y-3 border-t border-white/10 pt-4">
+          <div className="rounded-2xl border border-teal-400/20 bg-gradient-to-br from-white/[0.05] via-teal-500/[0.04] to-cyan-500/[0.04] px-4 py-3 shadow-[0_8px_28px_rgba(0,0,0,0.3)] backdrop-blur-xl">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-teal-300">
+                Contact &amp; Support
+              </span>
+              <span className="h-1.5 w-1.5 rounded-full bg-teal-400/80 shadow-[0_0_8px_#2dd4bf]" />
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+              <a
+                href="mailto:Sumitrajslm2018@gmail.com"
+                className="group inline-flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-2.5 py-1.5 text-[11px] font-medium text-slate-200 transition hover:border-teal-400/45 hover:bg-teal-500/10 hover:text-white"
+              >
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-teal-400/15 text-teal-300 transition group-hover:bg-teal-400/25">
+                  <Mail className="h-3.5 w-3.5" />
+                </span>
+                <span className="break-all sm:break-normal">Sumitrajslm2018@gmail.com</span>
+              </a>
+              <a
+                href="tel:+919523334322"
+                className="group inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-2.5 py-1.5 text-[11px] font-medium text-slate-200 transition hover:border-cyan-400/45 hover:bg-cyan-500/10 hover:text-white"
+              >
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-cyan-400/15 text-cyan-300 transition group-hover:bg-cyan-400/25">
+                  <Phone className="h-3.5 w-3.5" />
+                </span>
+                <span>+91 95233 34322</span>
+              </a>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] font-medium text-slate-400">
+            <span className="inline-flex items-center gap-1">
+              <Lock className="h-3 w-3 text-teal-400" />
+              Scrypt Salted Hash
+            </span>
+            <span className="text-slate-700">•</span>
+            <span className="inline-flex items-center gap-1">
+              <ShieldCheck className="h-3 w-3 text-cyan-400" />
+              Bearer JWT
+            </span>
+            <span className="text-slate-700">•</span>
+            <span>Isolated User Data</span>
+          </div>
         </div>
       </section>
     </div>

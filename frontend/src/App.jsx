@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import {
-  checkHealth,
   getMe,
   getMetadata,
   getStoredToken,
@@ -23,7 +22,6 @@ export default function App() {
   const [activeTab, setActiveTab] = useState("home");
   const [authNotice, setAuthNotice] = useState("");
   const [selectedDisease, setSelectedDisease] = useState("heart");
-  const [apiStatus, setApiStatus] = useState("checking");
   const [metadata, setMetadata] = useState(null);
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(() => !getStoredToken());
@@ -46,14 +44,6 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    checkHealth()
-      .then((res) => {
-        if (active) setApiStatus(res.status === "ok" ? "ok" : "error");
-      })
-      .catch(() => {
-        if (active) setApiStatus("error");
-      });
-
     getMetadata()
       .then((res) => {
         if (active) setMetadata(res);
@@ -104,7 +94,6 @@ export default function App() {
     return (
       <AuthPage
         notice={authNotice}
-        apiStatus={apiStatus}
         onSuccess={handleAuthSuccess}
       />
     );
@@ -121,7 +110,6 @@ export default function App() {
         <Navbar
           activeTab={activeTab}
           onNavigate={setActiveTab}
-          apiStatus={apiStatus}
           user={user}
           language={language}
           onLanguageChange={setLanguage}

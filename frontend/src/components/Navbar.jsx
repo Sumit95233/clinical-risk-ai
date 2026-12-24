@@ -32,7 +32,6 @@ function getInitials(name = "") {
 export default function Navbar({
   activeTab,
   onNavigate,
-  apiStatus,
   user,
   language,
   onLanguageChange,
@@ -40,12 +39,6 @@ export default function Navbar({
   onLogout,
 }) {
   const { t } = useI18n();
-  const statusDot =
-    apiStatus === "ok"
-      ? "bg-emerald-400 shadow-[0_0_8px_#34d399]"
-      : apiStatus === "error"
-      ? "bg-rose-400 shadow-[0_0_8px_#fb7185]"
-      : "bg-amber-400";
 
   return (
     <header className="sticky top-0 z-30 border-b border-white/10 bg-[#040d16]/80 backdrop-blur-2xl">
@@ -91,13 +84,6 @@ export default function Navbar({
 
         <div className="flex items-center gap-2">
           <LanguagePicker value={language} onChange={onLanguageChange} />
-
-          <div className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-semibold text-slate-300 xl:flex">
-            <span className={`h-2 w-2 rounded-full ${statusDot}`} />
-            <span>
-              {apiStatus === "ok" ? t("nav.live") : apiStatus === "error" ? t("nav.offline") : "..."}
-            </span>
-          </div>
 
           {user && (
             <div className="flex items-center gap-1.5">
