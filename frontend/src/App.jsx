@@ -1,16 +1,55 @@
-import { useEffect, useState } from "react";
-import { checkHealth, getMetadata } from "./api/client";
+import { useCallback, useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
+import {
+  checkHealth,
+  getMe,
+  getMetadata,
+  getStoredToken,
+  setStoredToken,
+  setUnauthorizedHandler,
+} from "./api/client";
+import AuthPage from "./components/AuthPage";
 import Navbar from "./components/Navbar";
-import Home from "./pages/Home";
-import Predict from "./pages/Predict";
+import ProfileModal from "./components/ProfileModal";
 import ChatAssistant from "./pages/ChatAssistant";
 import History from "./pages/History";
+import Home from "./pages/Home";
+import Predict from "./pages/Predict";
+
+const PROTECTED_TABS = new Set(["chat", "predict", "history"]);
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("home");
+  const [pendingTab, setPendingTab] = useState(null);
+  const [authMode, setAuthMode] = useState("login");
+  const [authNotice, setAuthNotice] = useState("");
   const [selectedDisease, setSelectedDisease] = useState("heart");
   const [apiStatus, setApiStatus] = useState("checking");
   const [metadata, setMetadata] = useState(null);
+  const [user, setUser] = useState(null);
+  const [authReady, setAuthReady] = useState(() => !getStoredToken());
+  const [showProfile, setShowProfile] = useState(false);
+
+  const handleLogout = useCallback((notice = "") => {
+    setStoredToken("");
+    setUser(null);
+    setShowProfile(false);
+    if (notice) {
+      setAuthNotice(notice);
+      setActiveTab("auth");
+      setAuthMode("login");
+    } else {
+      setAuthNotice("");
+      setActiveTab("home");
+    }
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      handleLogout("Your session expired. Please sign in again.");
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [handleLogout]);
 
   useEffect(() => {
     let active = true;
@@ -28,44 +67,112 @@ export default function App() {
       })
       .catch(() => {});
 
+    const token = getStoredToken();
+    if (token) {
+      getMe()
+        .then((me) => {
+          if (active) setUser(me);
+        })
+        .catch(() => {
+          if (active) setStoredToken("");
+        })
+        .finally(() => {
+          if (active) setAuthReady(true);
+        });
+    }
+
     return () => {
       active = false;
     };
   }, []);
 
+  function navigate(tab) {
+    if (PROTECTED_TABS.has(tab) && !user) {
+      setPendingTab(tab);
+      setAuthNotice("Please sign in or create an account to continue.");
+      setAuthMode("login");
+      setActiveTab("auth");
+      return;
+    }
+    setAuthNotice("");
+    setActiveTab(tab);
+  }
+
   function handleSelectDisease(disease) {
     setSelectedDisease(disease);
-    setActiveTab("predict");
+    navigate("predict");
+  }
+
+  function handleOpenAuth(mode = "login") {
+    setPendingTab(null);
+    setAuthNotice("");
+    setAuthMode(mode);
+    setActiveTab("auth");
+  }
+
+  function handleAuthSuccess(res) {
+    setStoredToken(res.access_token);
+    setUser(res.user);
+    setAuthNotice("");
+    const dest = pendingTab || "chat";
+    setPendingTab(null);
+    setActiveTab(dest);
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen">
       <Navbar
         activeTab={activeTab}
-        onNavigate={setActiveTab}
+        onNavigate={navigate}
         apiStatus={apiStatus}
+        user={user}
+        onOpenAuth={handleOpenAuth}
+        onOpenProfile={() => setShowProfile(true)}
+        onLogout={() => handleLogout("")}
       />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        {activeTab === "home" && (
+        {!authReady ? (
+          <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-slate-500">
+            <Loader2 className="h-5 w-5 animate-spin text-teal-600" />
+            Loading Clinical Risk AI...
+          </div>
+        ) : activeTab === "auth" ? (
+          <AuthPage
+            key={authMode}
+            initialMode={authMode}
+            notice={authNotice}
+            onSuccess={handleAuthSuccess}
+          />
+        ) : activeTab === "home" ? (
           <Home
             metadata={metadata}
+            user={user}
             onSelectDisease={handleSelectDisease}
-            onOpenChat={() => setActiveTab("chat")}
+            onOpenChat={() => navigate("chat")}
+            onOpenAuth={handleOpenAuth}
           />
-        )}
-
-        {activeTab === "predict" && (
+        ) : activeTab === "predict" ? (
           <Predict
             selectedDisease={selectedDisease}
             onDiseaseChange={setSelectedDisease}
+            user={user}
           />
+        ) : activeTab === "chat" ? (
+          <ChatAssistant />
+        ) : (
+          <History />
         )}
-
-        {activeTab === "chat" && <ChatAssistant />}
-
-        {activeTab === "history" && <History />}
       </main>
+
+      {showProfile && user && (
+        <ProfileModal
+          user={user}
+          onClose={() => setShowProfile(false)}
+          onUpdated={(updated) => setUser(updated)}
+          onLogout={() => handleLogout("")}
+        />
+      )}
     </div>
   );
 }

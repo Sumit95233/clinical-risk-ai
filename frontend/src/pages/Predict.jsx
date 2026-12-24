@@ -2,6 +2,8 @@ import { useState } from "react";
 import {
   Activity,
   AlertTriangle,
+  ArrowDownRight,
+  ArrowUpRight,
   Droplets,
   Heart,
   Loader2,
@@ -128,12 +130,22 @@ const FORM_CONFIG = {
   },
 };
 
-export default function Predict({ selectedDisease, onDiseaseChange }) {
-  const [forms, setForms] = useState({
-    heart: { ...FORM_CONFIG.heart.defaults },
-    diabetes: { ...FORM_CONFIG.diabetes.defaults },
-    kidney: { ...FORM_CONFIG.kidney.defaults },
-  });
+function buildInitialForms(user) {
+  const heart = { ...FORM_CONFIG.heart.defaults };
+  const diabetes = { ...FORM_CONFIG.diabetes.defaults };
+  const kidney = { ...FORM_CONFIG.kidney.defaults };
+  if (user?.age && user.age >= 18 && user.age <= 120) {
+    heart.age = user.age;
+    diabetes.age = user.age;
+    kidney.age = user.age;
+  }
+  if (user?.sex === "male") heart.sex = 1;
+  if (user?.sex === "female") heart.sex = 0;
+  return { heart, diabetes, kidney };
+}
+
+export default function Predict({ selectedDisease, onDiseaseChange, user }) {
+  const [forms, setForms] = useState(() => buildInitialForms(user));
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -197,7 +209,7 @@ export default function Predict({ selectedDisease, onDiseaseChange }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-up">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {DISEASE_TABS.map(({ key, label, icon: Icon }) => {
@@ -226,7 +238,7 @@ export default function Predict({ selectedDisease, onDiseaseChange }) {
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Reset Sample Values
@@ -236,27 +248,27 @@ export default function Predict({ selectedDisease, onDiseaseChange }) {
       <div className="grid gap-6 lg:grid-cols-12">
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-6"
+          className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-6"
         >
-          <h2 className="text-base font-bold text-slate-900">
+          <h2 className="text-base font-extrabold text-slate-900">
             Patient Clinical Inputs
           </h2>
           <p className="mt-1 text-xs text-slate-500">
-            Optional lab fields left blank are imputed automatically using the
-            fitted training median.
+            Optional lab fields left blank (or 0 for Diabetes skin thickness / insulin)
+            are imputed automatically using the training median.
           </p>
 
           <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
             {activeConfig.fields.map((field) => (
               <label key={field.name} className="block">
-                <span className="mb-1 block text-xs font-medium text-slate-700">
+                <span className="mb-1 block text-xs font-semibold text-slate-700">
                   {field.label}
                 </span>
                 {field.type === "select" ? (
                   <select
                     value={currentValues[field.name]}
                     onChange={(e) => handleChange(field, e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                    className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
                   >
                     {field.options.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -273,7 +285,7 @@ export default function Predict({ selectedDisease, onDiseaseChange }) {
                     required={field.required}
                     value={currentValues[field.name] ?? ""}
                     onChange={(e) => handleChange(field, e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                    className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
                   />
                 )}
               </label>
@@ -281,7 +293,7 @@ export default function Predict({ selectedDisease, onDiseaseChange }) {
           </div>
 
           {error && (
-            <div className="mt-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+            <div className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -290,7 +302,7 @@ export default function Predict({ selectedDisease, onDiseaseChange }) {
           <button
             type="submit"
             disabled={loading}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-bold text-white shadow-sm shadow-teal-600/20 transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (
               <>
@@ -305,71 +317,100 @@ export default function Predict({ selectedDisease, onDiseaseChange }) {
 
         <div className="space-y-5 lg:col-span-6">
           {!result ? (
-            <div className="flex h-full min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-              <Activity className="h-10 w-10 text-slate-300" />
-              <p className="mt-3 text-sm font-semibold text-slate-700">
-                Ready for risk evaluation
+            <div className="flex h-full min-h-[380px] flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white/80 p-8 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                <Activity className="h-6 w-6" />
+              </span>
+              <p className="mt-3 text-sm font-bold text-slate-700">
+                Ready for calibrated risk evaluation
               </p>
               <p className="mt-1 max-w-xs text-xs text-slate-500">
                 Submit the patient vitals on the left to view the calibrated
-                probability gauge, top SHAP risk drivers, and validation
-                metrics.
+                probability gauge, top SHAP risk drivers, and validation metrics.
               </p>
             </div>
           ) : (
-            <>
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="space-y-5 lg:sticky lg:top-24">
+              <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-teal-600">
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-teal-600">
                       {result.disease} Assessment · #{result.id}
                     </p>
-                    <h3 className="mt-1 text-lg font-bold text-slate-900">
+                    <h3 className="mt-1 text-lg font-extrabold text-slate-900">
                       {result.model_name}
                     </h3>
                     <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                      <div className="rounded-lg bg-slate-50 px-2.5 py-2">
-                        <p className="text-[10px] text-slate-500">ROC AUC</p>
-                        <p className="text-sm font-bold text-slate-900">
+                      <div className="rounded-xl bg-slate-50 px-3 py-2">
+                        <p className="text-[10px] font-medium text-slate-500">ROC AUC</p>
+                        <p className="text-sm font-extrabold text-slate-900">
                           {result.model_metrics?.roc_auc}
                         </p>
                       </div>
-                      <div className="rounded-lg bg-slate-50 px-2.5 py-2">
-                        <p className="text-[10px] text-slate-500">Brier</p>
-                        <p className="text-sm font-bold text-slate-900">
+                      <div className="rounded-xl bg-slate-50 px-3 py-2">
+                        <p className="text-[10px] font-medium text-slate-500">Brier</p>
+                        <p className="text-sm font-extrabold text-slate-900">
                           {result.model_metrics?.brier_score}
                         </p>
                       </div>
-                      <div className="rounded-lg bg-slate-50 px-2.5 py-2">
-                        <p className="text-[10px] text-slate-500">LogLoss</p>
-                        <p className="text-sm font-bold text-slate-900">
+                      <div className="rounded-xl bg-slate-50 px-3 py-2">
+                        <p className="text-[10px] font-medium text-slate-500">LogLoss</p>
+                        <p className="text-sm font-extrabold text-slate-900">
                           {result.model_metrics?.log_loss}
                         </p>
                       </div>
                     </div>
                   </div>
-                  <RiskGauge
-                    percent={result.risk_percent}
-                    tier={result.risk_tier}
-                  />
+                  <RiskGauge percent={result.risk_percent} tier={result.risk_tier} />
                 </div>
+
+                {/* Plain-language Top 3 Drivers */}
+                {result.top_factors?.length > 0 && (
+                  <div className="mt-5 border-t border-slate-100 pt-4">
+                    <p className="mb-2 text-xs font-bold text-slate-700">
+                      Key Driving Factors
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {result.top_factors.slice(0, 4).map((f) => {
+                        const up = f.impact >= 0;
+                        return (
+                          <span
+                            key={f.feature}
+                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                              up
+                                ? "border-rose-200 bg-rose-50 text-rose-700"
+                                : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                            }`}
+                          >
+                            {up ? (
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            ) : (
+                              <ArrowDownRight className="h-3.5 w-3.5" />
+                            )}
+                            {f.feature} ({String(f.value)})
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <h3 className="text-sm font-bold text-slate-900">
+              <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h3 className="text-sm font-extrabold text-slate-900">
                   Top SHAP Feature Contributions
                 </h3>
                 <p className="mb-3 text-xs text-slate-500">
-                  Shows how each patient value shifted the prediction relative
-                  to the model baseline ({result.base_value}).
+                  Shows how each patient value shifted the prediction relative to
+                  the model baseline ({result.base_value}).
                 </p>
                 <ShapChart factors={result.top_factors} />
               </div>
 
-              <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+              <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
                 {result.disclaimer}
               </p>
-            </>
+            </div>
           )}
         </div>
       </div>

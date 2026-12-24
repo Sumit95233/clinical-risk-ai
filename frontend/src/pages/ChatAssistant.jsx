@@ -1,59 +1,100 @@
-import { useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
+  FileSearch,
   FileText,
   Loader2,
-  Paperclip,
   Send,
   Sparkles,
+  UploadCloud,
   X,
 } from "lucide-react";
 import { analyzeChat } from "../api/client";
-import RiskGauge from "../components/RiskGauge";
-import ShapChart from "../components/ShapChart";
+import ClinicalReportCard from "../components/ClinicalReportCard";
+
+const ALLOWED_TYPES = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
 
 const QUICK_PROMPTS = [
-  "Age 48, fasting glucose 168, BMI 32.4, diastolic BP 88, frequent urination and fatigue",
-  "58yo male, resting BP 152, cholesterol 278, max heart rate 130, chest pain during walking",
-  "Age 56, BP 90, serum creatinine 2.4, hemoglobin 10.1, albumin 3, swelling in ankles",
-  "Mujhe 3 din se halka bukhar, gala kharab aur body ache hai — kya precautions loon?",
+  {
+    label: "Diabetes Panel",
+    text: "Age 48, fasting glucose 168 mg/dL, HbA1c 7.4%, BMI 32.4, diastolic BP 88, frequent urination and fatigue",
+  },
+  {
+    label: "Cardiac / Lipid",
+    text: "58yo male, resting BP 152/94, total cholesterol 278, LDL 182, max heart rate 130, chest discomfort when walking",
+  },
+  {
+    label: "Kidney (CKD) Labs",
+    text: "Age 56, BP 90, serum creatinine 2.4 mg/dL, blood urea 68, hemoglobin 10.1 g/dL, albumin 3+, ankle swelling",
+  },
+  {
+    label: "Hinglish Fever Check",
+    text: "Mujhe 3 din se halka bukhar, gala kharab aur body ache hai — kya precautions aur OTC medicine options hain?",
+  },
 ];
 
-const MARKDOWN_COMPONENTS = {
-  p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-  ul: ({ children }) => (
-    <ul className="mb-2 list-disc space-y-1 pl-5">{children}</ul>
-  ),
-  ol: ({ children }) => (
-    <ol className="mb-2 list-decimal space-y-1 pl-5">{children}</ol>
-  ),
-  strong: ({ children }) => (
-    <strong className="font-semibold text-slate-900">{children}</strong>
-  ),
-  h3: ({ children }) => (
-    <h3 className="mb-1 mt-3 text-sm font-bold text-slate-900">{children}</h3>
-  ),
-};
+const PROGRESS_STAGES = [
+  "Reading lab report & clinical symptoms...",
+  "Extracting biomarkers & checking reference ranges...",
+  "Running calibrated ML + SHAP risk models...",
+  "Preparing conditions, precautions & safe medication guidance...",
+];
 
 export default function ChatAssistant() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [file, setFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [dragActive, setDragActive] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [stageIdx, setStageIdx] = useState(0);
   const [error, setError] = useState("");
   const fileRef = useRef(null);
 
-  function handleFileChange(e) {
-    const picked = e.target.files?.[0];
+  useEffect(() => {
+    if (!previewUrl) return;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setInterval(() => {
+      setStageIdx((prev) => (prev + 1 < PROGRESS_STAGES.length ? prev + 1 : prev));
+    }, 2600);
+    return () => clearInterval(timer);
+  }, [loading]);
+
+  function selectFile(picked) {
     if (!picked) return;
+    if (!ALLOWED_TYPES.has(picked.type)) {
+      setError("Unsupported file format. Please upload PDF, JPG, PNG, or WebP.");
+      return;
+    }
     if (picked.size > 5 * 1024 * 1024) {
       setError("File size must be 5 MB or less.");
-      e.target.value = "";
       return;
     }
     setError("");
     setFile(picked);
+    setPreviewUrl(picked.type.startsWith("image/") ? URL.createObjectURL(picked) : "");
+  }
+
+  function clearFile() {
+    setFile(null);
+    setPreviewUrl("");
+    if (fileRef.current) fileRef.current.value = "";
+  }
+
+  function handleDrop(e) {
+    e.preventDefault();
+    setDragActive(false);
+    const dropped = e.dataTransfer?.files?.[0];
+    if (dropped) selectFile(dropped);
   }
 
   async function sendMessage(textOverride = null) {
@@ -61,17 +102,21 @@ export default function ChatAssistant() {
     if (!msg && !file) return;
 
     const attachedName = file?.name || null;
+    const fileToSend = file;
+
     setMessages((prev) => [
       ...prev,
-      { role: "user", text: msg || "Analyze attached lab report.", fileName: attachedName },
+      {
+        role: "user",
+        text: msg || "Analyze attached lab report and summarize disease risk, precautions, and medication options.",
+        fileName: attachedName,
+      },
     ]);
     setInput("");
+    clearFile();
+    setStageIdx(0);
     setLoading(true);
     setError("");
-
-    const fileToSend = file;
-    setFile(null);
-    if (fileRef.current) fileRef.current.value = "";
 
     try {
       const data = await analyzeChat(msg, fileToSend);
@@ -81,7 +126,7 @@ export default function ChatAssistant() {
       setError(
         typeof detail === "string"
           ? detail
-          : "AI triage request failed. Check backend logs and GEMINI_API_KEY."
+          : "Report analysis failed. Please check backend connectivity and GEMINI_API_KEY."
       );
     } finally {
       setLoading(false);
@@ -89,50 +134,195 @@ export default function ChatAssistant() {
   }
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex items-center gap-2 text-teal-700">
-          <Sparkles className="h-5 w-5" />
-          <h2 className="text-lg font-bold text-slate-900">
-            AI Symptom & Lab Report Assistant
-          </h2>
+    <div className="mx-auto max-w-5xl space-y-5 animate-fade-up">
+      {/* Top Upload & Composer Hero */}
+      <section className="no-print rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-[11px] font-bold text-teal-700">
+              <Sparkles className="h-3.5 w-3.5" />
+              Multimodal Clinical Report Analyzer
+            </div>
+            <h2 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+              Upload a lab report or describe symptoms
+            </h2>
+            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-500 sm:text-sm">
+              Get a complete structured breakdown: abnormal biomarkers, possible
+              conditions, calibrated ML + SHAP scores, precautions, safe OTC /
+              Rx-class medication guidance, recommended tests, and urgent red flags.
+            </p>
+          </div>
+          <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-600">
+            English · Hindi · Hinglish
+          </span>
         </div>
-        <p className="mt-1 text-xs text-slate-500">
-          Describe symptoms in English, Hindi, or Hinglish—or attach a dummy /
-          anonymised lab report (PDF, JPG, PNG, WebP up to 5 MB). When enough
-          vitals are found, our trained ML + SHAP models run automatically.
-        </p>
 
-        <div className="mt-3 flex flex-wrap gap-2">
-          {QUICK_PROMPTS.map((prompt) => (
+        {/* Drag-and-Drop Report Zone */}
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragActive(true);
+          }}
+          onDragLeave={() => setDragActive(false)}
+          onDrop={handleDrop}
+          className={`mt-4 rounded-2xl border-2 border-dashed p-5 text-center transition ${
+            dragActive
+              ? "border-teal-500 bg-teal-50"
+              : file
+              ? "border-teal-300 bg-teal-50/40"
+              : "border-slate-200 bg-slate-50/70 hover:border-teal-300 hover:bg-teal-50/30"
+          }`}
+        >
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/pdf,image/jpeg,image/png,image/webp"
+            onChange={(e) => selectFile(e.target.files?.[0])}
+            className="hidden"
+          />
+
+          {file ? (
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              {previewUrl ? (
+                <img
+                  src={previewUrl}
+                  alt="Report preview"
+                  className="h-16 w-16 rounded-xl border border-slate-200 object-cover shadow-sm"
+                />
+              ) : (
+                <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
+                  <FileText className="h-7 w-7" />
+                </span>
+              )}
+              <div className="text-left">
+                <p className="max-w-xs truncate text-sm font-bold text-slate-900">
+                  {file.name}
+                </p>
+                <p className="text-xs text-slate-500">
+                  {(file.size / 1024).toFixed(1)} KB · Ready for clinical extraction
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={clearFile}
+                className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+              >
+                <X className="h-3.5 w-3.5" />
+                Remove
+              </button>
+            </div>
+          ) : (
             <button
-              key={prompt}
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="mx-auto flex flex-col items-center gap-1.5"
+            >
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-teal-600 shadow-sm ring-1 ring-slate-200">
+                <UploadCloud className="h-5 w-5" />
+              </span>
+              <span className="text-sm font-semibold text-slate-800">
+                Click to upload or drag & drop a lab report
+              </span>
+              <span className="text-[11px] text-slate-500">
+                CBC, Lipid, Kidney (KFT), Diabetes (HbA1c), Liver (LFT), or Urine reports · PDF, JPG, PNG, WebP (max 5 MB)
+              </span>
+            </button>
+          )}
+        </div>
+
+        {/* Message Composer */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            sendMessage();
+          }}
+          className="mt-4 flex flex-col gap-2.5 sm:flex-row"
+        >
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Add symptoms or questions (optional when a report is attached)..."
+            className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
+          />
+          <button
+            type="submit"
+            disabled={loading || (!input.trim() && !file)}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-teal-600/20 transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Analyzing...
+              </>
+            ) : (
+              <>
+                <Send className="h-4 w-4" />
+                Analyze Report
+              </>
+            )}
+          </button>
+        </form>
+
+        {/* Quick Sample Prompts */}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-semibold text-slate-400">Try sample:</span>
+          {QUICK_PROMPTS.map((item) => (
+            <button
+              key={item.label}
               type="button"
               disabled={loading}
-              onClick={() => sendMessage(prompt)}
-              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-left text-[11px] text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800"
+              onClick={() => sendMessage(item.text)}
+              className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 disabled:opacity-50"
             >
-              {prompt.slice(0, 62)}
-              {prompt.length > 62 ? "..." : ""}
+              {item.label}
             </button>
           ))}
         </div>
-      </div>
 
-      <div className="min-h-[340px] space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        {error && (
+          <div className="mt-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+      </section>
+
+      {/* Live Multi-Stage Progress */}
+      {loading && (
+        <div className="no-print flex items-center gap-3 rounded-2xl border border-teal-200 bg-teal-50/70 px-5 py-4 text-sm text-teal-900">
+          <Loader2 className="h-5 w-5 shrink-0 animate-spin text-teal-600" />
+          <div>
+            <p className="font-bold">Generating clinical report analysis...</p>
+            <p className="text-xs text-teal-700">{PROGRESS_STAGES[stageIdx]}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Results Feed */}
+      <div className="space-y-5">
         {!messages.length && !loading && (
-          <div className="py-12 text-center text-sm text-slate-400">
-            Start by picking a sample prompt above or uploading a lab report.
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white/70 px-6 py-14 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+              <FileSearch className="h-6 w-6" />
+            </span>
+            <p className="mt-3 text-sm font-bold text-slate-700">
+              Your structured clinical report will appear here
+            </p>
+            <p className="mt-1 max-w-md text-xs text-slate-500">
+              Upload any anonymized lab report photo/PDF above or click a sample
+              case. Every analysis is saved automatically inside your History tab.
+            </p>
           </div>
         )}
 
         {messages.map((m, idx) =>
           m.role === "user" ? (
-            <div key={idx} className="flex justify-end">
-              <div className="max-w-xl rounded-2xl rounded-tr-sm bg-teal-600 px-4 py-3 text-sm text-white shadow-sm">
+            <div key={idx} className="no-print flex justify-end">
+              <div className="max-w-2xl rounded-2xl rounded-tr-sm bg-gradient-to-br from-teal-600 to-cyan-700 px-4 py-3 text-sm text-white shadow-sm">
                 <p>{m.text}</p>
                 {m.fileName && (
-                  <p className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-teal-700 px-2 py-0.5 text-[11px]">
+                  <p className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-white/15 px-2 py-0.5 text-[11px] font-medium">
                     <FileText className="h-3 w-3" />
                     {m.fileName}
                   </p>
@@ -140,159 +330,10 @@ export default function ChatAssistant() {
               </div>
             </div>
           ) : (
-            <div key={idx} className="space-y-3 rounded-2xl rounded-tl-sm border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                <span className="font-semibold text-teal-700">
-                  Clinical Triage Assistant
-                </span>
-                <span className="rounded bg-white px-2 py-0.5 border border-slate-200">
-                  model: {m.data.model_used}
-                </span>
-              </div>
-
-              {(m.data.extracted_symptoms?.length > 0 ||
-                m.data.report_findings?.length > 0) && (
-                <div className="flex flex-wrap gap-1.5">
-                  {m.data.extracted_symptoms?.map((s) => (
-                    <span
-                      key={s}
-                      className="rounded-full bg-teal-100 px-2.5 py-0.5 text-[11px] font-medium text-teal-800"
-                    >
-                      {s}
-                    </span>
-                  ))}
-                  {m.data.report_findings?.map((f) => (
-                    <span
-                      key={f}
-                      className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-medium text-amber-900"
-                    >
-                      {f}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              <div className="leading-relaxed">
-                <ReactMarkdown components={MARKDOWN_COMPONENTS}>
-                  {m.data.reply}
-                </ReactMarkdown>
-              </div>
-
-              {m.data.ml_assessments?.map((assess) => (
-                <div
-                  key={assess.disease}
-                  className="rounded-xl border border-slate-200 bg-white p-4"
-                >
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wide text-teal-700">
-                        Auto-triggered ML Model: {assess.disease}
-                      </p>
-                      <p className="text-[11px] text-slate-500">
-                        {assess.provided_fields.length} provided ·{" "}
-                        {assess.imputed_fields.length} median-imputed fields
-                      </p>
-                    </div>
-                  </div>
-                  <div className="grid items-center gap-4 md:grid-cols-12">
-                    <div className="md:col-span-4">
-                      <RiskGauge
-                        compact
-                        percent={assess.prediction.risk_percent}
-                        tier={assess.prediction.risk_tier}
-                      />
-                    </div>
-                    <div className="md:col-span-8">
-                      <ShapChart
-                        factors={assess.prediction.top_factors.slice(0, 6)}
-                        height={210}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
-
-              <p className="border-t border-slate-200 pt-2 text-[11px] text-slate-500">
-                {m.data.disclaimer}
-              </p>
-            </div>
+            <ClinicalReportCard key={idx} data={m.data} />
           )
         )}
-
-        {loading && (
-          <div className="flex items-center gap-2 text-sm text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin text-teal-600" />
-            Extracting clinical values, checking ML models & generating reply...
-          </div>
-        )}
       </div>
-
-      {error && (
-        <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          sendMessage();
-        }}
-        className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm"
-      >
-        {file && (
-          <div className="mb-2 inline-flex items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1 text-xs text-teal-800">
-            <FileText className="h-3.5 w-3.5" />
-            <span className="max-w-xs truncate">{file.name}</span>
-            <button
-              type="button"
-              onClick={() => {
-                setFile(null);
-                if (fileRef.current) fileRef.current.value = "";
-              }}
-              className="text-teal-700 hover:text-rose-600"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        )}
-
-        <div className="flex items-center gap-2">
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/pdf,image/jpeg,image/png,image/webp"
-            onChange={handleFileChange}
-            className="hidden"
-          />
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            title="Attach PDF/Image Lab Report"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-50 hover:text-teal-700"
-          >
-            <Paperclip className="h-4 w-4" />
-          </button>
-
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Describe symptoms or lab values (e.g., glucose 168, BMI 32, fatigue)..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/20"
-          />
-
-          <button
-            type="submit"
-            disabled={loading || (!input.trim() && !file)}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-teal-600 px-4 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Send className="h-4 w-4" />
-            <span className="hidden sm:inline">Analyze</span>
-          </button>
-        </div>
-      </form>
     </div>
   );
 }
