@@ -10,6 +10,12 @@ Explainable multi-disease clinical risk prediction and multimodal lab report tri
   - Register, sign in, and manage optional patient profile (`age`, `sex`, which auto-fill screening forms).
   - Passwords hashed with `scrypt` (random salt); stateless HMAC-SHA256 Bearer tokens.
   - All predictions and lab report analyses are strictly isolated per authenticated user.
+- **Accessible Multilingual Voice Care (Built for Low-Literacy Users)**
+  - **12+ Languages**: Hindi (`hi-IN`), Hinglish, English (`en-IN`), Bengali, Tamil, Telugu, Marathi, Gujarati, Punjabi, Kannada, Malayalam, Urdu.
+  - **Two-Way Voice Assistant**: Live Web Speech API voice input with animated pulse orb + Gemini-generated jargon-free `voice_script` read aloud via Text-to-Speech (with Auto-Speak & Slow/Normal speed toggle).
+  - **Visual Symptom Icon Picker**: Tap large emoji/icon cards (no reading or typing required) + one-tap mobile camera report capture (`capture="environment"`).
+  - **Family & Emergency Support**: One-tap WhatsApp share, Copy summary, Print/PDF export, and prominent `108 / 112` emergency call banner for urgent cases.
+- **Full Dark Obsidian-Teal Glass UI** — Full-bleed edge-to-edge login screen with interactive 60fps 3D DNA double helix `<canvas>` animation, plus cohesive dark frosted glass across Overview, Voice Care, Report Analyzer, Risk Predict, and History.
 - **Industry-Level Lab Report Analyzer (PDF / Image + Symptoms)**
   - Drag-and-drop upload for CBC, Lipid, KFT, HbA1c, LFT, or Urine reports (PDF, JPG, PNG, WebP up to 5 MB).
   - Structured clinical report dashboard:
