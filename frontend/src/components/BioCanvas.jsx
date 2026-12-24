@@ -17,14 +17,14 @@ export default function BioCanvas() {
     let time = 0;
     const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
 
-    // Neural ambient constellation nodes
-    const PARTICLE_COUNT = 54;
+    // Neural ambient constellation nodes spanning entire viewport
+    const PARTICLE_COUNT = 78;
     const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({
       x: ((i * 73.13) % 100) / 100,
       y: ((i * 41.79) % 100) / 100,
-      vx: (Math.sin(i * 12.7) * 0.00018),
-      vy: (Math.cos(i * 9.3) * 0.00015),
-      r: 1.1 + (i % 4) * 0.55,
+      vx: Math.sin(i * 12.7) * 0.00016,
+      vy: Math.cos(i * 9.3) * 0.00013,
+      r: 1.0 + (i % 4) * 0.52,
       hue: i % 3 === 0 ? "45, 212, 191" : i % 3 === 1 ? "34, 211, 238" : "129, 140, 248",
       phase: i * 0.7,
     }));
@@ -53,11 +53,12 @@ export default function BioCanvas() {
 
       ctx.clearRect(0, 0, width, height);
 
-      // 1) Volumetric background light blooms
+      // 1) Volumetric background light blooms across full viewport
       const blooms = [
-        { cx: width * 0.72 + pxShift * 0.7, cy: height * 0.34 + pyShift * 0.7, r: Math.max(width, height) * 0.52, color: "rgba(20, 184, 166, 0.22)" },
-        { cx: width * 0.28 - pxShift * 0.5, cy: height * 0.76 - pyShift * 0.5, r: Math.max(width, height) * 0.45, color: "rgba(6, 182, 212, 0.16)" },
-        { cx: width * 0.85, cy: height * 0.82, r: Math.max(width, height) * 0.4, color: "rgba(99, 102, 241, 0.16)" },
+        { cx: width * 0.54 + pxShift * 0.7, cy: height * 0.4 + pyShift * 0.7, r: Math.max(width, height) * 0.48, color: "rgba(20, 184, 166, 0.22)" },
+        { cx: width * 0.16 - pxShift * 0.4, cy: height * 0.78 - pyShift * 0.4, r: Math.max(width, height) * 0.42, color: "rgba(6, 182, 212, 0.15)" },
+        { cx: width * 0.88 + pxShift * 0.5, cy: height * 0.22 - pyShift * 0.4, r: Math.max(width, height) * 0.4, color: "rgba(56, 189, 248, 0.14)" },
+        { cx: width * 0.82, cy: height * 0.86, r: Math.max(width, height) * 0.42, color: "rgba(99, 102, 241, 0.18)" },
       ];
       for (const b of blooms) {
         const g = ctx.createRadialGradient(b.cx, b.cy, 0, b.cx, b.cy, b.r);
@@ -112,15 +113,15 @@ export default function BioCanvas() {
         ctx.fill();
       }
 
-      // 3) Sculptural 3D Bioluminescent DNA Double Helix (right-diagonal focal art)
-      const helixCenterX = width * 0.77 + pxShift * 0.9;
-      const helixTop = -height * 0.08;
-      const helixSpan = height * 1.18;
-      const helixRadius = Math.min(width * 0.16, 128);
-      const tilt = -0.26;
+      // 3) Sculptural 3D Bioluminescent DNA Double Helix bridging hero & auth card
+      const helixCenterX = width * 0.56 + pxShift * 0.9;
+      const helixTop = -height * 0.1;
+      const helixSpan = height * 1.22;
+      const helixRadius = Math.min(width * 0.125, 165);
+      const tilt = -0.32;
       const cosT = Math.cos(tilt);
       const sinT = Math.sin(tilt);
-      const RUNGS = 34;
+      const RUNGS = 38;
 
       const drawList = [];
       for (let i = 0; i < RUNGS; i++) {
