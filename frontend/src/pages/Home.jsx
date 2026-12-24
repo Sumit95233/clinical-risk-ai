@@ -142,7 +142,7 @@ export default function Home({
       {/* BENTO COMMAND HERO — EDITORIAL WARMTH + LIVE INTERACTIVE TILES */}
       <section className="grid gap-4 lg:grid-cols-12">
         {/* Left Main Editorial Hero Card */}
-        <div className="dark-glass relative overflow-hidden rounded-[28px] p-7 sm:p-9 lg:col-span-7">
+        <div className="dark-glass relative min-w-0 overflow-hidden rounded-3xl p-5 sm:rounded-[28px] sm:p-9 lg:col-span-7">
           <div className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-[#fed7c5]/60 to-transparent" />
           <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-teal-400/20 blur-[110px]" />
           <div className="pointer-events-none absolute -bottom-24 right-0 h-72 w-72 rounded-full bg-[#fb9276]/14 blur-[115px]" />
@@ -160,9 +160,9 @@ export default function Home({
                 </span>
               </div>
 
-              <h1 className="mt-5 text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] text-white sm:text-5xl">
+              <h1 className="mt-5 break-words text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl">
                 {t("home.heroTitle1")}{" "}
-                <span className="font-editorial block bg-gradient-to-r from-[#fed7c5] via-[#99f6e4] to-cyan-200 bg-clip-text text-[42px] font-normal italic leading-[1.02] tracking-normal text-transparent sm:text-[58px]">
+                <span className="font-editorial block bg-gradient-to-r from-[#fed7c5] via-[#99f6e4] to-cyan-200 bg-clip-text text-[38px] font-normal italic leading-[1.04] tracking-normal text-transparent sm:text-[58px]">
                   {t("home.heroTitle2")}
                 </span>
               </h1>
@@ -271,12 +271,14 @@ export default function Home({
               </span>
             </div>
 
-            <div className="relative mt-6 flex items-end justify-between gap-4">
-              <div className="flex h-10 items-center gap-1.5">
+            <div className="relative mt-6 flex min-w-0 items-center justify-between gap-3">
+              <div className="flex h-10 min-w-0 items-center gap-1 overflow-hidden sm:gap-1.5">
                 {WAVE_BARS.map((h, i) => (
                   <span
                     key={i}
-                    className="animate-wave-bar w-1.5 rounded-full bg-gradient-to-t from-teal-400 via-cyan-200 to-[#fda88a]"
+                    className={`animate-wave-bar w-1 shrink-0 rounded-full bg-gradient-to-t from-teal-400 via-cyan-200 to-[#fda88a] sm:w-1.5 ${
+                      i >= 12 ? "hidden sm:block" : ""
+                    }`}
                     style={{
                       height: `${Math.max(10, Math.round(h * 0.4))}px`,
                       animationDelay: `${i * 0.07}s`,
@@ -284,14 +286,14 @@ export default function Home({
                   />
                 ))}
               </div>
-              <span className="shrink-0 rounded-full border border-white/15 bg-black/35 px-3 py-1 text-[10px] font-bold text-teal-200 backdrop-blur">
+              <span className="shrink-0 whitespace-nowrap rounded-full border border-white/15 bg-black/35 px-2.5 py-1 text-[10px] font-bold text-teal-200 backdrop-blur sm:px-3">
                 Tap to Speak
               </span>
             </div>
           </button>
 
           {/* Bottom Duo: Report Analyzer + Risk Radar */}
-          <div className="grid grid-cols-2 gap-4 sm:col-span-2 lg:col-span-1">
+          <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:col-span-2 sm:gap-4 lg:col-span-1">
             <button
               type="button"
               onClick={onOpenChat}

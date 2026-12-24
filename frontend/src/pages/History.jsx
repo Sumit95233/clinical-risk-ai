@@ -106,7 +106,7 @@ export default function History({ language = "hinglish" }) {
   return (
     <div className="space-y-5 animate-fade-up">
       {/* KPI Summary Strip */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div className="dark-glass rounded-2xl p-4">
           <p className="text-xs font-medium text-slate-400">{t("hist.statReports")}</p>
           <p className="mt-1 text-2xl font-extrabold text-white">{reportItems.length}</p>

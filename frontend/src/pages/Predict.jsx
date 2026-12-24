@@ -402,8 +402,8 @@ export default function Predict({
                     <h3 className="mt-1 text-lg font-extrabold text-white">
                       {result.model_name}
                     </h3>
-                    <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                      <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2">
+                    <div className="mt-3 grid grid-cols-3 gap-1.5 text-center sm:gap-2">
+                      <div className="min-w-0 rounded-xl border border-white/10 bg-black/30 px-2 py-2 sm:px-3">
                         <p className="text-[10px] font-medium text-slate-400">ROC AUC</p>
                         <p className="text-sm font-extrabold text-white">
                           {result.model_metrics?.roc_auc}

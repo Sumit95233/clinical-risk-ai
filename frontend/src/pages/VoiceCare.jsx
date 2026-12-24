@@ -329,7 +329,7 @@ export default function VoiceCare({
       </div>
 
       {/* Flagship Studio Voice Console (Fits cleanly on 1 desktop screen!) */}
-      <section className="no-print dark-glass relative overflow-hidden rounded-[28px] p-5 sm:p-6">
+      <section className="no-print dark-glass relative overflow-hidden rounded-3xl p-4 sm:rounded-[28px] sm:p-6">
         {/* Specular top beam */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal-300/65 to-transparent" />
         <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-teal-400/16 blur-[120px]" />

@@ -79,7 +79,7 @@ export default function FamilyMemberModal({
       role="dialog"
       aria-modal="true"
     >
-      <div className="dark-glass relative w-full max-w-lg overflow-hidden rounded-3xl p-6 animate-fade-up">
+      <div className="dark-glass relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl p-5 sm:p-6 animate-fade-up">
         <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-teal-300/70 to-transparent" />
 
         <div className="flex items-start justify-between gap-3">
@@ -147,7 +147,7 @@ export default function FamilyMemberModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <label className="block">
               <span className="mb-1.5 block text-xs font-semibold text-slate-200">
                 Age *
@@ -179,7 +179,7 @@ export default function FamilyMemberModal({
               </select>
             </label>
 
-            <label className="block">
+            <label className="col-span-2 block sm:col-span-1">
               <span className="mb-1.5 block text-xs font-semibold text-slate-200">
                 Blood Group
               </span>

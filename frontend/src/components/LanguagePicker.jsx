@@ -66,14 +66,14 @@ export default function LanguagePicker({ value, onChange }) {
         ) : (
           <Globe2 className="h-3.5 w-3.5 text-teal-300" />
         )}
-        <span className="max-w-[96px] truncate">
+        <span className="max-w-[68px] truncate sm:max-w-[96px]">
           {translating ? t("lang.translating") : current.nativeName}
         </span>
         <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-white/15 bg-[#071421]/95 shadow-2xl shadow-black/70 backdrop-blur-2xl">
+        <div className="fixed inset-x-3 top-14 z-50 w-auto overflow-hidden rounded-2xl border border-white/15 bg-[#071421]/95 shadow-2xl shadow-black/70 backdrop-blur-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-72">
           <div className="border-b border-white/10 p-2.5">
             <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-teal-300">
               {t("lang.header")}

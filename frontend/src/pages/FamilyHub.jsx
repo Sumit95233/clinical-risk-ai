@@ -255,7 +255,7 @@ export default function FamilyHub({
   return (
     <div className="space-y-6 animate-fade-up">
       {/* HERO HEADER */}
-      <section className="dark-glass relative overflow-hidden rounded-[28px] p-6 sm:p-8">
+      <section className="dark-glass relative overflow-hidden rounded-3xl p-4 sm:rounded-[28px] sm:p-8">
         <div className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-[#fed7c5]/60 to-transparent" />
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-teal-400/18 blur-[110px]" />
         <div className="pointer-events-none absolute -bottom-24 left-1/4 h-72 w-72 rounded-full bg-[#fb9276]/12 blur-[120px]" />
@@ -475,8 +475,8 @@ export default function FamilyHub({
 
       {/* FILTER & SEARCH BAR */}
       {members.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
             {[
               { id: "all", label: `All (${members.length})` },
               { id: "attention", label: `Needs Attention (${overview?.attention_count || 0})` },
@@ -566,10 +566,10 @@ export default function FamilyHub({
               <div className={`pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent to-transparent ${meta.rim}`} />
               <div className={`pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full blur-3xl ${meta.glow}`} />
 
-              <div className="relative p-5 sm:p-6">
+              <div className="relative p-4 sm:p-6">
                 {/* Top Member Header Row */}
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="flex items-start gap-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
                     <span
                       className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-sm font-extrabold text-slate-950 shadow-lg ${meta.avatar}`}
                     >
@@ -922,9 +922,9 @@ export default function FamilyHub({
                               </div>
 
                               {repOpen && (
-                                <div className="mt-4">
+                                <div className="mt-4 min-w-0 overflow-hidden">
                                   <ClinicalReportCard
-                                    report={{
+                                    data={{
                                       analysis_id: rep.id,
                                       file_name: rep.file_name,
                                       reply: rep.reply,

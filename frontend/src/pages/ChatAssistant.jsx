@@ -316,33 +316,35 @@ export default function ChatAssistant({
           }}
           className="mt-4 flex flex-col gap-2.5 sm:flex-row"
         >
-          <button
-            type="button"
-            disabled={transcribing}
-            onClick={toggleMic}
-            title="Speak in any language (Gemini AI auto-detect STT)"
-            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition ${
-              listening
-                ? "border-rose-400 bg-rose-500 text-white shadow-[0_0_20px_rgba(244,63,94,0.5)]"
-                : "border-white/15 bg-black/35 text-teal-300 hover:border-teal-400/50 hover:bg-teal-500/15"
-            }`}
-          >
-            {transcribing ? (
-              <Loader2 className="h-5 w-5 animate-spin text-cyan-300" />
-            ) : listening ? (
-              <MicOff className="h-5 w-5" />
-            ) : (
-              <Mic className="h-5 w-5" />
-            )}
-          </button>
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <button
+              type="button"
+              disabled={transcribing}
+              onClick={toggleMic}
+              title="Speak in any language (Gemini AI auto-detect STT)"
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition ${
+                listening
+                  ? "border-rose-400 bg-rose-500 text-white shadow-[0_0_20px_rgba(244,63,94,0.5)]"
+                  : "border-white/15 bg-black/35 text-teal-300 hover:border-teal-400/50 hover:bg-teal-500/15"
+              }`}
+            >
+              {transcribing ? (
+                <Loader2 className="h-5 w-5 animate-spin text-cyan-300" />
+              ) : listening ? (
+                <MicOff className="h-5 w-5" />
+              ) : (
+                <Mic className="h-5 w-5" />
+              )}
+            </button>
 
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={t("chat.placeholder")}
-            className="auth-input flex-1 rounded-xl border border-white/12 bg-black/35 px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-teal-400 focus:ring-4 focus:ring-teal-400/15"
-          />
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={t("chat.placeholder")}
+              className="auth-input min-w-0 flex-1 rounded-xl border border-white/12 bg-black/35 px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-teal-400 focus:ring-4 focus:ring-teal-400/15 sm:px-4"
+            />
+          </div>
           <button
             type="submit"
             disabled={loading || (!input.trim() && !file)}

@@ -35,7 +35,7 @@ export default function ProfileModal({ user, onClose, onUpdated, onLogout }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-md">
-      <div className="dark-glass w-full max-w-md animate-fade-up rounded-3xl p-6 shadow-2xl">
+      <div className="dark-glass max-h-[90dvh] w-full max-w-md animate-fade-up overflow-y-auto rounded-3xl p-5 shadow-2xl sm:p-6">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-teal-400/25 bg-teal-500/15 text-teal-300">

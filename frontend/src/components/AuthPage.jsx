@@ -193,7 +193,7 @@ export default function AuthPage({
       </div>
 
       {/* MINIMAL, CONFIDENT TOP BAR */}
-      <header className="relative z-10 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 px-6 pb-2 pt-5 sm:px-10 lg:px-14">
+      <header className="relative z-10 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 pb-2 pt-4 sm:px-10 sm:pt-5 lg:px-14">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-300 via-cyan-300 to-[#fda88a] text-slate-950 shadow-[0_0_32px_rgba(94,234,212,0.35)]">
             <Stethoscope className="h-5 w-5 stroke-[2.3]" />
@@ -222,7 +222,7 @@ export default function AuthPage({
       </header>
 
       {/* MAIN STAGE — BREATHING CENTER LEFT OPEN SO GLASS HEART SHINES */}
-      <main className="relative z-10 mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-10 px-6 py-6 sm:px-10 lg:grid-cols-[1.05fr_0.45fr_0.9fr] lg:gap-4 lg:px-14 lg:py-4">
+      <main className="relative z-10 mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-8 px-4 py-4 sm:px-10 sm:py-6 lg:grid-cols-[1.05fr_0.45fr_0.9fr] lg:gap-4 lg:px-14 lg:py-4">
         {/* LEFT COLUMN: HUMAN STORY + COMPACT INTERACTIVE PREVIEW */}
         <section className="flex flex-col justify-center space-y-6">
           <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/14 bg-black/30 px-3.5 py-1.5 text-[11px] font-medium text-slate-100 backdrop-blur-xl">
@@ -234,10 +234,10 @@ export default function AuthPage({
           </div>
 
           <div className="space-y-4">
-            <h1 className="text-[42px] font-extrabold leading-[1.02] tracking-[-0.035em] text-white sm:text-[54px] xl:text-[64px]">
+            <h1 className="break-words text-[34px] font-extrabold leading-[1.04] tracking-[-0.035em] text-white sm:text-[54px] xl:text-[64px]">
               Your health,
               <span className="mt-0.5 block">
-                <span className="font-editorial pr-2.5 text-[52px] font-normal italic leading-[0.95] tracking-normal bg-gradient-to-r from-[#fed7c5] via-[#99f6e4] to-cyan-200 bg-clip-text text-transparent sm:text-[64px] xl:text-[78px]">
+                <span className="font-editorial pr-2 text-[42px] font-normal italic leading-[0.95] tracking-normal bg-gradient-to-r from-[#fed7c5] via-[#99f6e4] to-cyan-200 bg-clip-text text-transparent sm:text-[64px] xl:text-[78px]">
                   clearly
                 </span>
                 understood.
@@ -301,8 +301,8 @@ export default function AuthPage({
 
               {activeShowcase === "voice" && (
                 <div key="voice" className="animate-fade-up space-y-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1 sm:gap-1.5">
                       {WAVE_HEIGHTS.map((h, i) => (
                         <span
                           key={i}
@@ -371,7 +371,7 @@ export default function AuthPage({
             <div
               ref={cardRef}
               onPointerMove={handleCardPointerMove}
-              className="auth-card-inner p-7 sm:p-8"
+              className="auth-card-inner p-5 sm:p-8"
             >
               {/* Luminous warm-to-cool top specular hairline */}
               <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#fed7c5]/70 to-transparent" />
@@ -604,7 +604,7 @@ export default function AuthPage({
 
       {/* SEAMLESS GLASS FOOTER — HUMAN IDENTITY & ONE-TAP CONNECT */}
       <footer className="relative z-10 border-t border-white/[0.08] bg-[#02070c]/55 backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-3 px-6 py-3.5 sm:px-10 md:flex-row md:items-center lg:px-14">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-3 px-4 py-3.5 sm:px-10 md:flex-row md:items-center lg:px-14">
           <p className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-300/80" />
             Educational AI health companion — always confirm diagnoses with a qualified doctor.
@@ -614,10 +614,10 @@ export default function AuthPage({
             <div className="inline-flex items-center gap-1">
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="inline-flex items-center gap-1.5 font-medium text-slate-200 transition hover:text-[#fed7c5]"
+                className="inline-flex min-w-0 items-center gap-1.5 font-medium text-slate-200 transition hover:text-[#fed7c5]"
               >
-                <Mail className="h-3.5 w-3.5 text-[#fda88a]" />
-                <span>{CONTACT_EMAIL}</span>
+                <Mail className="h-3.5 w-3.5 shrink-0 text-[#fda88a]" />
+                <span className="break-all sm:break-normal">{CONTACT_EMAIL}</span>
               </a>
               <button
                 type="button"

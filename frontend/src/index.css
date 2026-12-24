@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100vw;
+  }
+
   body {
     font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
       BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -360,8 +366,22 @@
   animation: pulseLine 6.5s linear infinite;
 }
 
+.safe-bottom-nav {
+  padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 @media print {
   header,
+  .mobile-bottom-nav,
   .no-print {
     display: none !important;
   }
