@@ -86,13 +86,58 @@
   font-family: "Instrument Serif", Georgia, serif;
 }
 
-@keyframes slowBreathe {
+@keyframes heartFloat3D {
   0%, 100% {
-    transform: scale(1.01) translate3d(0, 0, 0);
+    transform: perspective(1100px) rotateY(-14deg) rotateX(4deg) rotateZ(-2.2deg) scale(1.0);
+  }
+  25% {
+    transform: perspective(1100px) rotateY(-2deg) rotateX(-2.5deg) rotateZ(0.8deg) scale(1.035);
   }
   50% {
-    transform: scale(1.045) translate3d(0, -4px, 0);
+    transform: perspective(1100px) rotateY(14deg) rotateX(3.5deg) rotateZ(2.4deg) scale(1.01);
   }
+  75% {
+    transform: perspective(1100px) rotateY(2deg) rotateX(-3.2deg) rotateZ(-0.6deg) scale(1.04);
+  }
+}
+
+@keyframes heartLubDub {
+  0%, 100% {
+    transform: scale(1);
+    filter: brightness(1) saturate(1.04);
+  }
+  12% {
+    transform: scale(1.048);
+    filter: brightness(1.16) saturate(1.16);
+  }
+  22% {
+    transform: scale(1.01);
+    filter: brightness(1.04) saturate(1.06);
+  }
+  32% {
+    transform: scale(1.032);
+    filter: brightness(1.12) saturate(1.12);
+  }
+  48% {
+    transform: scale(1);
+    filter: brightness(1) saturate(1.04);
+  }
+}
+
+.heart-stage-mask {
+  mask-image: radial-gradient(ellipse 68% 72% at 50% 50%, black 40%, rgba(0, 0, 0, 0.55) 68%, transparent 94%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 50%, black 40%, rgba(0, 0, 0, 0.55) 68%, transparent 94%);
+}
+
+.animate-heart-3d {
+  animation: heartFloat3D 14s ease-in-out infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.animate-heart-beat {
+  animation: heartLubDub 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, filter;
 }
 
 @keyframes scanBeam {
@@ -107,11 +152,6 @@
     transform: translateY(360%);
     opacity: 0;
   }
-}
-
-.animate-slow-breathe {
-  animation: slowBreathe 16s ease-in-out infinite;
-  will-change: transform;
 }
 
 .animate-scan-beam {

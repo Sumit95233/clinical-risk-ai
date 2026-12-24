@@ -21,6 +21,7 @@ import {
   User,
 } from "lucide-react";
 import { loginUser, registerUser } from "../api/client";
+import HeartOrbitCanvas from "./HeartOrbitCanvas";
 
 const CONTACT_NAME = "Sumit Raj";
 const CONTACT_EMAIL = "Sumitrajslm2018@gmail.com";
@@ -90,9 +91,9 @@ export default function AuthPage({
   function handleScenePointerMove(e) {
     const layer = heroLayerRef.current;
     if (!layer) return;
-    const x = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * -18;
-    const y = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * -12;
-    layer.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    const nx = e.clientX / Math.max(window.innerWidth, 1) - 0.5;
+    const ny = e.clientY / Math.max(window.innerHeight, 1) - 0.5;
+    layer.style.transform = `perspective(1200px) translate3d(${(nx * -18).toFixed(1)}px, ${(ny * -12).toFixed(1)}px, 0) rotateY(${(nx * 10).toFixed(2)}deg) rotateX(${(ny * -7).toFixed(2)}deg)`;
   }
 
   function handleCardPointerMove(e) {
@@ -147,24 +148,47 @@ export default function AuthPage({
       onPointerMove={handleScenePointerMove}
       className="auth-full-shell relative flex min-h-screen w-full flex-col justify-between overflow-x-hidden text-white"
     >
-      {/* CINEMATIC FULL-BLEED FROSTED-GLASS HEART STAGE */}
+      {/* CINEMATIC 3D ROTATING FROSTED-GLASS HEART + ORBITAL ENERGY STAGE */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        {/* Deep ambient aura locked behind center spotlight */}
         <div
-          ref={heroLayerRef}
-          className="absolute -inset-6 transition-transform duration-500 ease-out"
-        >
-          <img
-            src="/hero-clinical.jpg"
-            alt=""
-            aria-hidden="true"
-            className="animate-slow-breathe h-full w-full object-cover object-[56%_48%] opacity-90 sm:object-[54%_50%]"
-          />
+          className="absolute left-1/2 top-1/2 h-[78vh] w-[78vh] -translate-x-1/2 -translate-y-1/2 rounded-full lg:left-[52%]"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(251,146,118,0.16) 0%, rgba(45,212,191,0.12) 38%, transparent 72%)",
+          }}
+        />
+
+        {/* Pixel-locked 3D stage: heart photo + orbiting 3D gyroscopic rings share exact center */}
+        <div className="absolute left-1/2 top-1/2 h-[88vh] w-[88vh] max-w-[110vw] -translate-x-1/2 -translate-y-1/2 opacity-50 lg:left-[52%] lg:opacity-100">
+          <div
+            ref={heroLayerRef}
+            className="relative h-full w-full transition-transform duration-300 ease-out"
+            style={{ transformStyle: "preserve-3d" }}
+          >
+            {/* Continuously rotating 3D heart sculpture */}
+            <div className="animate-heart-3d heart-stage-mask relative h-full w-full overflow-hidden">
+              <div className="animate-heart-beat relative h-full w-full">
+                <img
+                  src="/hero-clinical.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-1/2 h-[108%] w-auto max-w-none -translate-x-[60.5%] -translate-y-[49%] select-none opacity-95"
+                />
+              </div>
+            </div>
+
+            {/* Live 60fps 3D gyroscopic rings, comet trails & lub-dub sonar pulses */}
+            <div className="absolute -inset-[10%] mix-blend-screen">
+              <HeartOrbitCanvas />
+            </div>
+          </div>
         </div>
 
-        {/* Editorial lighting scrims — keep the glass heart razor clear between columns */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#02080d]/92 via-[#02080d]/30 to-[#02080d]/72" />
-        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#02080d]/80 via-[#02080d]/25 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#02080d]/95 via-[#02080d]/45 to-transparent" />
+        {/* Soft edge vignettes keeping the heart glowing bright between columns */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#02080d]/90 via-transparent to-[#02080d]/72" />
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#02080d]/75 via-[#02080d]/20 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#02080d]/92 via-[#02080d]/35 to-transparent" />
         <div className="auth-grain absolute inset-0" />
 
         {/* Whisper-light animated ECG heartbeat horizon line */}
