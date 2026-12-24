@@ -8,7 +8,9 @@ load_dotenv(BACKEND_ROOT / ".env")
 
 raw_db_url = os.getenv("DATABASE_URL", "").strip()
 if raw_db_url.startswith("postgres://"):
-    raw_db_url = raw_db_url.replace("postgres://", "postgresql://", 1)
+    raw_db_url = raw_db_url.replace("postgres://", "postgresql+psycopg2://", 1)
+elif raw_db_url.startswith("postgresql://"):
+    raw_db_url = raw_db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 # Falls back to local SQLite if Neon DATABASE_URL is not set yet
 DATABASE_URL = raw_db_url or f"sqlite:///{(BACKEND_ROOT / 'local_dev.db').as_posix()}"
