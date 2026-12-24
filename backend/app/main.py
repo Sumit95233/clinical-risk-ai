@@ -2,9 +2,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import auth, chat, health, history, i18n, predict
+from app.api.v1 import auth, chat, family, health, history, i18n, predict
 from app.core.config import ALLOWED_ORIGINS
 from app.core.database import Base, engine, ensure_schema_migrations
+from app.models import family_member as _family_models  # noqa: F401
 from app.models import prediction as _prediction_models  # noqa: F401
 from app.models import report_analysis as _report_models  # noqa: F401
 from app.models import ui_translation as _i18n_models  # noqa: F401
@@ -36,6 +37,7 @@ app.add_middleware(
 
 app.include_router(health.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(family.router, prefix="/api/v1")
 app.include_router(i18n.router, prefix="/api/v1")
 app.include_router(predict.router, prefix="/api/v1")
 app.include_router(history.router, prefix="/api/v1")

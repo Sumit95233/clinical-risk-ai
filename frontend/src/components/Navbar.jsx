@@ -6,6 +6,7 @@ import {
   LogOut,
   Mic,
   Stethoscope,
+  Users,
 } from "lucide-react";
 import { useI18n } from "../context/useI18n";
 import LanguagePicker from "./LanguagePicker";
@@ -15,6 +16,7 @@ const NAV_ITEMS = [
   { id: "voice", labelKey: "nav.voice", icon: Mic, highlight: true },
   { id: "chat", labelKey: "nav.reports", icon: FileSearch },
   { id: "predict", labelKey: "nav.predict", icon: Activity },
+  { id: "family", labelKey: "nav.family", icon: Users },
   { id: "history", labelKey: "nav.history", icon: History },
 ];
 

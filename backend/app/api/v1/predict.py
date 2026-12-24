@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import get_current_user
+from app.models.family_member import FamilyMember
 from app.models.prediction import PredictionRecord
 from app.models.user import User
 from app.schemas.diabetes import DiabetesInput
@@ -20,10 +21,23 @@ def _predict_and_save(
     payload: dict,
     db: Session,
     user_id: int,
+    family_member_id: int | None = None,
 ) -> PredictionResponse:
+    if family_member_id is not None:
+        owned = (
+            db.query(FamilyMember.id)
+            .filter(
+                FamilyMember.id == family_member_id,
+                FamilyMember.user_id == user_id,
+            )
+            .first()
+        )
+        if not owned:
+            raise HTTPException(status_code=404, detail="Selected family member not found")
     result = run_prediction(disease, payload)
     record = PredictionRecord(
         user_id=user_id,
+        family_member_id=family_member_id,
         disease=disease,
         model_name=result["model_name"],
         risk_score=result["risk_score"],
@@ -46,28 +60,31 @@ def get_models_metadata():
 @router.post("/heart", response_model=PredictionResponse)
 def predict_heart(
     data: HeartInput,
+    family_member_id: int | None = Query(default=None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return _predict_and_save("heart", data.model_dump(), db, current_user.id)
+    return _predict_and_save("heart", data.model_dump(), db, current_user.id, family_member_id)
 
 
 @router.post("/diabetes", response_model=PredictionResponse)
 def predict_diabetes(
     data: DiabetesInput,
+    family_member_id: int | None = Query(default=None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return _predict_and_save("diabetes", data.model_dump(), db, current_user.id)
+    return _predict_and_save("diabetes", data.model_dump(), db, current_user.id, family_member_id)
 
 
 @router.post("/kidney", response_model=PredictionResponse)
 def predict_kidney(
     data: KidneyInput,
+    family_member_id: int | None = Query(default=None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return _predict_and_save("kidney", data.model_dump(), db, current_user.id)
+    return _predict_and_save("kidney", data.model_dump(), db, current_user.id, family_member_id)
 
 
 @router.get("/features/{disease}")

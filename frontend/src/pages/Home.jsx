@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Sparkles,
   UploadCloud,
+  Users,
 } from "lucide-react";
 import { getHistory, getReportHistory } from "../api/client";
 import { useI18n } from "../context/useI18n";
@@ -72,9 +73,11 @@ const DISEASE_CARDS = [
 export default function Home({
   metadata,
   user,
+  familyCount = 0,
   onSelectDisease,
   onOpenChat,
   onOpenVoice,
+  onOpenFamily,
 }) {
   const { t } = useI18n();
   const [stats, setStats] = useState({ reports: 0, predictions: 0, highFlags: 0 });
@@ -191,6 +194,15 @@ export default function Home({
                   <Activity className="h-4 w-4 text-[#fda88a]" />
                   {t("home.ctaPredict")}
                 </button>
+                {onOpenFamily && (
+                  <button
+                    onClick={onOpenFamily}
+                    className="inline-flex items-center gap-2 rounded-xl border border-teal-400/25 bg-teal-500/[0.08] px-4 py-3 text-sm font-semibold text-teal-100 transition hover:border-teal-300/50 hover:bg-teal-500/15"
+                  >
+                    <Users className="h-4 w-4 text-teal-300" />
+                    Family Vault{familyCount > 0 ? ` (${familyCount})` : ""}
+                  </button>
+                )}
               </div>
             </div>
 

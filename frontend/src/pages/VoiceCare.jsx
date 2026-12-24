@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { analyzeChat, transcribeAudio, translateContent } from "../api/client";
 import ClinicalReportCard from "../components/ClinicalReportCard";
+import FamilyMemberPicker from "../components/FamilyMemberPicker";
 import { useI18n } from "../context/useI18n";
 import { getLanguageConfig, SYMPTOM_ICONS } from "../data/languages";
 import { isMediaRecorderSupported, startAudioSession } from "../utils/audioRecorder";
@@ -29,7 +30,13 @@ function formatTimer(sec = 0) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-export default function VoiceCare({ language }) {
+export default function VoiceCare({
+  language,
+  familyMembers = [],
+  selectedMemberId = null,
+  onSelectMember,
+  onMemberAdded,
+}) {
   const { t } = useI18n();
   const langCfg = getLanguageConfig(language);
   const [selectedSymptoms, setSelectedSymptoms] = useState([]);
@@ -261,7 +268,7 @@ export default function VoiceCare({ language }) {
 
     try {
       const responseLang = language === "auto" && detected?.language ? "auto" : language;
-      const data = await analyzeChat(combined, file, responseLang);
+      const data = await analyzeChat(combined, file, responseLang, selectedMemberId);
       setResult(data);
       setResultLang(
         responseLang === "auto" ? detected?.bcp47 || "en-IN" : responseLang
@@ -360,6 +367,19 @@ export default function VoiceCare({ language }) {
             </button>
           </div>
         </div>
+
+        {/* Optional Family Member Tag Strip */}
+        {onSelectMember && (
+          <div className="relative mt-3.5 border-b border-white/[0.06] pb-3">
+            <FamilyMemberPicker
+              members={familyMembers}
+              selectedId={selectedMemberId}
+              onChange={onSelectMember}
+              onMemberAdded={onMemberAdded}
+              label="Patient profile"
+            />
+          </div>
+        )}
 
         {/* Main Studio Grid */}
         <div className="relative mt-5 grid items-center gap-6 lg:grid-cols-12">

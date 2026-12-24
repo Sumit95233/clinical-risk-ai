@@ -68,6 +68,7 @@ class ClinicalReport(BaseModel):
 
 class ChatAnalyzeResponse(BaseModel):
     analysis_id: int | None = None
+    family_member_id: int | None = None
     file_name: str | None = None
     reply: str
     extracted_symptoms: list[str] = Field(default_factory=list)
@@ -87,6 +88,7 @@ class TranscribeResponse(BaseModel):
 
 class ReportHistoryItem(BaseModel):
     id: int
+    family_member_id: int | None = None
     file_name: str | None = None
     user_message: str
     model_used: str

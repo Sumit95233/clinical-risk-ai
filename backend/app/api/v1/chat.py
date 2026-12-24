@@ -8,9 +8,11 @@ from starlette.concurrency import run_in_threadpool
 from app.core.config import MAX_UPLOAD_MB
 from app.core.database import get_db
 from app.core.security import get_current_user
+from app.models.family_member import FamilyMember
 from app.models.report_analysis import ReportAnalysis
 from app.models.user import User
 from app.schemas.chat import ChatAnalyzeResponse, ReportHistoryItem, TranscribeResponse
+from app.schemas.family import AssignMemberRequest
 from app.services.chat_agent import analyze_symptoms_and_report
 from app.services.report_parser import ALLOWED_MIME_TYPES
 from app.services.transcriber import ALLOWED_AUDIO_MIME_TYPES, transcribe_audio_clip
@@ -82,11 +84,23 @@ def _resolve_mime_type(upload: UploadFile) -> str | None:
 async def chat_analyze(
     message: str = Form(default=""),
     language: str = Form(default="auto"),
+    family_member_id: int | None = Form(default=None),
     report: UploadFile | None = File(default=None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     clean_message = (message or "").strip()
+    if family_member_id is not None:
+        owned = (
+            db.query(FamilyMember.id)
+            .filter(
+                FamilyMember.id == family_member_id,
+                FamilyMember.user_id == current_user.id,
+            )
+            .first()
+        )
+        if not owned:
+            raise HTTPException(status_code=404, detail="Selected family member not found")
     file_bytes: bytes | None = None
     mime_type: str | None = None
     file_name: str | None = None
@@ -129,6 +143,7 @@ async def chat_analyze(
             file_name,
             current_user.id,
             language,
+            family_member_id,
         )
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
@@ -144,17 +159,49 @@ async def chat_analyze(
 
 @router.get("/history", response_model=list[ReportHistoryItem])
 def list_report_history(
+    family_member_id: int | None = Query(default=None),
     limit: int = Query(default=30, ge=1, le=100),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return (
+    query = db.query(ReportAnalysis).filter(ReportAnalysis.user_id == current_user.id)
+    if family_member_id is not None:
+        query = query.filter(ReportAnalysis.family_member_id == family_member_id)
+    return query.order_by(ReportAnalysis.created_at.desc()).limit(limit).all()
+
+
+@router.patch("/history/{analysis_id}/assign", response_model=ReportHistoryItem)
+def assign_report_to_member(
+    analysis_id: int,
+    payload: AssignMemberRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    record = (
         db.query(ReportAnalysis)
-        .filter(ReportAnalysis.user_id == current_user.id)
-        .order_by(ReportAnalysis.created_at.desc())
-        .limit(limit)
-        .all()
+        .filter(
+            ReportAnalysis.id == analysis_id,
+            ReportAnalysis.user_id == current_user.id,
+        )
+        .first()
     )
+    if not record:
+        raise HTTPException(status_code=404, detail="Report analysis not found")
+    if payload.family_member_id is not None:
+        owned = (
+            db.query(FamilyMember.id)
+            .filter(
+                FamilyMember.id == payload.family_member_id,
+                FamilyMember.user_id == current_user.id,
+            )
+            .first()
+        )
+        if not owned:
+            raise HTTPException(status_code=404, detail="Family member not found")
+    record.family_member_id = payload.family_member_id
+    db.commit()
+    db.refresh(record)
+    return record
 
 
 @router.delete("/history/{analysis_id}")

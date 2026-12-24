@@ -299,6 +299,7 @@ def _maybe_run_ml_models(
     extracted: ExtractedClinicalData,
     db: Session,
     user_id: int | None = None,
+    family_member_id: int | None = None,
 ) -> list[AutoRiskAssessment]:
     assessments: list[AutoRiskAssessment] = []
     disease_payloads = {
@@ -322,6 +323,7 @@ def _maybe_run_ml_models(
         result = run_prediction(disease, cleaned)
         record = PredictionRecord(
             user_id=user_id,
+            family_member_id=family_member_id,
             disease=disease,
             model_name=result["model_name"],
             risk_score=result["risk_score"],
@@ -353,6 +355,7 @@ def analyze_symptoms_and_report(
     file_name: str | None = None,
     user_id: int | None = None,
     language: str = "auto",
+    family_member_id: int | None = None,
 ) -> ChatAnalyzeResponse:
     if not GEMINI_API_KEY:
         msg = (
@@ -373,7 +376,12 @@ def analyze_symptoms_and_report(
         )
 
     extracted = extract_clinical_data(message, file_bytes=file_bytes, mime_type=mime_type)
-    ml_assessments = _maybe_run_ml_models(extracted, db, user_id=user_id)
+    ml_assessments = _maybe_run_ml_models(
+        extracted,
+        db,
+        user_id=user_id,
+        family_member_id=family_member_id,
+    )
 
     ml_summary = [
         {
@@ -422,6 +430,7 @@ def analyze_symptoms_and_report(
     if user_id is not None:
         saved = ReportAnalysis(
             user_id=user_id,
+            family_member_id=family_member_id,
             file_name=file_name,
             user_message=message.strip() or "Analyze attached lab report.",
             model_used=model_used,
@@ -440,6 +449,7 @@ def analyze_symptoms_and_report(
 
     return ChatAnalyzeResponse(
         analysis_id=analysis_id,
+        family_member_id=family_member_id,
         file_name=file_name,
         reply=reply_text,
         extracted_symptoms=extracted.symptoms,

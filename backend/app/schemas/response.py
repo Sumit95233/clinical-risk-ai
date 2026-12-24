@@ -24,6 +24,7 @@ class PredictionResponse(BaseModel):
 
 class HistoryItem(BaseModel):
     id: int
+    family_member_id: int | None = None
     disease: str
     model_name: str
     risk_score: float

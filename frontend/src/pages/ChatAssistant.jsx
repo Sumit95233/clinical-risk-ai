@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { analyzeChat, transcribeAudio } from "../api/client";
 import ClinicalReportCard from "../components/ClinicalReportCard";
+import FamilyMemberPicker from "../components/FamilyMemberPicker";
 import { useI18n } from "../context/useI18n";
 import { getLanguageConfig } from "../data/languages";
 import { isMediaRecorderSupported, startAudioSession } from "../utils/audioRecorder";
@@ -51,7 +52,13 @@ const PROGRESS_STAGES = [
   "Preparing conditions, precautions, meds & spoken summary...",
 ];
 
-export default function ChatAssistant({ language = "hinglish" }) {
+export default function ChatAssistant({
+  language = "hinglish",
+  familyMembers = [],
+  selectedMemberId = null,
+  onSelectMember,
+  onMemberAdded,
+}) {
   const { t } = useI18n();
   const langCfg = getLanguageConfig(language);
   const [messages, setMessages] = useState([]);
@@ -176,7 +183,7 @@ export default function ChatAssistant({ language = "hinglish" }) {
     setError("");
 
     try {
-      const data = await analyzeChat(msg, fileToSend, language);
+      const data = await analyzeChat(msg, fileToSend, language, selectedMemberId);
       setMessages((prev) => [
         ...prev,
         { role: "assistant", data, sourceLang: language },
@@ -214,6 +221,19 @@ export default function ChatAssistant({ language = "hinglish" }) {
             {langCfg.nativeName} · AI Voice
           </span>
         </div>
+
+        {/* Optional Family Member Tag Strip */}
+        {onSelectMember && (
+          <div className="mt-4 rounded-2xl border border-white/[0.08] bg-black/25 px-3.5 py-2.5">
+            <FamilyMemberPicker
+              members={familyMembers}
+              selectedId={selectedMemberId}
+              onChange={onSelectMember}
+              onMemberAdded={onMemberAdded}
+              label="Save report for"
+            />
+          </div>
+        )}
 
         {/* Drag-and-Drop Report Zone */}
         <div

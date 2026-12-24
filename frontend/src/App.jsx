@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import {
+  getFamilyMembers,
   getMe,
   getMetadata,
   getStoredToken,
@@ -13,6 +14,7 @@ import Navbar from "./components/Navbar";
 import ProfileModal from "./components/ProfileModal";
 import { useI18n } from "./context/useI18n";
 import ChatAssistant from "./pages/ChatAssistant";
+import FamilyHub from "./pages/FamilyHub";
 import History from "./pages/History";
 import Home from "./pages/Home";
 import Predict from "./pages/Predict";
@@ -27,10 +29,14 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(() => !getStoredToken());
   const [showProfile, setShowProfile] = useState(false);
+  const [familyMembers, setFamilyMembers] = useState([]);
+  const [selectedMemberId, setSelectedMemberId] = useState(null);
 
   const handleLogout = useCallback((notice = "") => {
     setStoredToken("");
     setUser(null);
+    setFamilyMembers([]);
+    setSelectedMemberId(null);
     setShowProfile(false);
     setAuthNotice(notice);
     setActiveTab("home");
@@ -69,6 +75,33 @@ export default function App() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    getFamilyMembers()
+      .then((list) => {
+        if (active) setFamilyMembers(list);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const handleMemberAdded = useCallback((member) => {
+    setFamilyMembers((prev) => {
+      if (prev.some((m) => m.id === member.id)) {
+        return prev.map((m) => (m.id === member.id ? member : m));
+      }
+      return [...prev, member].sort((a, b) => a.name.localeCompare(b.name));
+    });
+  }, []);
+
+  function handleFamilyStartAction(targetTab, member) {
+    setSelectedMemberId(member?.id ?? null);
+    setActiveTab(targetTab);
+  }
 
   function handleSelectDisease(disease) {
     setSelectedDisease(disease);
@@ -165,19 +198,43 @@ export default function App() {
             <Home
               metadata={metadata}
               user={user}
+              familyCount={familyMembers.length}
               onSelectDisease={handleSelectDisease}
               onOpenChat={() => setActiveTab("chat")}
               onOpenVoice={() => setActiveTab("voice")}
+              onOpenFamily={() => setActiveTab("family")}
             />
           ) : activeTab === "voice" ? (
-            <VoiceCare language={language} />
+            <VoiceCare
+              language={language}
+              familyMembers={familyMembers}
+              selectedMemberId={selectedMemberId}
+              onSelectMember={setSelectedMemberId}
+              onMemberAdded={handleMemberAdded}
+            />
           ) : activeTab === "chat" ? (
-            <ChatAssistant language={language} />
+            <ChatAssistant
+              language={language}
+              familyMembers={familyMembers}
+              selectedMemberId={selectedMemberId}
+              onSelectMember={setSelectedMemberId}
+              onMemberAdded={handleMemberAdded}
+            />
           ) : activeTab === "predict" ? (
             <Predict
               selectedDisease={selectedDisease}
               onDiseaseChange={setSelectedDisease}
               user={user}
+              familyMembers={familyMembers}
+              selectedMemberId={selectedMemberId}
+              onSelectMember={setSelectedMemberId}
+              onMemberAdded={handleMemberAdded}
+            />
+          ) : activeTab === "family" ? (
+            <FamilyHub
+              language={language}
+              onMembersChanged={setFamilyMembers}
+              onStartAction={handleFamilyStartAction}
             />
           ) : (
             <History language={language} />

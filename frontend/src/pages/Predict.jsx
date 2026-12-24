@@ -10,6 +10,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { predictDisease } from "../api/client";
+import FamilyMemberPicker from "../components/FamilyMemberPicker";
 import RiskGauge from "../components/RiskGauge";
 import ShapChart from "../components/ShapChart";
 import { useI18n } from "../context/useI18n";
@@ -131,26 +132,59 @@ const FORM_CONFIG = {
   },
 };
 
-function buildInitialForms(user) {
+function buildInitialForms(user, selectedMember = null) {
   const heart = { ...FORM_CONFIG.heart.defaults };
   const diabetes = { ...FORM_CONFIG.diabetes.defaults };
   const kidney = { ...FORM_CONFIG.kidney.defaults };
-  if (user?.age && user.age >= 18 && user.age <= 120) {
-    heart.age = user.age;
-    diabetes.age = user.age;
-    kidney.age = user.age;
+  const source = selectedMember || user;
+  if (source?.age && source.age >= 18 && source.age <= 120) {
+    heart.age = source.age;
+    diabetes.age = source.age;
+    kidney.age = source.age;
   }
-  if (user?.sex === "male") heart.sex = 1;
-  if (user?.sex === "female") heart.sex = 0;
+  if (source?.sex === "male") heart.sex = 1;
+  if (source?.sex === "female") heart.sex = 0;
   return { heart, diabetes, kidney };
 }
 
-export default function Predict({ selectedDisease, onDiseaseChange, user }) {
+export default function Predict({
+  selectedDisease,
+  onDiseaseChange,
+  user,
+  familyMembers = [],
+  selectedMemberId = null,
+  onSelectMember,
+  onMemberAdded,
+}) {
   const { t } = useI18n();
-  const [forms, setForms] = useState(() => buildInitialForms(user));
+  const [forms, setForms] = useState(() => {
+    const initialMember = familyMembers.find((m) => Number(m.id) === Number(selectedMemberId));
+    return buildInitialForms(user, initialMember || null);
+  });
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  function handleSelectFamilyMember(id) {
+    onSelectMember?.(id);
+    const member = familyMembers.find((m) => Number(m.id) === Number(id));
+    if (!member) return;
+    setForms((prev) => {
+      const next = {
+        heart: { ...prev.heart },
+        diabetes: { ...prev.diabetes },
+        kidney: { ...prev.kidney },
+      };
+      if (member.age && member.age >= 18 && member.age <= 120) {
+        next.heart.age = member.age;
+        next.diabetes.age = member.age;
+        next.kidney.age = member.age;
+      }
+      if (member.sex === "male") next.heart.sex = 1;
+      if (member.sex === "female") next.heart.sex = 0;
+      return next;
+    });
+  }
 
   const activeConfig = FORM_CONFIG[selectedDisease];
   const currentValues = forms[selectedDisease];
@@ -194,7 +228,7 @@ export default function Predict({ selectedDisease, onDiseaseChange, user }) {
     }
 
     try {
-      const data = await predictDisease(selectedDisease, payload);
+      const data = await predictDisease(selectedDisease, payload, selectedMemberId);
       setResult(data);
     } catch (err) {
       const detail = err.response?.data?.detail;
@@ -246,6 +280,36 @@ export default function Predict({ selectedDisease, onDiseaseChange, user }) {
           {t("pred.reset")}
         </button>
       </div>
+
+      {/* Optional Family Member Tag Strip (auto-fills age & sex) */}
+      {onSelectMember && (
+        <div className="dark-glass rounded-2xl px-4 py-3">
+          <FamilyMemberPicker
+            members={familyMembers}
+            selectedId={selectedMemberId}
+            onChange={handleSelectFamilyMember}
+            onMemberAdded={(saved) => {
+              onMemberAdded?.(saved);
+              setForms((prev) => {
+                const next = {
+                  heart: { ...prev.heart },
+                  diabetes: { ...prev.diabetes },
+                  kidney: { ...prev.kidney },
+                };
+                if (saved.age && saved.age >= 18 && saved.age <= 120) {
+                  next.heart.age = saved.age;
+                  next.diabetes.age = saved.age;
+                  next.kidney.age = saved.age;
+                }
+                if (saved.sex === "male") next.heart.sex = 1;
+                if (saved.sex === "female") next.heart.sex = 0;
+                return next;
+              });
+            }}
+            label="Assess & save for"
+          />
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-12">
         <form

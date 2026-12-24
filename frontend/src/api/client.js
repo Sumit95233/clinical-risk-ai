@@ -84,14 +84,24 @@ export const updateMe = (payload) =>
   api.patch("/api/v1/auth/me", payload).then((r) => r.data);
 
 // Prediction endpoints (auth required)
-export const predictDisease = (disease, payload) =>
-  api.post(`/api/v1/predict/${disease}`, payload).then((r) => r.data);
+export const predictDisease = (disease, payload, familyMemberId = null) => {
+  const params = familyMemberId ? { family_member_id: familyMemberId } : undefined;
+  return api.post(`/api/v1/predict/${disease}`, payload, { params }).then((r) => r.data);
+};
 
-export const getHistory = (disease = "", limit = 50) => {
+export const getHistory = (disease = "", limit = 50, familyMemberId = null) => {
   const params = { limit };
   if (disease) params.disease = disease;
+  if (familyMemberId) params.family_member_id = familyMemberId;
   return api.get("/api/v1/history", { params }).then((r) => r.data);
 };
+
+export const assignHistoryMember = (id, familyMemberId) =>
+  api
+    .patch(`/api/v1/history/${id}/assign`, {
+      family_member_id: familyMemberId || null,
+    })
+    .then((r) => r.data);
 
 export const deleteHistory = (id) =>
   api.delete(`/api/v1/history/${id}`).then((r) => r.data);
@@ -103,16 +113,43 @@ export const transcribeAudio = (audioBlob, filename = "voice.webm") => {
   return api.post("/api/v1/chat/transcribe", formData).then((r) => r.data);
 };
 
-export const analyzeChat = (message, file = null, language = "auto") => {
+export const analyzeChat = (message, file = null, language = "auto", familyMemberId = null) => {
   const formData = new FormData();
   formData.append("message", message);
   formData.append("language", language);
+  if (familyMemberId) formData.append("family_member_id", String(familyMemberId));
   if (file) formData.append("report", file);
   return api.post("/api/v1/chat/analyze", formData).then((r) => r.data);
 };
 
-export const getReportHistory = (limit = 30) =>
-  api.get("/api/v1/chat/history", { params: { limit } }).then((r) => r.data);
+export const getReportHistory = (limit = 30, familyMemberId = null) => {
+  const params = { limit };
+  if (familyMemberId) params.family_member_id = familyMemberId;
+  return api.get("/api/v1/chat/history", { params }).then((r) => r.data);
+};
+
+export const assignReportMember = (id, familyMemberId) =>
+  api
+    .patch(`/api/v1/chat/history/${id}/assign`, {
+      family_member_id: familyMemberId || null,
+    })
+    .then((r) => r.data);
 
 export const deleteReportHistory = (id) =>
   api.delete(`/api/v1/chat/history/${id}`).then((r) => r.data);
+
+// Family Health Vault endpoints (auth required)
+export const getFamilyMembers = () =>
+  api.get("/api/v1/family").then((r) => r.data);
+
+export const getFamilyOverview = () =>
+  api.get("/api/v1/family/overview").then((r) => r.data);
+
+export const createFamilyMember = (payload) =>
+  api.post("/api/v1/family", payload).then((r) => r.data);
+
+export const updateFamilyMember = (id, payload) =>
+  api.patch(`/api/v1/family/${id}`, payload).then((r) => r.data);
+
+export const deleteFamilyMember = (id) =>
+  api.delete(`/api/v1/family/${id}`).then((r) => r.data);

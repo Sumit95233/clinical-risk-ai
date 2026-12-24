@@ -13,6 +13,9 @@ class ReportAnalysis(Base):
     user_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
     )
+    family_member_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("family_members.id", ondelete="SET NULL"), index=True, nullable=True
+    )
     file_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     user_message: Mapped[str] = mapped_column(Text, nullable=False, default="")
     model_used: Mapped[str] = mapped_column(String(64), nullable=False, default="none")

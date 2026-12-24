@@ -12,6 +12,9 @@ class PredictionRecord(Base):
     user_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=True
     )
+    family_member_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("family_members.id", ondelete="SET NULL"), index=True, nullable=True
+    )
     disease: Mapped[str] = mapped_column(String(32), index=True, nullable=False)
     model_name: Mapped[str] = mapped_column(String(64), nullable=False)
     risk_score: Mapped[float] = mapped_column(Float, nullable=False)
