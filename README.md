@@ -24,7 +24,7 @@ Built with **React 19**, **Vite 8**, **Tailwind CSS v4**, **FastAPI**, **Postgre
 
 <br />
 
-<img src="docs/screenshots/login-desktop.png" alt="Clinical Risk AI — Editorial Frosted-Glass Login Page" width="100%" />
+<img src="docs/screenshots/v2/login-desktop.png" alt="Clinical Risk AI — Editorial Frosted-Glass Login Page" width="100%" />
 
 </div>
 
@@ -67,37 +67,37 @@ Built with **React 19**, **Vite 8**, **Tailwind CSS v4**, **FastAPI**, **Postgre
 ### Bento Command Overview
 Editorial dashboard combining quick-launch tiles (**Voice Care Studio**, **Report AI**, **Risk Radar**), live activity stats, clickable workflow cards, and model ROC-AUC indicators over a 60fps DNA/aurora backdrop.
 
-<img src="docs/screenshots/overview-desktop.png" alt="Overview Bento Command Dashboard" width="100%" />
+<img src="docs/screenshots/v2/overview-desktop.png" alt="Overview Bento Command Dashboard" width="100%" />
 
 ### Voice Care Studio (100+ Auto-Detected Spoken Languages)
 Designed for everyone — including elderly and low-literacy users. Tap the orbital mic to speak naturally in any language/accent, pick large visual symptom icons without typing, snap a lab report photo, and listen aloud to warm jargon-free replies.
 
-<img src="docs/screenshots/voice-care.png" alt="Voice Care Studio with Orbital Mic and Symptom Icons" width="100%" />
+<img src="docs/screenshots/v2/voice-care.png" alt="Voice Care Studio with Orbital Mic and Symptom Icons" width="100%" />
 
 ### Calibrated Disease Risk Prediction & Live SHAP Explainability
 Enter vitals (or auto-fill age & sex from a saved family member profile) to get Platt-calibrated disease probabilities alongside per-patient SHAP feature contributions driving the score higher or lower.
 
-<img src="docs/screenshots/risk-predict.png" alt="Risk Predict with Calibrated Gauge and SHAP Chart" width="100%" />
+<img src="docs/screenshots/v2/risk-predict.png" alt="Risk Predict with Calibrated Gauge and SHAP Chart" width="100%" />
 
 ### Family Health Vault & Priority Medical Triage
 Track the entire family's health in one command center. Save reports and ML risk checks under each member's **name, age, sex, relation, blood group & notes**. High-risk or urgent members automatically float to the top with a priority `108 / 112` alert banner, aggregated red flags, precautions, and medication classes.
 
-<img src="docs/screenshots/family-vault.png" alt="Family Health Vault with Priority Triage Alert" width="100%" />
+<img src="docs/screenshots/v2/family-vault.png" alt="Family Health Vault with Priority Triage Alert" width="100%" />
 
 ### Structured Lab Report Triage & History
 Upload any CBC, KFT, Lipid, HbA1c, LFT, or Urine PDF/image to extract abnormal biomarkers, possible conditions, precautions, OTC vs Rx medication classes, follow-up tests, specialists, spoken readout, WhatsApp share, and print/PDF export.
 
-<img src="docs/screenshots/report-history.png" alt="Structured Urgent Lab Report Card" width="100%" />
+<img src="docs/screenshots/v2/report-history.png" alt="Structured Urgent Lab Report Card" width="100%" />
 
 ### Mobile-First Experience (Native Bottom Dock Navigation)
 Designed from `360px` to ultrawide monitors with zero overlaps, responsive modals, safe-area padding (`viewport-fit=cover`), and a fixed 6-tab bottom dock on phones.
 
 <p align="center">
-  <img src="docs/screenshots/login-mobile.png" alt="Mobile Login Screen" width="31%" />
+  <img src="docs/screenshots/v2/login-mobile.png" alt="Mobile Login Screen" width="31%" />
   &nbsp;&nbsp;
-  <img src="docs/screenshots/mobile-family.png" alt="Mobile Family Health Vault" width="31%" />
+  <img src="docs/screenshots/v2/mobile-family.png" alt="Mobile Family Health Vault" width="31%" />
   &nbsp;&nbsp;
-  <img src="docs/screenshots/mobile-history.png" alt="Mobile Report History with Bottom Navigation" width="31%" />
+  <img src="docs/screenshots/v2/mobile-history.png" alt="Mobile Report History with Bottom Navigation" width="31%" />
 </p>
 
 ---
