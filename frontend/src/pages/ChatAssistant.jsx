@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { analyzeChat, transcribeAudio } from "../api/client";
 import ClinicalReportCard from "../components/ClinicalReportCard";
+import { useI18n } from "../context/I18nContext";
 import { getLanguageConfig } from "../data/languages";
 import { isMediaRecorderSupported, startAudioSession } from "../utils/audioRecorder";
 import { stopSpeaking } from "../utils/speech";
@@ -51,6 +52,7 @@ const PROGRESS_STAGES = [
 ];
 
 export default function ChatAssistant({ language = "hinglish" }) {
+  const { t } = useI18n();
   const langCfg = getLanguageConfig(language);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -196,19 +198,17 @@ export default function ChatAssistant({ language = "hinglish" }) {
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-500/10 px-3 py-1 text-[11px] font-bold text-teal-200">
               <Sparkles className="h-3.5 w-3.5 text-teal-300" />
-              Multimodal Clinical Report Analyzer
+              {t("chat.badge")}
             </div>
             <h2 className="mt-2 text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-              Upload a lab report or describe symptoms
+              {t("chat.title")}
             </h2>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-300 sm:text-sm">
-              Structured breakdown in <strong className="text-teal-200">{langCfg.nativeName}</strong>:
-              abnormal biomarkers, possible conditions, calibrated ML + SHAP scores,
-              precautions, safe OTC/Rx guidance, WhatsApp share & spoken audio!
+              {t("chat.subtitle")}
             </p>
           </div>
           <span className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-teal-200">
-            45+ World Languages + AI Voice
+            {langCfg.nativeName} · AI Voice
           </span>
         </div>
 
@@ -263,7 +263,7 @@ export default function ChatAssistant({ language = "hinglish" }) {
                 className="inline-flex items-center gap-1 rounded-lg border border-rose-400/35 bg-rose-500/15 px-2.5 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/25"
               >
                 <X className="h-3.5 w-3.5" />
-                Remove
+                {t("chat.remove")}
               </button>
             </div>
           ) : (
@@ -276,10 +276,10 @@ export default function ChatAssistant({ language = "hinglish" }) {
                 <UploadCloud className="h-5 w-5" />
               </span>
               <span className="text-sm font-bold text-white">
-                Click to upload or drag & drop a lab report
+                {t("chat.dropTitle")}
               </span>
               <span className="text-[11px] text-slate-400">
-                CBC, Lipid, Kidney (KFT), Diabetes (HbA1c), LFT, or Urine reports · PDF, JPG, PNG, WebP (max 5 MB)
+                {t("chat.dropSub")}
               </span>
             </button>
           )}
@@ -317,7 +317,7 @@ export default function ChatAssistant({ language = "hinglish" }) {
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Speak or type symptoms (optional when a report is attached)..."
+            placeholder={t("chat.placeholder")}
             className="auth-input flex-1 rounded-xl border border-white/12 bg-black/35 px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-teal-400 focus:ring-4 focus:ring-teal-400/15"
           />
           <button
@@ -328,12 +328,12 @@ export default function ChatAssistant({ language = "hinglish" }) {
             {loading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Analyzing...
+                {t("chat.analyzing")}
               </>
             ) : (
               <>
                 <Send className="h-4 w-4" />
-                Analyze
+                {t("chat.analyze")}
               </>
             )}
           </button>
@@ -341,7 +341,7 @@ export default function ChatAssistant({ language = "hinglish" }) {
 
         {/* Quick Sample Prompts */}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold text-slate-500">Try sample:</span>
+          <span className="text-[11px] font-semibold text-slate-500">{t("chat.trySample")}</span>
           {QUICK_PROMPTS.map((item) => (
             <button
               key={item.label}
@@ -368,7 +368,7 @@ export default function ChatAssistant({ language = "hinglish" }) {
         <div className="no-print flex items-center gap-3 rounded-2xl border border-teal-400/30 bg-teal-500/10 px-5 py-4 text-sm text-teal-100 backdrop-blur-md">
           <Loader2 className="h-5 w-5 shrink-0 animate-spin text-teal-300" />
           <div>
-            <p className="font-bold text-white">Generating clinical report analysis...</p>
+            <p className="font-bold text-white">{t("chat.progressTitle")}</p>
             <p className="text-xs text-teal-200/90">{PROGRESS_STAGES[stageIdx]}</p>
           </div>
         </div>
@@ -382,11 +382,10 @@ export default function ChatAssistant({ language = "hinglish" }) {
               <FileSearch className="h-6 w-6" />
             </span>
             <p className="mt-3 text-sm font-bold text-slate-200">
-              Your structured clinical report will appear here
+              {t("chat.emptyTitle")}
             </p>
             <p className="mt-1 max-w-md text-xs text-slate-400">
-              Upload any anonymized lab report photo/PDF above or click a sample
-              case. Every analysis is saved automatically inside your History tab.
+              {t("chat.emptySub")}
             </p>
           </div>
         )}

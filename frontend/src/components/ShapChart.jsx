@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useI18n } from "../context/I18nContext";
 
 const FEATURE_LABELS = {
   age: "Age",
@@ -85,6 +86,7 @@ function ShapBarShape(props) {
 }
 
 export default function ShapChart({ factors = [], height = 280 }) {
+  const { t } = useI18n();
   if (!factors.length) {
     return (
       <p className="py-8 text-center text-sm text-slate-400">
@@ -135,11 +137,11 @@ export default function ShapChart({ factors = [], height = 280 }) {
       <div className="mt-2 flex flex-wrap items-center justify-center gap-4 text-[11px] text-slate-300">
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm bg-rose-400" />
-          Pushes risk higher (+)
+          {t("pred.higher")}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" />
-          Pushes risk lower (−)
+          {t("pred.lower")}
         </span>
       </div>
     </div>

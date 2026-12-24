@@ -20,6 +20,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { useI18n } from "../context/I18nContext";
 import { getLanguageConfig } from "../data/languages";
 import { speakText, stopSpeaking } from "../utils/speech";
 import RiskGauge from "./RiskGauge";
@@ -107,6 +108,7 @@ export default function ClinicalReportCard({
   allowPrint = true,
   autoReadBadge = false,
 }) {
+  const { t } = useI18n();
   const langCfg = getLanguageConfig(language);
   const [speaking, setSpeaking] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -190,7 +192,7 @@ export default function ClinicalReportCard({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${urgency.badge}`}>
-                  {urgency.label}
+                  {t(`rep.urgency.${report.urgency_level}`, urgency.label)}
                 </span>
                 {data?.file_name && (
                   <span className="rounded-full border border-white/15 bg-black/25 px-2.5 py-0.5 text-[10px] font-semibold">
@@ -231,7 +233,7 @@ export default function ClinicalReportCard({
             }`}
           >
             {speaking ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-            {speaking ? langCfg.ui.stopAudio : langCfg.ui.listenReport}
+            {speaking ? t("rep.stopAudio") : t("rep.listen")}
           </button>
 
           <button
@@ -240,7 +242,7 @@ export default function ClinicalReportCard({
             className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-100 transition hover:bg-emerald-500/25"
           >
             <Share2 className="h-3.5 w-3.5" />
-            WhatsApp Share
+            {t("rep.whatsapp")}
           </button>
 
           <button
@@ -249,7 +251,7 @@ export default function ClinicalReportCard({
             className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-100 transition hover:bg-white/10"
           >
             {copied ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied ? langCfg.ui.copied : langCfg.ui.copySummary}
+            {copied ? t("rep.copied") : t("rep.copy")}
           </button>
 
           {allowPrint && (
@@ -259,7 +261,7 @@ export default function ClinicalReportCard({
               className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-100 transition hover:bg-white/10"
             >
               <Printer className="h-3.5 w-3.5" />
-              Print / PDF
+              {t("rep.print")}
             </button>
           )}
         </div>
@@ -268,13 +270,13 @@ export default function ClinicalReportCard({
           <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-400/40 bg-rose-950/60 px-3.5 py-2.5 text-xs text-rose-100">
             <span className="inline-flex items-center gap-2 font-bold">
               <PhoneCall className="h-4 w-4 text-rose-300" />
-              {langCfg.ui.emergencyCall}
+              {t("voice.emergencyCall")}
             </span>
             <a
               href="tel:108"
               className="rounded-lg bg-rose-500 px-3 py-1 text-[11px] font-extrabold text-white hover:bg-rose-400"
             >
-              Call 108 Now
+              {t("voice.call108")}
             </a>
           </div>
         )}
@@ -308,7 +310,7 @@ export default function ClinicalReportCard({
           <div className="flex items-center gap-2">
             <Stethoscope className="h-4 w-4 text-teal-300" />
             <h4 className="text-sm font-extrabold text-white">
-              Possible Conditions to Discuss With a Doctor
+              {t("rep.conditionsTitle")}
             </h4>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
@@ -357,7 +359,7 @@ export default function ClinicalReportCard({
             <div className="flex items-center gap-2">
               <FlaskConical className="h-4 w-4 text-cyan-300" />
               <h4 className="text-sm font-extrabold text-white">
-                Lab Biomarkers Breakdown
+                {t("rep.biomarkersTitle")}
               </h4>
             </div>
             <span className="text-[11px] font-semibold text-slate-400">
@@ -371,11 +373,11 @@ export default function ClinicalReportCard({
             <table className="w-full min-w-[560px] text-left text-xs">
               <thead className="border-b border-white/10 bg-white/[0.04] text-[10px] uppercase tracking-wider text-slate-400">
                 <tr>
-                  <th className="px-4 py-2.5 font-bold">Parameter</th>
-                  <th className="px-4 py-2.5 font-bold">Result</th>
-                  <th className="px-4 py-2.5 font-bold">Reference</th>
-                  <th className="px-4 py-2.5 font-bold">Status</th>
-                  <th className="px-4 py-2.5 font-bold">Clinical Meaning</th>
+                  <th className="px-4 py-2.5 font-bold">{t("rep.colParam")}</th>
+                  <th className="px-4 py-2.5 font-bold">{t("rep.colResult")}</th>
+                  <th className="px-4 py-2.5 font-bold">{t("rep.colRef")}</th>
+                  <th className="px-4 py-2.5 font-bold">{t("rep.colStatus")}</th>
+                  <th className="px-4 py-2.5 font-bold">{t("rep.colMeaning")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06]">
@@ -408,7 +410,7 @@ export default function ClinicalReportCard({
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-teal-300" />
             <h4 className="text-sm font-extrabold text-white">
-              Auto-Triggered Calibrated ML + SHAP Risk Models
+              {t("rep.mlTitle")}
             </h4>
           </div>
           <div className="space-y-3">
@@ -459,7 +461,7 @@ export default function ClinicalReportCard({
             <section className="rounded-2xl border border-amber-400/20 bg-amber-500/[0.06] p-4">
               <div className="mb-2.5 flex items-center gap-2">
                 <ShieldAlert className="h-4 w-4 text-amber-300" />
-                <h4 className="text-sm font-bold text-white">Precautions to Take</h4>
+                <h4 className="text-sm font-bold text-white">{t("rep.precautionsTitle")}</h4>
               </div>
               <ul className="space-y-2 text-xs leading-relaxed text-slate-200">
                 {report.precautions.map((p, idx) => (
@@ -476,7 +478,7 @@ export default function ClinicalReportCard({
             <section className="rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.06] p-4">
               <div className="mb-2.5 flex items-center gap-2">
                 <HeartPulse className="h-4 w-4 text-emerald-300" />
-                <h4 className="text-sm font-bold text-white">Diet & Lifestyle Guidance</h4>
+                <h4 className="text-sm font-bold text-white">{t("rep.lifestyleTitle")}</h4>
               </div>
               <ul className="space-y-2 text-xs leading-relaxed text-slate-200">
                 {report.lifestyle_tips.map((t, idx) => (
@@ -497,7 +499,7 @@ export default function ClinicalReportCard({
           <div className="flex items-center gap-2">
             <Pill className="h-4 w-4 text-indigo-300" />
             <h4 className="text-sm font-extrabold text-white">
-              Medication & Treatment Options (Educational)
+              {t("rep.medsTitle")}
             </h4>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
@@ -520,7 +522,7 @@ export default function ClinicalReportCard({
                         : "border-emerald-400/35 bg-emerald-500/20 text-emerald-200"
                     }`}
                   >
-                    {med.rx_required ? "Rx Only" : "OTC / Supportive"}
+                    {med.rx_required ? t("rep.rxOnly") : t("rep.otc")}
                   </span>
                 </div>
                 {med.purpose && (
@@ -553,7 +555,7 @@ export default function ClinicalReportCard({
                 <div>
                   <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-white">
                     <ClipboardList className="h-3.5 w-3.5 text-teal-300" />
-                    Suggested Confirmatory / Follow-up Tests
+                    {t("rep.testsTitle")}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {report.recommended_tests.map((test) => (
@@ -570,7 +572,7 @@ export default function ClinicalReportCard({
               {report.recommended_specialists?.length > 0 && (
                 <div>
                   <p className="mb-2 text-xs font-bold text-white">
-                    Specialists to Consult
+                    {t("rep.specialistsTitle")}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {report.recommended_specialists.map((spec) => (
@@ -591,7 +593,7 @@ export default function ClinicalReportCard({
             <section className="rounded-2xl border border-rose-400/30 bg-rose-500/10 p-4 lg:col-span-5">
               <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-rose-200">
                 <AlertOctagon className="h-4 w-4 text-rose-300" />
-                Red Flags — Seek Urgent Care If
+                {t("rep.redFlagsTitle")}
               </div>
               <ul className="space-y-1.5 text-[11px] leading-relaxed text-rose-100">
                 {report.red_flags.map((rf, idx) => (

@@ -60,6 +60,14 @@ api.interceptors.response.use(
 export const checkHealth = () => api.get("/api/v1/health").then((r) => r.data);
 export const getMetadata = () => api.get("/api/v1/predict/metadata").then((r) => r.data);
 
+export const translateUiStrings = (targetLanguage, strings) =>
+  api
+    .post("/api/v1/i18n/translate", {
+      target_language: targetLanguage,
+      strings,
+    })
+    .then((r) => r.data);
+
 // Auth endpoints
 export const registerUser = (payload) =>
   api.post("/api/v1/auth/register", payload).then((r) => r.data);

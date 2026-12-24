@@ -7,14 +7,15 @@ import {
   Mic,
   Stethoscope,
 } from "lucide-react";
+import { useI18n } from "../context/I18nContext";
 import LanguagePicker from "./LanguagePicker";
 
 const NAV_ITEMS = [
-  { id: "home", label: "Overview", icon: Home },
-  { id: "voice", label: "Voice Care", icon: Mic, highlight: true },
-  { id: "chat", label: "Report Analyzer", icon: FileSearch },
-  { id: "predict", label: "Risk Predict", icon: Activity },
-  { id: "history", label: "History", icon: History },
+  { id: "home", labelKey: "nav.overview", icon: Home },
+  { id: "voice", labelKey: "nav.voice", icon: Mic, highlight: true },
+  { id: "chat", labelKey: "nav.reports", icon: FileSearch },
+  { id: "predict", labelKey: "nav.predict", icon: Activity },
+  { id: "history", labelKey: "nav.history", icon: History },
 ];
 
 function getInitials(name = "") {
@@ -38,6 +39,7 @@ export default function Navbar({
   onOpenProfile,
   onLogout,
 }) {
+  const { t } = useI18n();
   const statusDot =
     apiStatus === "ok"
       ? "bg-emerald-400 shadow-[0_0_8px_#34d399]"
@@ -60,13 +62,13 @@ export default function Navbar({
               Clinical Risk AI
             </p>
             <p className="text-[10px] font-medium text-teal-200/70">
-              Voice · Lab AI · SHAP
+              {t("brand.tagline")}
             </p>
           </div>
         </button>
 
         <nav className="flex flex-wrap items-center gap-1 rounded-2xl border border-white/10 bg-black/35 p-1">
-          {NAV_ITEMS.map(({ id, label, icon: Icon, highlight }) => {
+          {NAV_ITEMS.map(({ id, labelKey, icon: Icon, highlight }) => {
             const active = activeTab === id;
             return (
               <button
@@ -81,7 +83,7 @@ export default function Navbar({
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
-                <span>{label}</span>
+                <span>{t(labelKey)}</span>
               </button>
             );
           })}
@@ -92,7 +94,9 @@ export default function Navbar({
 
           <div className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-semibold text-slate-300 xl:flex">
             <span className={`h-2 w-2 rounded-full ${statusDot}`} />
-            <span>{apiStatus === "ok" ? "Live" : apiStatus === "error" ? "Offline" : "..."}</span>
+            <span>
+              {apiStatus === "ok" ? t("nav.live") : apiStatus === "error" ? t("nav.offline") : "..."}
+            </span>
           </div>
 
           {user && (
@@ -100,7 +104,7 @@ export default function Navbar({
               <button
                 onClick={onOpenProfile}
                 className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1.5 text-xs font-semibold text-white transition hover:border-teal-400/40 hover:bg-white/[0.09]"
-                title="Open Profile"
+                title={t("prof.title")}
               >
                 <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-teal-400 to-cyan-400 text-[11px] font-extrabold text-slate-950">
                   {getInitials(user.name)}
@@ -111,7 +115,7 @@ export default function Navbar({
               </button>
               <button
                 onClick={onLogout}
-                title="Sign Out"
+                title={t("nav.signOut")}
                 className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-400 transition hover:border-rose-400/40 hover:bg-rose-500/15 hover:text-rose-300"
               >
                 <LogOut className="h-4 w-4" />

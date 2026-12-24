@@ -1,8 +1,11 @@
+import { useI18n } from "../context/I18nContext";
+
 export default function RiskGauge({
   percent = 0,
   tier = "Low",
   compact = false,
 }) {
+  const { t } = useI18n();
   const clamped = Math.max(0, Math.min(100, Number(percent) || 0));
   const size = compact ? 112 : 168;
   const strokeWidth = compact ? 10 : 14;
@@ -64,7 +67,7 @@ export default function RiskGauge({
             {clamped.toFixed(1)}%
           </span>
           <span className="text-[11px] font-medium text-slate-400">
-            Risk Score
+            {t("pred.riskScore")}
           </span>
         </div>
       </div>

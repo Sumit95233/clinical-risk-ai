@@ -16,12 +16,13 @@ import {
 } from "../api/client";
 import ClinicalReportCard from "../components/ClinicalReportCard";
 import ShapChart from "../components/ShapChart";
+import { useI18n } from "../context/I18nContext";
 
 const FILTERS = [
-  { key: "", label: "All" },
-  { key: "heart", label: "Heart" },
-  { key: "diabetes", label: "Diabetes" },
-  { key: "kidney", label: "Kidney" },
+  { key: "", labelKey: "hist.all" },
+  { key: "heart", labelKey: "home.heartTitle" },
+  { key: "diabetes", labelKey: "home.diabetesTitle" },
+  { key: "kidney", labelKey: "home.kidneyTitle" },
 ];
 
 const URGENCY_BADGE = {
@@ -32,6 +33,7 @@ const URGENCY_BADGE = {
 };
 
 export default function History({ language = "hinglish" }) {
+  const { t } = useI18n();
   const [section, setSection] = useState("reports");
   const [predItems, setPredItems] = useState([]);
   const [reportItems, setReportItems] = useState([]);
@@ -106,19 +108,19 @@ export default function History({ language = "hinglish" }) {
       {/* KPI Summary Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="dark-glass rounded-2xl p-4">
-          <p className="text-xs font-medium text-slate-400">Analyzed Lab Reports</p>
+          <p className="text-xs font-medium text-slate-400">{t("hist.statReports")}</p>
           <p className="mt-1 text-2xl font-extrabold text-white">{reportItems.length}</p>
         </div>
         <div className="dark-glass rounded-2xl p-4">
-          <p className="text-xs font-medium text-slate-400">ML Risk Assessments</p>
+          <p className="text-xs font-medium text-slate-400">{t("hist.statPreds")}</p>
           <p className="mt-1 text-2xl font-extrabold text-white">{predItems.length}</p>
         </div>
         <div className="dark-glass rounded-2xl p-4">
-          <p className="text-xs font-medium text-slate-400">Average Risk Score</p>
+          <p className="text-xs font-medium text-slate-400">{t("hist.statAvg")}</p>
           <p className="mt-1 text-2xl font-extrabold text-teal-300">{avgRisk}%</p>
         </div>
         <div className="dark-glass rounded-2xl p-4">
-          <p className="text-xs font-medium text-slate-400">High-Risk ML Flags</p>
+          <p className="text-xs font-medium text-slate-400">{t("hist.statHigh")}</p>
           <p className="mt-1 text-2xl font-extrabold text-rose-300">{highCount}</p>
         </div>
       </div>
@@ -135,7 +137,7 @@ export default function History({ language = "hinglish" }) {
             }`}
           >
             <FileSearch className="h-4 w-4" />
-            Reports & Voice ({reportItems.length})
+            {t("hist.tabReports")} ({reportItems.length})
           </button>
           <button
             onClick={() => setSection("predictions")}
@@ -146,7 +148,7 @@ export default function History({ language = "hinglish" }) {
             }`}
           >
             <Activity className="h-4 w-4" />
-            ML Predictions ({predItems.length})
+            {t("hist.tabPreds")} ({predItems.length})
           </button>
         </div>
 
@@ -155,7 +157,7 @@ export default function History({ language = "hinglish" }) {
           className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-slate-300 hover:bg-white/[0.08] hover:text-white"
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          Refresh
+          {t("hist.refresh")}
         </button>
       </div>
 
@@ -176,7 +178,7 @@ export default function History({ language = "hinglish" }) {
                   : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"
               }`}
             >
-              {f.label}
+              {t(f.labelKey)}
             </button>
           ))}
         </div>
@@ -191,12 +193,12 @@ export default function History({ language = "hinglish" }) {
       {loading ? (
         <div className="dark-glass flex items-center justify-center gap-2 rounded-2xl py-14 text-sm text-slate-300">
           <Loader2 className="h-4 w-4 animate-spin text-teal-300" />
-          Loading your private history...
+          {t("hist.loading")}
         </div>
       ) : section === "reports" ? (
         !reportItems.length ? (
           <div className="rounded-2xl border border-dashed border-white/15 bg-black/20 py-14 text-center text-sm text-slate-400">
-            No lab reports or voice checks yet. Try Voice Care or Report Analyzer!
+            {t("hist.emptyReports")}
           </div>
         ) : (
           <div className="space-y-3">
@@ -265,7 +267,7 @@ export default function History({ language = "hinglish" }) {
         )
       ) : !predItems.length ? (
         <div className="rounded-2xl border border-dashed border-white/15 bg-black/20 py-14 text-center text-sm text-slate-400">
-          No ML predictions saved yet for this filter.
+          {t("hist.emptyPreds")}
         </div>
       ) : (
         <div className="space-y-3">
@@ -318,11 +320,11 @@ export default function History({ language = "hinglish" }) {
                 {open && (
                   <div className="mt-4 grid gap-4 border-t border-white/10 pt-4 text-xs lg:grid-cols-12">
                     <div className="lg:col-span-7">
-                      <p className="mb-2 font-bold text-slate-200">SHAP Feature Impact</p>
+                      <p className="mb-2 font-bold text-slate-200">{t("hist.shapImpact")}</p>
                       <ShapChart factors={(item.top_factors || []).slice(0, 6)} height={210} />
                     </div>
                     <div className="lg:col-span-5">
-                      <p className="mb-2 font-bold text-slate-200">Input Payload</p>
+                      <p className="mb-2 font-bold text-slate-200">{t("hist.payload")}</p>
                       <pre className="max-h-56 overflow-auto rounded-xl border border-white/10 bg-black/35 p-3 text-[11px] text-slate-300">
                         {JSON.stringify(item.input_data, null, 2)}
                       </pre>

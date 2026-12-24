@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Loader2, LogOut, Save, User, X } from "lucide-react";
 import { updateMe } from "../api/client";
+import { useI18n } from "../context/I18nContext";
 
 export default function ProfileModal({ user, onClose, onUpdated, onLogout }) {
+  const { t } = useI18n();
   const [name, setName] = useState(user?.name || "");
   const [age, setAge] = useState(user?.age ?? "");
   const [sex, setSex] = useState(user?.sex || "");
@@ -40,7 +42,7 @@ export default function ProfileModal({ user, onClose, onUpdated, onLogout }) {
               <User className="h-5 w-5" />
             </span>
             <div>
-              <h3 className="text-base font-extrabold text-white">Account Profile</h3>
+              <h3 className="text-base font-extrabold text-white">{t("prof.title")}</h3>
               <p className="text-xs text-slate-400">{user?.email}</p>
             </div>
           </div>
@@ -55,7 +57,7 @@ export default function ProfileModal({ user, onClose, onUpdated, onLogout }) {
         <form onSubmit={handleSave} className="mt-5 space-y-4">
           <label className="block">
             <span className="mb-1.5 block text-xs font-semibold text-slate-300">
-              Full Name
+              {t("prof.name")}
             </span>
             <input
               type="text"
@@ -70,7 +72,7 @@ export default function ProfileModal({ user, onClose, onUpdated, onLogout }) {
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span className="mb-1.5 block text-xs font-semibold text-slate-300">
-                Age (auto-fills forms)
+                {t("prof.age")}
               </span>
               <input
                 type="number"
@@ -84,7 +86,7 @@ export default function ProfileModal({ user, onClose, onUpdated, onLogout }) {
             </label>
             <label className="block">
               <span className="mb-1.5 block text-xs font-semibold text-slate-300">
-                Sex (auto-fills forms)
+                {t("prof.sex")}
               </span>
               <select
                 value={sex}
@@ -102,7 +104,7 @@ export default function ProfileModal({ user, onClose, onUpdated, onLogout }) {
           {error && <p className="text-xs font-medium text-rose-300">{error}</p>}
           {saved && (
             <p className="text-xs font-medium text-emerald-300">
-              Profile updated successfully.
+              {t("prof.saved")}
             </p>
           )}
 
@@ -113,7 +115,7 @@ export default function ProfileModal({ user, onClose, onUpdated, onLogout }) {
               className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/30 bg-rose-500/15 px-3.5 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/25"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Sign Out
+              {t("nav.signOut")}
             </button>
 
             <button
@@ -126,7 +128,7 @@ export default function ProfileModal({ user, onClose, onUpdated, onLogout }) {
               ) : (
                 <Save className="h-3.5 w-3.5" />
               )}
-              Save Changes
+              {t("prof.save")}
             </button>
           </div>
         </form>

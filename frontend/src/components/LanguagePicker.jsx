@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Globe2, Search } from "lucide-react";
+import { Check, ChevronDown, Globe2, Loader2, Search } from "lucide-react";
+import { useI18n } from "../context/I18nContext";
 import { getLanguageConfig, LANGUAGES } from "../data/languages";
 
 const GROUP_ORDER = ["Popular", "India & South Asia", "World Languages"];
 
 export default function LanguagePicker({ value, onChange }) {
+  const { t, translating } = useI18n();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const containerRef = useRef(null);
@@ -56,11 +58,17 @@ export default function LanguagePicker({ value, onChange }) {
           setQuery("");
           setOpen((v) => !v);
         }}
-        title="Website Language (voice auto-detects any language)"
+        title={t("lang.header")}
         className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.05] px-2.5 py-1.5 text-[11px] font-bold text-slate-100 transition hover:border-teal-400/40 hover:bg-white/[0.09]"
       >
-        <Globe2 className="h-3.5 w-3.5 text-teal-300" />
-        <span className="max-w-[82px] truncate">{current.nativeName}</span>
+        {translating ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-cyan-300" />
+        ) : (
+          <Globe2 className="h-3.5 w-3.5 text-teal-300" />
+        )}
+        <span className="max-w-[96px] truncate">
+          {translating ? t("lang.translating") : current.nativeName}
+        </span>
         <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition ${open ? "rotate-180" : ""}`} />
       </button>
 
@@ -68,7 +76,7 @@ export default function LanguagePicker({ value, onChange }) {
         <div className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-white/15 bg-[#071421]/95 shadow-2xl shadow-black/70 backdrop-blur-2xl">
           <div className="border-b border-white/10 p-2.5">
             <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-teal-300">
-              Website & Response Language
+              {t("lang.header")}
             </p>
             <div className="relative">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
@@ -77,7 +85,7 @@ export default function LanguagePicker({ value, onChange }) {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search 45+ world languages..."
+                placeholder={t("lang.search")}
                 className="w-full rounded-lg border border-white/10 bg-black/40 py-1.5 pl-8 pr-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-teal-400"
               />
             </div>

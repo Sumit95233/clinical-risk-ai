@@ -11,15 +11,15 @@ import {
 import AuthPage from "./components/AuthPage";
 import Navbar from "./components/Navbar";
 import ProfileModal from "./components/ProfileModal";
+import { useI18n } from "./context/I18nContext";
 import ChatAssistant from "./pages/ChatAssistant";
 import History from "./pages/History";
 import Home from "./pages/Home";
 import Predict from "./pages/Predict";
 import VoiceCare from "./pages/VoiceCare";
 
-const LANG_KEY = "clinical_risk_ai_lang";
-
 export default function App() {
+  const { language, setLanguage } = useI18n();
   const [activeTab, setActiveTab] = useState("home");
   const [authNotice, setAuthNotice] = useState("");
   const [selectedDisease, setSelectedDisease] = useState("heart");
@@ -28,22 +28,6 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(() => !getStoredToken());
   const [showProfile, setShowProfile] = useState(false);
-  const [language, setLanguage] = useState(() => {
-    try {
-      return localStorage.getItem(LANG_KEY) || "hinglish";
-    } catch {
-      return "hinglish";
-    }
-  });
-
-  function handleLanguageChange(code) {
-    setLanguage(code);
-    try {
-      localStorage.setItem(LANG_KEY, code);
-    } catch {
-      // ignore storage errors
-    }
-  }
 
   const handleLogout = useCallback((notice = "") => {
     setStoredToken("");
@@ -128,7 +112,6 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden">
-      {/* Cohesive dark ambient dot-grid & film grain inside the full app */}
       <div className="app-dot-grid pointer-events-none fixed inset-0 opacity-65" />
       <div className="auth-grain pointer-events-none fixed inset-0" />
       <div className="pointer-events-none fixed -left-28 top-16 h-96 w-96 rounded-full bg-teal-500/10 blur-[130px]" />
@@ -141,7 +124,7 @@ export default function App() {
           apiStatus={apiStatus}
           user={user}
           language={language}
-          onLanguageChange={handleLanguageChange}
+          onLanguageChange={setLanguage}
           onOpenProfile={() => setShowProfile(true)}
           onLogout={() => handleLogout("")}
         />

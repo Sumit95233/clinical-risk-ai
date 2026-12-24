@@ -12,11 +12,12 @@ import {
 import { predictDisease } from "../api/client";
 import RiskGauge from "../components/RiskGauge";
 import ShapChart from "../components/ShapChart";
+import { useI18n } from "../context/I18nContext";
 
 const DISEASE_TABS = [
-  { key: "heart", label: "Heart Disease", icon: Heart },
-  { key: "diabetes", label: "Diabetes", icon: Droplets },
-  { key: "kidney", label: "Kidney (CKD)", icon: Activity },
+  { key: "heart", labelKey: "home.heartTitle", icon: Heart },
+  { key: "diabetes", labelKey: "home.diabetesTitle", icon: Droplets },
+  { key: "kidney", labelKey: "home.kidneyTitle", icon: Activity },
 ];
 
 const FORM_CONFIG = {
@@ -145,6 +146,7 @@ function buildInitialForms(user) {
 }
 
 export default function Predict({ selectedDisease, onDiseaseChange, user }) {
+  const { t } = useI18n();
   const [forms, setForms] = useState(() => buildInitialForms(user));
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -212,7 +214,7 @@ export default function Predict({ selectedDisease, onDiseaseChange, user }) {
     <div className="space-y-6 animate-fade-up">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
-          {DISEASE_TABS.map(({ key, label, icon: Icon }) => {
+          {DISEASE_TABS.map(({ key, labelKey, icon: Icon }) => {
             const active = selectedDisease === key;
             return (
               <button
@@ -229,7 +231,7 @@ export default function Predict({ selectedDisease, onDiseaseChange, user }) {
                 }`}
               >
                 <Icon className="h-4 w-4" />
-                {label}
+                {t(labelKey)}
               </button>
             );
           })}
@@ -241,7 +243,7 @@ export default function Predict({ selectedDisease, onDiseaseChange, user }) {
           className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-slate-300 hover:bg-white/[0.08] hover:text-white"
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          Reset Sample Values
+          {t("pred.reset")}
         </button>
       </div>
 
@@ -251,12 +253,9 @@ export default function Predict({ selectedDisease, onDiseaseChange, user }) {
           className="dark-glass rounded-3xl p-6 lg:col-span-6"
         >
           <h2 className="text-base font-extrabold text-white">
-            Patient Clinical Inputs
+            {t("pred.formTitle")}
           </h2>
-          <p className="mt-1 text-xs text-slate-400">
-            Optional lab fields left blank (or 0 for Diabetes skin thickness / insulin)
-            are imputed automatically using the training median.
-          </p>
+          <p className="mt-1 text-xs text-slate-400">{t("pred.formSub")}</p>
 
           <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
             {activeConfig.fields.map((field) => (
@@ -307,10 +306,10 @@ export default function Predict({ selectedDisease, onDiseaseChange, user }) {
             {loading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Running Calibrated Model + SHAP...
+                {t("pred.running")}
               </>
             ) : (
-              "Run Risk Assessment"
+              t("pred.submit")
             )}
           </button>
         </form>
@@ -322,11 +321,10 @@ export default function Predict({ selectedDisease, onDiseaseChange, user }) {
                 <Activity className="h-6 w-6" />
               </span>
               <p className="mt-3 text-sm font-bold text-slate-200">
-                Ready for calibrated risk evaluation
+                {t("pred.readyTitle")}
               </p>
               <p className="mt-1 max-w-xs text-xs text-slate-400">
-                Submit the patient vitals on the left to view the calibrated
-                probability gauge, top SHAP risk drivers, and validation metrics.
+                {t("pred.readySub")}
               </p>
             </div>
           ) : (
@@ -367,7 +365,7 @@ export default function Predict({ selectedDisease, onDiseaseChange, user }) {
                 {result.top_factors?.length > 0 && (
                   <div className="mt-5 border-t border-white/10 pt-4">
                     <p className="mb-2 text-xs font-bold text-slate-300">
-                      Key Driving Factors
+                      {t("pred.driversTitle")}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {result.top_factors.slice(0, 4).map((f) => {
@@ -397,11 +395,10 @@ export default function Predict({ selectedDisease, onDiseaseChange, user }) {
 
               <div className="dark-glass rounded-3xl p-6">
                 <h3 className="text-sm font-extrabold text-white">
-                  Top SHAP Feature Contributions
+                  {t("pred.shapTitle")}
                 </h3>
                 <p className="mb-3 text-xs text-slate-400">
-                  Shows how each patient value shifted the prediction relative to
-                  the model baseline ({result.base_value}).
+                  {t("pred.shapSub")} ({result.base_value}).
                 </p>
                 <ShapChart factors={result.top_factors} />
               </div>

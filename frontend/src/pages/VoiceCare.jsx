@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { analyzeChat, transcribeAudio } from "../api/client";
 import ClinicalReportCard from "../components/ClinicalReportCard";
+import { useI18n } from "../context/I18nContext";
 import { getLanguageConfig, SYMPTOM_ICONS } from "../data/languages";
 import { isMediaRecorderSupported, startAudioSession } from "../utils/audioRecorder";
 import { speakText, stopSpeaking } from "../utils/speech";
@@ -28,6 +29,7 @@ function formatTimer(sec = 0) {
 }
 
 export default function VoiceCare({ language }) {
+  const { t } = useI18n();
   const langCfg = getLanguageConfig(language);
   const [selectedSymptoms, setSelectedSymptoms] = useState([]);
   const [transcript, setTranscript] = useState("");
@@ -73,7 +75,7 @@ export default function VoiceCare({ language }) {
       adding ? [...prev, sym.id] : prev.filter((id) => id !== sym.id)
     );
     if (autoSpeak && adding) {
-      speakText(language === "hi-IN" ? sym.hi : sym.en, {
+      speakText(t(`sym.${sym.id}`, sym.en), {
         lang: langCfg.ttsLang,
         rate: 0.95,
       });
@@ -230,14 +232,14 @@ export default function VoiceCare({ language }) {
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-500/25 text-rose-300">
             <PhoneCall className="h-4 w-4" />
           </span>
-          <span className="font-semibold">{langCfg.ui.emergencyCall}</span>
+          <span className="font-semibold">{t("voice.emergencyCall")}</span>
         </div>
         <div className="flex items-center gap-2">
           <a
             href="tel:108"
             className="rounded-lg bg-rose-500 px-3 py-1.5 text-[11px] font-extrabold text-white shadow-sm transition hover:bg-rose-400"
           >
-            Call 108
+            {t("voice.call108")}
           </a>
           <a
             href="tel:112"
@@ -257,7 +259,7 @@ export default function VoiceCare({ language }) {
         <div className="relative flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-400/10 px-3.5 py-1 text-[11px] font-bold text-teal-200">
             <Sparkles className="h-3.5 w-3.5 text-teal-300" />
-            AI Voice Engine · Auto-detects 100+ Languages & Medical Terms
+            {t("voice.badge")}
           </div>
 
           <div className="flex items-center gap-2">
@@ -274,14 +276,14 @@ export default function VoiceCare({ language }) {
               }`}
             >
               {autoSpeak ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-              {langCfg.ui.autoSpeak}
+              {t("voice.autoSpeak")}
             </button>
             <button
               type="button"
               onClick={() => setSlowVoice((v) => !v)}
               className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-200 hover:bg-white/10"
             >
-              Speed: {slowVoice ? "Slow" : "Normal"}
+              {slowVoice ? t("voice.speedSlow") : t("voice.speedNormal")}
             </button>
           </div>
         </div>
@@ -290,10 +292,10 @@ export default function VoiceCare({ language }) {
         <div className="relative mt-7 grid items-center gap-8 lg:grid-cols-12">
           <div className="flex flex-col items-center text-center lg:col-span-5">
             <h2 className="text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
-              {langCfg.ui.voiceTitle}
+              {t("voice.title")}
             </h2>
             <p className="mt-2 max-w-sm text-xs leading-relaxed text-slate-300 sm:text-sm">
-              {langCfg.ui.voiceSubtitle}
+              {t("voice.subtitle")}
             </p>
 
             {/* Giant Pulsing Voice Orb */}
@@ -343,14 +345,14 @@ export default function VoiceCare({ language }) {
                   ))}
                 </div>
                 <p className="text-sm font-bold text-rose-300">
-                  {langCfg.ui.listening} · {formatTimer(recSeconds)}
+                  {t("voice.recording")} · {formatTimer(recSeconds)}
                 </p>
-                <p className="text-[11px] text-slate-400">{langCfg.ui.stopListening}</p>
+                <p className="text-[11px] text-slate-400">{t("voice.stopHint")}</p>
               </div>
             ) : transcribing ? (
-              <p className="text-sm font-bold text-cyan-300">{langCfg.ui.transcribing}</p>
+              <p className="text-sm font-bold text-cyan-300">{t("voice.transcribing")}</p>
             ) : (
-              <p className="text-sm font-bold text-slate-200">{langCfg.ui.tapToSpeak}</p>
+              <p className="text-sm font-bold text-slate-200">{t("voice.tapToSpeak")}</p>
             )}
 
             {/* Big Camera / Photo Report Upload Button */}
@@ -369,7 +371,7 @@ export default function VoiceCare({ language }) {
                 className="flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-400/35 bg-cyan-500/10 px-4 py-3 text-sm font-bold text-cyan-100 transition hover:bg-cyan-500/20"
               >
                 <Camera className="h-5 w-5 text-cyan-300" />
-                {langCfg.ui.cameraBtn}
+                {t("voice.cameraBtn")}
               </button>
 
               {file && (
@@ -406,11 +408,11 @@ export default function VoiceCare({ language }) {
             <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-4">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-teal-200">{langCfg.ui.messageLabel}</span>
+                  <span className="font-bold text-teal-200">{t("voice.messageLabel")}</span>
                   {detected && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-200">
                       <CheckCircle2 className="h-3 w-3" />
-                      Detected: {detected.language}
+                      {t("voice.detected")}: {detected.language}
                     </span>
                   )}
                 </div>
@@ -423,7 +425,7 @@ export default function VoiceCare({ language }) {
                     }}
                     className="text-[11px] font-semibold text-slate-400 hover:text-rose-300"
                   >
-                    Clear
+                    {t("voice.clear")}
                   </button>
                 )}
               </div>
@@ -431,32 +433,31 @@ export default function VoiceCare({ language }) {
                 rows={3}
                 value={transcript}
                 onChange={(e) => setTranscript(e.target.value)}
-                placeholder={langCfg.ui.placeholder}
+                placeholder={t("voice.placeholder")}
                 className="w-full resize-none rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 text-sm leading-relaxed text-white placeholder-slate-500 outline-none focus:border-teal-400 focus:ring-4 focus:ring-teal-400/15"
               />
-              <p className="mt-1.5 text-[10px] text-slate-400">
-                Tip: Just speak naturally in any language — Hindi, English, Hinglish, Tamil, Bengali, Spanish, Arabic, etc. AI auto-detects and corrects medical numbers like 102°F or HbA1c 8.1%.
-              </p>
+              <p className="mt-1.5 text-[10px] text-slate-400">{t("voice.tip")}</p>
             </div>
 
             <div>
               <div className="mb-2.5 flex items-center justify-between">
-                <p className="text-xs font-bold text-slate-200">{langCfg.ui.tapSymptoms}</p>
+                <p className="text-xs font-bold text-slate-200">{t("voice.tapSymptoms")}</p>
                 {selectedSymptoms.length > 0 && (
                   <span className="rounded-full border border-teal-400/30 bg-teal-500/15 px-2.5 py-0.5 text-[10px] font-bold text-teal-200">
-                    {selectedSymptoms.length} {langCfg.ui.selected}
+                    {selectedSymptoms.length} {t("voice.selected")}
                   </span>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
                 {SYMPTOM_ICONS.map((sym) => {
                   const active = selectedSymptoms.includes(sym.id);
+                  const label = t(`sym.${sym.id}`, sym.en);
                   return (
                     <button
                       key={sym.id}
                       type="button"
                       onClick={() => toggleSymptom(sym)}
-                      className={`flex flex-col items-center justify-center gap-1 rounded-2xl border p-3 text-center transition ${
+                      className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border p-3 text-center transition ${
                         active
                           ? sym.urgent
                             ? "border-rose-400/70 bg-rose-500/20 text-white shadow-[0_0_20px_rgba(244,63,94,0.25)]"
@@ -464,11 +465,10 @@ export default function VoiceCare({ language }) {
                           : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-teal-400/35 hover:bg-white/[0.08]"
                       }`}
                     >
-                      <span className="text-2xl leading-none" role="img" aria-label={sym.en}>
+                      <span className="text-2xl leading-none" role="img" aria-label={label}>
                         {sym.emoji}
                       </span>
-                      <span className="text-[11px] font-bold leading-tight">{sym.hi}</span>
-                      <span className="text-[10px] text-slate-400">{sym.en}</span>
+                      <span className="text-xs font-bold leading-snug">{label}</span>
                     </button>
                   );
                 })}
@@ -491,12 +491,12 @@ export default function VoiceCare({ language }) {
               {loading ? (
                 <>
                   <Loader2 className="h-5 w-5 animate-spin" />
-                  Analyzing & preparing spoken guidance...
+                  {t("voice.analyzing")}
                 </>
               ) : (
                 <>
                   <Sparkles className="h-5 w-5" />
-                  {langCfg.ui.analyzeBtn}
+                  {t("voice.analyzeBtn")}
                 </>
               )}
             </button>
