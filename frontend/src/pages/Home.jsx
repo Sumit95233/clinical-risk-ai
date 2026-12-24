@@ -81,8 +81,21 @@ export default function Home({
     <div className="space-y-8 animate-fade-up">
       {/* Dark Premium Hero Banner */}
       <section className="dark-glass relative overflow-hidden rounded-[28px] p-7 sm:p-10">
+        {/* Specular top edge highlight */}
+        <div className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-teal-300/60 to-transparent" />
+        {/* Soft atmospheric frosted-glass heart echo linking seamlessly from login */}
+        <img
+          src="/hero-clinical.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-12 hidden h-[135%] w-auto max-w-none select-none object-cover opacity-30 mix-blend-screen lg:block"
+          style={{
+            maskImage: "radial-gradient(ellipse 68% 72% at 62% 50%, black 22%, transparent 82%)",
+            WebkitMaskImage: "radial-gradient(ellipse 68% 72% at 62% 50%, black 22%, transparent 82%)",
+          }}
+        />
         <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-teal-400/20 blur-[110px]" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-cyan-500/15 blur-[110px]" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-[#fb9276]/12 blur-[115px]" />
 
         <div className="relative grid items-center gap-8 lg:grid-cols-12">
           <div className="lg:col-span-8">

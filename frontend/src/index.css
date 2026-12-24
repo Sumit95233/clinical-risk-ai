@@ -145,26 +145,68 @@
   caret-color: #5eead4;
 }
 
-/* Luxury layered dark glass with specular top highlight */
+/* Luxury layered dark glass with specular top highlight so living backdrop shines through */
 .dark-glass {
   background: linear-gradient(
-    180deg,
-    rgba(16, 33, 49, 0.72) 0%,
-    rgba(7, 16, 27, 0.78) 100%
+    168deg,
+    rgba(11, 27, 40, 0.56) 0%,
+    rgba(5, 14, 24, 0.66) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(26px) saturate(140%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    0 24px 60px -24px rgba(0, 0, 0, 0.78);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 24px 64px -22px rgba(0, 0, 0, 0.8);
 }
 
 .dark-glass-hover:hover {
-  border-color: rgba(45, 212, 191, 0.42);
+  border-color: rgba(45, 212, 191, 0.45);
   box-shadow:
-    inset 0 1px 0 rgba(94, 234, 212, 0.25),
-    0 26px 62px -20px rgba(20, 184, 166, 0.28);
+    inset 0 1px 0 rgba(94, 234, 212, 0.28),
+    0 26px 64px -18px rgba(20, 184, 166, 0.32);
+}
+
+@keyframes auroraDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6vw, 4vh, 0) scale(1.12);
+  }
+}
+
+@keyframes auroraDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-5vw, -4vh, 0) scale(0.95);
+  }
+}
+
+@keyframes auroraDriftC {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4vw, -5vh, 0) scale(1.15);
+  }
+}
+
+.animate-aurora-a {
+  animation: auroraDriftA 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-aurora-b {
+  animation: auroraDriftB 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-aurora-c {
+  animation: auroraDriftC 20s ease-in-out infinite;
+  will-change: transform;
 }
 
 .symptom-tile {

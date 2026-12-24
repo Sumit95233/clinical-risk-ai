@@ -8,6 +8,7 @@ import {
   setUnauthorizedHandler,
 } from "./api/client";
 import AuthPage from "./components/AuthPage";
+import BioCanvas from "./components/BioCanvas";
 import Navbar from "./components/Navbar";
 import ProfileModal from "./components/ProfileModal";
 import { useI18n } from "./context/useI18n";
@@ -101,10 +102,52 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden">
-      <div className="app-dot-grid pointer-events-none fixed inset-0 opacity-65" />
-      <div className="auth-grain pointer-events-none fixed inset-0" />
-      <div className="pointer-events-none fixed -left-28 top-16 h-96 w-96 rounded-full bg-teal-500/10 blur-[130px]" />
-      <div className="pointer-events-none fixed -right-28 bottom-10 h-96 w-96 rounded-full bg-indigo-500/10 blur-[140px]" />
+      {/* FULL-VIEWPORT LIVING BIOTECH WORKSPACE BACKDROP */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        {/* Drifting multi-tone obsidian aurora blooms */}
+        <div className="animate-aurora-a absolute -left-32 -top-24 h-[520px] w-[520px] rounded-full bg-teal-400/18 blur-[135px]" />
+        <div className="animate-aurora-b absolute -right-28 top-12 h-[540px] w-[540px] rounded-full bg-cyan-400/15 blur-[145px]" />
+        <div className="animate-aurora-c absolute bottom-[-140px] left-[28%] h-[460px] w-[520px] rounded-full bg-[#fb9276]/11 blur-[145px]" />
+        <div className="animate-aurora-a absolute -bottom-24 right-[12%] h-[460px] w-[460px] rounded-full bg-indigo-500/16 blur-[145px]" />
+
+        {/* 60fps interactive 3D DNA double helix + neural constellation */}
+        <div className="absolute inset-0 opacity-65">
+          <BioCanvas />
+        </div>
+
+        {/* Fine dot matrix + OLED film grain for silky depth */}
+        <div className="app-dot-grid absolute inset-0 opacity-55" />
+        <div className="auth-grain absolute inset-0" />
+
+        {/* Legibility vignette so content cards stay razor crisp */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_92%_86%_at_50%_40%,transparent_28%,rgba(2,7,13,0.68)_100%)]" />
+
+        {/* Subtle animated ECG pulse horizon gliding quietly at bottom */}
+        <svg
+          className="absolute bottom-6 left-0 right-0 h-16 w-full opacity-25"
+          viewBox="0 0 1440 80"
+          fill="none"
+          preserveAspectRatio="none"
+        >
+          <path
+            className="animate-ecg"
+            d="M0 44 H260 L282 44 L298 22 L314 66 L330 12 L346 56 L362 44 H720 L742 44 L758 24 L774 64 L790 14 L806 56 L822 44 H1140 L1162 44 L1178 26 L1194 62 L1210 18 L1226 54 L1242 44 H1440"
+            stroke="url(#ecgApp)"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <defs>
+            <linearGradient id="ecgApp" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#2dd4bf" stopOpacity="0" />
+              <stop offset="30%" stopColor="#5eead4" stopOpacity="0.8" />
+              <stop offset="56%" stopColor="#fb9276" stopOpacity="0.7" />
+              <stop offset="82%" stopColor="#38bdf8" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
 
       <div className="relative z-10">
         <Navbar
