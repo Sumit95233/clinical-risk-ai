@@ -12,22 +12,18 @@ import {
   Loader2,
   Lock,
   Mail,
-  MessageCircle,
   Mic,
   Phone,
   ShieldCheck,
-  Sparkles,
   Stethoscope,
   User,
 } from "lucide-react";
 import { loginUser, registerUser } from "../api/client";
 import HeartOrbitCanvas from "./HeartOrbitCanvas";
 
-const CONTACT_NAME = "Sumit Raj";
 const CONTACT_EMAIL = "Sumitrajslm2018@gmail.com";
 const CONTACT_PHONE_HREF = "+919523334322";
 const CONTACT_PHONE_DISPLAY = "+91 95233 34322";
-const WHATSAPP_URL = "https://wa.me/919523334322";
 
 const SHOWCASE_TABS = [
   { id: "report", label: "Report Reader", icon: FileText },
@@ -74,7 +70,7 @@ export default function AuthPage({
   const [activeShowcase, setActiveShowcase] = useState("report");
   const [pauseCycle, setPauseCycle] = useState(false);
   const cardRef = useRef(null);
-  const heroLayerRef = useRef(null);
+  const heartTiltRef = useRef(null);
 
   const isSignup = mode === "signup";
   const strength = getPasswordStrength(password);
@@ -89,11 +85,11 @@ export default function AuthPage({
   }, [pauseCycle]);
 
   function handleScenePointerMove(e) {
-    const layer = heroLayerRef.current;
+    const layer = heartTiltRef.current;
     if (!layer) return;
     const nx = e.clientX / Math.max(window.innerWidth, 1) - 0.5;
     const ny = e.clientY / Math.max(window.innerHeight, 1) - 0.5;
-    layer.style.transform = `perspective(1200px) translate3d(${(nx * -18).toFixed(1)}px, ${(ny * -12).toFixed(1)}px, 0) rotateY(${(nx * 10).toFixed(2)}deg) rotateX(${(ny * -7).toFixed(2)}deg)`;
+    layer.style.transform = `perspective(1200px) translate3d(${(nx * -12).toFixed(1)}px, ${(ny * -10).toFixed(1)}px, 0) rotateY(${(nx * 14).toFixed(2)}deg) rotateX(${(ny * -9).toFixed(2)}deg)`;
   }
 
   function handleCardPointerMove(e) {
@@ -148,114 +144,74 @@ export default function AuthPage({
       onPointerMove={handleScenePointerMove}
       className="auth-full-shell relative flex min-h-screen w-full flex-col justify-between overflow-x-hidden text-white"
     >
-      {/* CINEMATIC 3D ROTATING FROSTED-GLASS HEART + ORBITAL ENERGY STAGE */}
+      {/* DEEP ATMOSPHERIC BACKDROP & AMBIENT HORIZON PULSE */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        {/* Deep ambient aura locked behind center spotlight */}
         <div
-          className="absolute left-1/2 top-1/2 h-[78vh] w-[78vh] -translate-x-1/2 -translate-y-1/2 rounded-full lg:left-[52%]"
+          className="absolute left-1/2 top-1/2 h-[82vh] w-[82vh] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-90"
           style={{
             background:
-              "radial-gradient(circle, rgba(251,146,118,0.16) 0%, rgba(45,212,191,0.12) 38%, transparent 72%)",
+              "radial-gradient(circle, rgba(251,146,118,0.13) 0%, rgba(20,184,166,0.12) 38%, rgba(56,189,248,0.05) 60%, transparent 74%)",
           }}
         />
-
-        {/* Pixel-locked 3D stage: heart photo + orbiting 3D gyroscopic rings share exact center */}
-        <div className="absolute left-1/2 top-1/2 h-[88vh] w-[88vh] max-w-[110vw] -translate-x-1/2 -translate-y-1/2 opacity-50 lg:left-[52%] lg:opacity-100">
-          <div
-            ref={heroLayerRef}
-            className="relative h-full w-full transition-transform duration-300 ease-out"
-            style={{ transformStyle: "preserve-3d" }}
-          >
-            {/* Continuously rotating 3D heart sculpture */}
-            <div className="animate-heart-3d heart-stage-mask relative h-full w-full overflow-hidden">
-              <div className="animate-heart-beat relative h-full w-full">
-                <img
-                  src="/hero-clinical.jpg"
-                  alt=""
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-1/2 h-[108%] w-auto max-w-none -translate-x-[60.5%] -translate-y-[49%] select-none opacity-95"
-                />
-              </div>
-            </div>
-
-            {/* Live 60fps 3D gyroscopic rings, comet trails & lub-dub sonar pulses */}
-            <div className="absolute -inset-[10%] mix-blend-screen">
-              <HeartOrbitCanvas />
-            </div>
-          </div>
-        </div>
-
-        {/* Soft edge vignettes keeping the heart glowing bright between columns */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#02080d]/90 via-transparent to-[#02080d]/72" />
-        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#02080d]/75 via-[#02080d]/20 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#02080d]/92 via-[#02080d]/35 to-transparent" />
+        <div
+          className="absolute -left-32 -top-32 h-[540px] w-[540px] rounded-full opacity-60 blur-[120px]"
+          style={{ background: "rgba(13, 148, 136, 0.2)" }}
+        />
+        <div
+          className="absolute -bottom-32 -right-24 h-[520px] w-[520px] rounded-full opacity-55 blur-[130px]"
+          style={{ background: "rgba(56, 189, 248, 0.16)" }}
+        />
         <div className="auth-grain absolute inset-0" />
 
-        {/* Whisper-light animated ECG heartbeat horizon line */}
+        {/* Subtle ECG heartbeat horizon line */}
         <svg
-          className="absolute bottom-[58px] left-0 right-0 h-14 w-full opacity-30"
+          className="absolute bottom-[54px] left-0 right-0 h-14 w-full opacity-35"
           viewBox="0 0 1440 80"
           fill="none"
           preserveAspectRatio="none"
         >
           <path
             className="animate-ecg"
-            d="M0 44 H280 L300 44 L314 22 L330 66 L346 12 L362 56 L378 44 H760 L780 44 L794 26 L810 62 L826 16 L842 54 L858 44 H1440"
+            d="M0 44 H280 L300 44 L314 22 L330 66 L346 12 L362 56 L378 44 H700 L720 44 L734 24 L750 64 L766 14 L782 56 L798 44 H1440"
             stroke="url(#ecgWarm)"
-            strokeWidth="1.4"
+            strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <defs>
             <linearGradient id="ecgWarm" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#2dd4bf" stopOpacity="0" />
-              <stop offset="28%" stopColor="#5eead4" stopOpacity="0.7" />
-              <stop offset="56%" stopColor="#fb9276" stopOpacity="0.85" />
-              <stop offset="84%" stopColor="#38bdf8" stopOpacity="0.55" />
+              <stop offset="28%" stopColor="#5eead4" stopOpacity="0.72" />
+              <stop offset="52%" stopColor="#fb9276" stopOpacity="0.9" />
+              <stop offset="80%" stopColor="#38bdf8" stopOpacity="0.6" />
               <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
             </linearGradient>
           </defs>
         </svg>
       </div>
 
-      {/* MINIMAL, CONFIDENT TOP BAR */}
-      <header className="relative z-10 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 px-6 pb-2 pt-5 sm:px-10 lg:px-14">
+      {/* CLEAN, MINIMAL TOP BRAND HEADER */}
+      <header className="relative z-10 mx-auto flex w-full max-w-[1520px] items-center justify-between px-6 pb-1 pt-5 sm:px-10 lg:px-12">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-300 via-cyan-300 to-[#fda88a] text-slate-950 shadow-[0_0_32px_rgba(94,234,212,0.35)]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-300 via-cyan-300 to-[#fda88a] text-slate-950 shadow-[0_0_32px_rgba(94,234,212,0.38)]">
             <Stethoscope className="h-5 w-5 stroke-[2.3]" />
           </span>
           <div>
             <p className="text-[16px] font-extrabold leading-tight tracking-tight text-white">
               Clinical Risk AI
             </p>
-            <p className="text-[10px] font-medium tracking-[0.06em] text-slate-300/80">
+            <p className="text-[10px] font-medium tracking-[0.08em] text-slate-300/75">
               INTELLIGENT CARE · EVERY LANGUAGE
             </p>
           </div>
         </div>
-
-        <div className="flex items-center gap-2.5">
-          <a
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="hidden items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-medium text-slate-200 backdrop-blur-xl transition hover:border-emerald-300/45 hover:bg-emerald-400/10 hover:text-white sm:inline-flex"
-          >
-            <MessageCircle className="h-3.5 w-3.5 text-emerald-300" />
-            <span>Connect with Sumit</span>
-          </a>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#fda88a]/25 bg-[#fda88a]/[0.08] px-3 py-1.5 text-[11px] font-semibold text-[#fed7c5] backdrop-blur-xl">
-            <Sparkles className="h-3.5 w-3.5 text-[#fda88a]" />
-            <span>v2.0</span>
-          </span>
-        </div>
       </header>
 
-      {/* MAIN STAGE — BREATHING CENTER LEFT OPEN SO GLASS HEART SHINES */}
-      <main className="relative z-10 mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-10 px-6 py-6 sm:px-10 lg:grid-cols-[1.05fr_0.45fr_0.9fr] lg:gap-4 lg:px-14 lg:py-4">
-        {/* LEFT COLUMN: HUMAN STORY + COMPACT INTERACTIVE PREVIEW */}
+      {/* TRUE 3-COLUMN GRID — HEART SITS 100% UNOBSCURED IN THE CENTER SPOTLIGHT */}
+      <main className="relative z-10 mx-auto grid w-full max-w-[1520px] flex-1 items-center gap-8 px-6 py-4 sm:px-10 lg:grid-cols-[minmax(320px,1.02fr)_minmax(300px,0.96fr)_minmax(340px,0.88fr)] lg:gap-4 lg:px-12 lg:py-2 xl:gap-8">
+        {/* LEFT COLUMN: HUMAN HEADLINE + INTERACTIVE PREVIEW */}
         <section className="flex flex-col justify-center space-y-6">
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/14 bg-black/30 px-3.5 py-1.5 text-[11px] font-medium text-slate-100 backdrop-blur-xl">
+          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/14 bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-medium text-slate-100 backdrop-blur-xl">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#fb9276] opacity-70" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[#fb9276]" />
@@ -264,28 +220,28 @@ export default function AuthPage({
           </div>
 
           <div className="space-y-4">
-            <h1 className="text-[42px] font-extrabold leading-[1.02] tracking-[-0.035em] text-white sm:text-[54px] xl:text-[64px]">
+            <h1 className="text-[40px] font-extrabold leading-[1.02] tracking-[-0.035em] text-white sm:text-[52px] xl:text-[62px]">
               Your health,
               <span className="mt-0.5 block">
-                <span className="font-editorial pr-2.5 text-[52px] font-normal italic leading-[0.95] tracking-normal bg-gradient-to-r from-[#fed7c5] via-[#99f6e4] to-cyan-200 bg-clip-text text-transparent sm:text-[64px] xl:text-[78px]">
+                <span className="font-editorial bg-gradient-to-r from-[#fed7c5] via-[#99f6e4] to-cyan-200 bg-clip-text pr-2.5 text-[50px] font-normal italic leading-[0.95] tracking-normal text-transparent sm:text-[62px] xl:text-[74px]">
                   clearly
                 </span>
                 understood.
               </span>
             </h1>
 
-            <p className="max-w-[440px] text-[14px] leading-[1.68] text-slate-200/85 sm:text-[15px]">
+            <p className="max-w-[420px] text-[14px] leading-[1.68] text-slate-200/85 sm:text-[14.5px]">
               Upload a lab report photo or speak naturally in your own language.
               Get calm, plain-language insights, early heart, sugar &amp; kidney
               screening, and safe next steps in seconds.
             </p>
           </div>
 
-          {/* Interactive 3-Tab Product Moment Card (compact so the heart breathes freely) */}
+          {/* Interactive 3-Tab Product Moment Card */}
           <div
             onMouseEnter={() => setPauseCycle(true)}
             onMouseLeave={() => setPauseCycle(false)}
-            className="max-w-[430px] overflow-hidden rounded-2xl border border-white/12 bg-[#040d14]/65 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-2xl"
+            className="max-w-[420px] overflow-hidden rounded-2xl border border-white/12 bg-[#040d14]/70 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-2xl"
           >
             <div className="flex items-center gap-1 border-b border-white/[0.08] bg-white/[0.025] p-1.5">
               {SHOWCASE_TABS.map(({ id, label, icon: Icon }) => {
@@ -295,7 +251,7 @@ export default function AuthPage({
                     key={id}
                     type="button"
                     onClick={() => setActiveShowcase(id)}
-                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-[11px] font-semibold transition ${
                       active
                         ? "bg-white/[0.11] text-white shadow-sm ring-1 ring-white/15"
                         : "text-slate-400 hover:text-slate-200"
@@ -308,7 +264,7 @@ export default function AuthPage({
               })}
             </div>
 
-            <div className="relative min-h-[118px] p-4">
+            <div className="relative min-h-[116px] p-4">
               {activeShowcase === "report" && (
                 <div key="report" className="relative animate-fade-up space-y-2.5 overflow-hidden">
                   <div className="animate-scan-beam pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-transparent via-teal-300/20 to-transparent" />
@@ -392,19 +348,53 @@ export default function AuthPage({
           </div>
         </section>
 
-        {/* CENTER BREATHING WINDOW FOR THE SCULPTURAL FROSTED-GLASS HEART */}
-        <div className="hidden lg:block" aria-hidden="true" />
+        {/* CENTER COLUMN: 100% VISIBLE, UNOBSCURED 3D ROTATING HEART CENTERPIECE */}
+        <section
+          aria-hidden="true"
+          className="relative flex h-[320px] w-full items-center justify-center sm:h-[390px] lg:h-[min(70vh,560px)]"
+        >
+          <div
+            ref={heartTiltRef}
+            className="relative flex h-full w-full items-center justify-center transition-transform duration-300 ease-out"
+            style={{ transformStyle: "preserve-3d" }}
+          >
+            {/* Soft warm-coral & teal aura spotlight strictly behind heart */}
+            <div
+              className="pointer-events-none absolute h-[74%] w-[74%] rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(253,168,138,0.22) 0%, rgba(45,212,191,0.15) 42%, transparent 72%)",
+              }}
+            />
+
+            {/* Continuously rotating 3D frosted-glass heart (never clipped or overlapped) */}
+            <div className="animate-heart-3d heart-stage-mask relative h-[96%] w-full overflow-hidden">
+              <div className="animate-heart-beat relative h-full w-full">
+                <img
+                  src="/hero-clinical.jpg"
+                  alt=""
+                  className="pointer-events-none absolute left-1/2 top-1/2 h-[106%] w-auto max-w-none -translate-x-[60.5%] -translate-y-[49%] select-none"
+                />
+              </div>
+            </div>
+
+            {/* Live 60fps 3D gyroscopic orbital rings, comets & lub-dub sonar pulses */}
+            <div className="pointer-events-none absolute -inset-x-[12%] -inset-y-[6%] mix-blend-screen">
+              <HeartOrbitCanvas />
+            </div>
+          </div>
+        </section>
 
         {/* RIGHT COLUMN: JEWEL-LIKE FROSTED GLASS AUTH CARD */}
         <section className="flex w-full justify-center lg:justify-end">
-          <div className="auth-card-shell w-full max-w-[420px] animate-fade-up">
+          <div className="auth-card-shell w-full max-w-[396px] animate-fade-up">
             <div
               ref={cardRef}
               onPointerMove={handleCardPointerMove}
-              className="auth-card-inner p-7 sm:p-8"
+              className="auth-card-inner p-6 sm:p-7"
             >
               {/* Luminous warm-to-cool top specular hairline */}
-              <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#fed7c5]/70 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#fed7c5]/75 to-transparent" />
 
               {notice && (
                 <div className="mb-4 rounded-xl border border-teal-400/30 bg-teal-500/10 px-3.5 py-2.5 text-xs font-medium text-teal-100">
@@ -447,7 +437,7 @@ export default function AuthPage({
               </div>
 
               <div className="mt-6">
-                <h2 className="text-[28px] font-extrabold tracking-tight text-white">
+                <h2 className="text-[26px] font-extrabold tracking-tight text-white">
                   {isSignup ? "Begin your journey" : "Welcome back"}
                 </h2>
                 <p className="mt-1 text-[13px] leading-relaxed text-slate-300/75">
@@ -457,7 +447,7 @@ export default function AuthPage({
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                 {isSignup && (
                   <label className="block">
                     <span className="mb-1.5 block text-xs font-semibold text-slate-200/90">
@@ -632,26 +622,15 @@ export default function AuthPage({
         </section>
       </main>
 
-      {/* SEAMLESS GLASS FOOTER — HUMAN IDENTITY & ONE-TAP CONNECT */}
+      {/* CLEAN, SEAMLESS GLASS FOOTER — EMAIL & PHONE BLENDED */}
       <footer className="relative z-10 border-t border-white/[0.08] bg-[#02070c]/55 backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-3 px-6 py-3.5 sm:px-10 md:flex-row md:items-center lg:px-14">
+        <div className="mx-auto flex w-full max-w-[1520px] flex-col items-start justify-between gap-2.5 px-6 py-3.5 sm:px-10 md:flex-row md:items-center lg:px-12">
           <p className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-300/80" />
             Educational AI health companion — always confirm diagnoses with a qualified doctor.
           </p>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px]">
-            <div className="inline-flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#fda88a] to-teal-300 text-[10px] font-extrabold text-slate-950 shadow-[0_0_16px_rgba(253,168,138,0.3)]">
-                SR
-              </span>
-              <span className="text-slate-400">
-                Crafted by <strong className="font-semibold text-white">{CONTACT_NAME}</strong>
-              </span>
-            </div>
-
-            <span className="hidden h-3.5 w-px bg-white/12 sm:inline-block" />
-
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px]">
             <div className="inline-flex items-center gap-1">
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
@@ -699,16 +678,6 @@ export default function AuthPage({
                 )}
               </button>
             </div>
-
-            <a
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-200 transition hover:border-emerald-300/50 hover:bg-emerald-400/20 hover:text-white"
-            >
-              <MessageCircle className="h-3 w-3" />
-              WhatsApp
-            </a>
           </div>
         </div>
       </footer>

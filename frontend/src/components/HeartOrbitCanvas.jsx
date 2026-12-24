@@ -20,11 +20,11 @@ export default function HeartOrbitCanvas() {
     let rafId = 0;
     let t = 0;
 
-    // 3 tilted 3D orbital energy rings around the heart
+    // 3 tilted 3D orbital energy rings gracefully framing the heart sculpture
     const rings = [
-      { rx: 0.41, ry: 0.14, tilt: -0.42, speed: 0.52, color: "94, 234, 212", trail: 1.5, phase: 0.2 },
-      { rx: 0.36, ry: 0.12, tilt: 0.48, speed: -0.4, color: "253, 168, 138", trail: 1.35, phase: 2.3 },
-      { rx: 0.46, ry: 0.1, tilt: -0.06, speed: 0.28, color: "125, 211, 252", trail: 1.15, phase: 4.1 },
+      { rx: 0.44, ry: 0.145, tilt: -0.44, speed: 0.56, color: "94, 234, 212", trail: 1.6, phase: 0.2 },
+      { rx: 0.39, ry: 0.125, tilt: 0.48, speed: -0.44, color: "253, 168, 138", trail: 1.45, phase: 2.3 },
+      { rx: 0.48, ry: 0.095, tilt: -0.08, speed: 0.32, color: "125, 211, 252", trail: 1.25, phase: 4.1 },
     ];
 
     // Delicate warm coral & pearl-teal orbiting embers
