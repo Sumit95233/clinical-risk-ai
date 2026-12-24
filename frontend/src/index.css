@@ -35,12 +35,14 @@
   }
 }
 
-/* Full-bleed editorial dark obsidian canvas backing the frosted-glass heart */
+/* Full-bleed unified obsidian-emerald canvas seamlessly hugging the transparent 3D heart */
 .auth-full-shell {
   background:
-    radial-gradient(ellipse 65% 58% at 58% 48%, rgba(20, 184, 166, 0.14), transparent 62%),
-    radial-gradient(ellipse 52% 45% at 60% 52%, rgba(251, 146, 118, 0.1), transparent 58%),
-    linear-gradient(135deg, #02080d 0%, #051118 52%, #02070c 100%);
+    radial-gradient(ellipse 56% 52% at 50% 48%, rgba(25, 118, 128, 0.22), transparent 68%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(251, 146, 118, 0.11), transparent 66%),
+    radial-gradient(ellipse 65% 55% at 10% 14%, rgba(20, 184, 166, 0.14), transparent 62%),
+    radial-gradient(ellipse 60% 55% at 92% 86%, rgba(56, 189, 248, 0.14), transparent 62%),
+    linear-gradient(145deg, #02080f 0%, #04131c 48%, #020911 100%);
 }
 
 /* Harmonized warm rose-gold + pearl-teal frosted glass card */
@@ -122,11 +124,6 @@
     transform: scale(1);
     filter: brightness(1) saturate(1.04);
   }
-}
-
-.heart-stage-mask {
-  mask-image: radial-gradient(ellipse 68% 72% at 50% 50%, black 40%, rgba(0, 0, 0, 0.55) 68%, transparent 94%);
-  -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 50%, black 40%, rgba(0, 0, 0, 0.55) 68%, transparent 94%);
 }
 
 .animate-heart-3d {

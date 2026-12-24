@@ -348,32 +348,23 @@ export default function AuthPage({
           </div>
         </section>
 
-        {/* CENTER COLUMN: 100% VISIBLE, UNOBSCURED 3D ROTATING HEART CENTERPIECE */}
+        {/* CENTER COLUMN: 100% SEAMLESS TRANSPARENT 3D ROTATING HEART CENTERPIECE */}
         <section
           aria-hidden="true"
-          className="relative flex h-[320px] w-full items-center justify-center sm:h-[390px] lg:h-[min(70vh,560px)]"
+          className="relative flex h-[320px] w-full items-center justify-center sm:h-[400px] lg:h-[min(74vh,590px)]"
         >
           <div
             ref={heartTiltRef}
             className="relative flex h-full w-full items-center justify-center transition-transform duration-300 ease-out"
             style={{ transformStyle: "preserve-3d" }}
           >
-            {/* Soft warm-coral & teal aura spotlight strictly behind heart */}
-            <div
-              className="pointer-events-none absolute h-[74%] w-[74%] rounded-full"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(253,168,138,0.22) 0%, rgba(45,212,191,0.15) 42%, transparent 72%)",
-              }}
-            />
-
-            {/* Continuously rotating 3D frosted-glass heart (never clipped or overlapped) */}
-            <div className="animate-heart-3d heart-stage-mask relative h-[96%] w-full overflow-hidden">
-              <div className="animate-heart-beat relative h-full w-full">
+            {/* True RGBA transparent 3D frosted-glass heart — zero box, zero seam */}
+            <div className="animate-heart-3d relative flex h-full w-full items-center justify-center">
+              <div className="animate-heart-beat relative flex h-full w-full items-center justify-center">
                 <img
-                  src="/hero-clinical.jpg"
+                  src="/hero-heart-blend.png"
                   alt=""
-                  className="pointer-events-none absolute left-1/2 top-1/2 h-[106%] w-auto max-w-none -translate-x-[60.5%] -translate-y-[49%] select-none"
+                  className="pointer-events-none h-[96%] w-auto max-w-full select-none object-contain drop-shadow-[0_0_55px_rgba(45,212,191,0.22)] drop-shadow-[0_0_90px_rgba(251,146,118,0.18)]"
                 />
               </div>
             </div>
