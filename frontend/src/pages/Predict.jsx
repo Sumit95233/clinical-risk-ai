@@ -1,0 +1,378 @@
+import { useState } from "react";
+import {
+  Activity,
+  AlertTriangle,
+  Droplets,
+  Heart,
+  Loader2,
+  RefreshCw,
+} from "lucide-react";
+import { predictDisease } from "../api/client";
+import RiskGauge from "../components/RiskGauge";
+import ShapChart from "../components/ShapChart";
+
+const DISEASE_TABS = [
+  { key: "heart", label: "Heart Disease", icon: Heart },
+  { key: "diabetes", label: "Diabetes", icon: Droplets },
+  { key: "kidney", label: "Kidney (CKD)", icon: Activity },
+];
+
+const FORM_CONFIG = {
+  heart: {
+    defaults: {
+      age: 55,
+      sex: 1,
+      cp: 0,
+      trestbps: 138,
+      chol: 246,
+      fbs: 0,
+      restecg: 1,
+      thalach: 142,
+      exang: 1,
+      oldpeak: 1.4,
+      slope: 1,
+      ca: 1,
+      thal: 2,
+    },
+    fields: [
+      { name: "age", label: "Age (years)", type: "number", min: 18, max: 120, required: true },
+      { name: "sex", label: "Sex", type: "select", numeric: true, options: [{ value: 1, label: "Male (1)" }, { value: 0, label: "Female (0)" }] },
+      { name: "cp", label: "Chest Pain Type", type: "select", numeric: true, options: [{ value: 0, label: "Typical Angina (0)" }, { value: 1, label: "Atypical Angina (1)" }, { value: 2, label: "Non-anginal (2)" }, { value: 3, label: "Asymptomatic (3)" }] },
+      { name: "trestbps", label: "Resting BP (mm Hg)", type: "number", min: 70, max: 250, required: true },
+      { name: "chol", label: "Cholesterol (mg/dL)", type: "number", min: 100, max: 600, required: true },
+      { name: "fbs", label: "Fasting Sugar > 120 mg/dL", type: "select", numeric: true, options: [{ value: 0, label: "No (0)" }, { value: 1, label: "Yes (1)" }] },
+      { name: "restecg", label: "Resting ECG", type: "select", numeric: true, options: [{ value: 0, label: "Normal (0)" }, { value: 1, label: "ST-T Abnormality (1)" }, { value: 2, label: "LV Hypertrophy (2)" }] },
+      { name: "thalach", label: "Max Heart Rate", type: "number", min: 60, max: 220, required: true },
+      { name: "exang", label: "Exercise-Induced Angina", type: "select", numeric: true, options: [{ value: 0, label: "No (0)" }, { value: 1, label: "Yes (1)" }] },
+      { name: "oldpeak", label: "ST Depression (oldpeak)", type: "number", step: "0.1", min: 0, max: 7, required: true },
+      { name: "slope", label: "ST Slope", type: "select", numeric: true, options: [{ value: 0, label: "Upsloping (0)" }, { value: 1, label: "Flat (1)" }, { value: 2, label: "Downsloping (2)" }] },
+      { name: "ca", label: "Major Vessels (0–4)", type: "number", min: 0, max: 4, required: true },
+      { name: "thal", label: "Thalassemia (0–3)", type: "select", numeric: true, options: [{ value: 0, label: "0" }, { value: 1, label: "Fixed Defect (1)" }, { value: 2, label: "Normal (2)" }, { value: 3, label: "Reversible (3)" }] },
+    ],
+  },
+  diabetes: {
+    defaults: {
+      pregnancies: 2,
+      glucose: 148,
+      blood_pressure: 76,
+      skin_thickness: 30,
+      insulin: 125,
+      bmi: 31.5,
+      diabetes_pedigree: 0.48,
+      age: 44,
+    },
+    fields: [
+      { name: "pregnancies", label: "Pregnancies", type: "number", min: 0, max: 20, required: true },
+      { name: "glucose", label: "Plasma Glucose (mg/dL)", type: "number", min: 40, max: 300, required: true },
+      { name: "blood_pressure", label: "Diastolic BP (mm Hg)", type: "number", min: 30, max: 200, required: true },
+      { name: "bmi", label: "BMI (kg/m²)", type: "number", step: "0.1", min: 10, max: 70, required: true },
+      { name: "diabetes_pedigree", label: "Diabetes Pedigree Function", type: "number", step: "0.01", min: 0, max: 3, required: true },
+      { name: "age", label: "Age (years)", type: "number", min: 18, max: 120, required: true },
+      { name: "skin_thickness", label: "Skin Thickness (mm, optional)", type: "number", min: 0, max: 100, required: false },
+      { name: "insulin", label: "Serum Insulin (μU/mL, optional)", type: "number", min: 0, max: 900, required: false },
+    ],
+  },
+  kidney: {
+    defaults: {
+      age: 52,
+      bp: 80,
+      sg: 1.02,
+      al: 1,
+      su: 0,
+      bgr: 140,
+      bu: 48,
+      sc: 1.3,
+      sod: 138,
+      pot: 4.4,
+      hemo: 12.5,
+      pcv: 39,
+      wc: 8200,
+      rc: 4.6,
+      rbc: "normal",
+      pc: "normal",
+      pcc: "notpresent",
+      ba: "notpresent",
+      htn: "no",
+      dm: "no",
+      cad: "no",
+      appet: "good",
+      pe: "no",
+      ane: "no",
+    },
+    fields: [
+      { name: "age", label: "Age (years)", type: "number", min: 1, max: 120, required: true },
+      { name: "bp", label: "Blood Pressure (mm Hg)", type: "number", min: 40, max: 200, required: true },
+      { name: "sc", label: "Serum Creatinine (mg/dL)", type: "number", step: "0.1", min: 0.1, max: 80, required: false },
+      { name: "bu", label: "Blood Urea (mg/dL)", type: "number", min: 1, max: 450, required: false },
+      { name: "hemo", label: "Hemoglobin (g/dL)", type: "number", step: "0.1", min: 2, max: 20, required: false },
+      { name: "pcv", label: "Packed Cell Volume (%)", type: "number", min: 5, max: 60, required: false },
+      { name: "sg", label: "Specific Gravity", type: "number", step: "0.005", min: 1.0, max: 1.04, required: false },
+      { name: "al", label: "Albumin (0–5)", type: "number", min: 0, max: 5, required: false },
+      { name: "su", label: "Sugar (0–5)", type: "number", min: 0, max: 5, required: false },
+      { name: "bgr", label: "Blood Glucose Random", type: "number", min: 20, max: 600, required: false },
+      { name: "sod", label: "Sodium (mEq/L)", type: "number", min: 1, max: 200, required: false },
+      { name: "pot", label: "Potassium (mEq/L)", type: "number", step: "0.1", min: 1, max: 50, required: false },
+      { name: "wc", label: "WBC Count (/cmm)", type: "number", min: 1000, max: 30000, required: false },
+      { name: "rc", label: "RBC Count (M/cmm)", type: "number", step: "0.1", min: 1.5, max: 9, required: false },
+      { name: "rbc", label: "Red Blood Cells", type: "select", options: [{ value: "normal", label: "Normal" }, { value: "abnormal", label: "Abnormal" }] },
+      { name: "pc", label: "Pus Cell", type: "select", options: [{ value: "normal", label: "Normal" }, { value: "abnormal", label: "Abnormal" }] },
+      { name: "pcc", label: "Pus Cell Clumps", type: "select", options: [{ value: "notpresent", label: "Not Present" }, { value: "present", label: "Present" }] },
+      { name: "ba", label: "Bacteria", type: "select", options: [{ value: "notpresent", label: "Not Present" }, { value: "present", label: "Present" }] },
+      { name: "htn", label: "Hypertension", type: "select", options: [{ value: "no", label: "No" }, { value: "yes", label: "Yes" }] },
+      { name: "dm", label: "Diabetes Mellitus", type: "select", options: [{ value: "no", label: "No" }, { value: "yes", label: "Yes" }] },
+      { name: "cad", label: "Coronary Artery Disease", type: "select", options: [{ value: "no", label: "No" }, { value: "yes", label: "Yes" }] },
+      { name: "appet", label: "Appetite", type: "select", options: [{ value: "good", label: "Good" }, { value: "poor", label: "Poor" }] },
+      { name: "pe", label: "Pedal Edema", type: "select", options: [{ value: "no", label: "No" }, { value: "yes", label: "Yes" }] },
+      { name: "ane", label: "Anemia", type: "select", options: [{ value: "no", label: "No" }, { value: "yes", label: "Yes" }] },
+    ],
+  },
+};
+
+export default function Predict({ selectedDisease, onDiseaseChange }) {
+  const [forms, setForms] = useState({
+    heart: { ...FORM_CONFIG.heart.defaults },
+    diabetes: { ...FORM_CONFIG.diabetes.defaults },
+    kidney: { ...FORM_CONFIG.kidney.defaults },
+  });
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const activeConfig = FORM_CONFIG[selectedDisease];
+  const currentValues = forms[selectedDisease];
+
+  function handleChange(field, rawValue) {
+    let value = rawValue;
+    if (field.type === "select" && field.numeric) {
+      value = Number(rawValue);
+    }
+    setForms((prev) => ({
+      ...prev,
+      [selectedDisease]: { ...prev[selectedDisease], [field.name]: value },
+    }));
+  }
+
+  function handleReset() {
+    setForms((prev) => ({
+      ...prev,
+      [selectedDisease]: { ...activeConfig.defaults },
+    }));
+    setError("");
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    const payload = {};
+    for (const f of activeConfig.fields) {
+      const val = currentValues[f.name];
+      if (f.type === "number") {
+        if (val === "" || val === null || val === undefined) {
+          payload[f.name] = f.required ? 0 : null;
+        } else {
+          payload[f.name] = Number(val);
+        }
+      } else {
+        payload[f.name] = val;
+      }
+    }
+
+    try {
+      const data = await predictDisease(selectedDisease, payload);
+      setResult(data);
+    } catch (err) {
+      const detail = err.response?.data?.detail;
+      setError(
+        typeof detail === "string"
+          ? detail
+          : Array.isArray(detail)
+          ? detail.map((d) => `${d.loc?.slice(-1)}: ${d.msg}`).join(" | ")
+          : "Prediction request failed. Check that the backend server is running."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {DISEASE_TABS.map(({ key, label, icon: Icon }) => {
+            const active = selectedDisease === key;
+            return (
+              <button
+                key={key}
+                onClick={() => {
+                  onDiseaseChange(key);
+                  setResult(null);
+                  setError("");
+                }}
+                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition ${
+                  active
+                    ? "border-teal-600 bg-teal-600 text-white shadow-sm"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={handleReset}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          Reset Sample Values
+        </button>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-12">
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-6"
+        >
+          <h2 className="text-base font-bold text-slate-900">
+            Patient Clinical Inputs
+          </h2>
+          <p className="mt-1 text-xs text-slate-500">
+            Optional lab fields left blank are imputed automatically using the
+            fitted training median.
+          </p>
+
+          <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
+            {activeConfig.fields.map((field) => (
+              <label key={field.name} className="block">
+                <span className="mb-1 block text-xs font-medium text-slate-700">
+                  {field.label}
+                </span>
+                {field.type === "select" ? (
+                  <select
+                    value={currentValues[field.name]}
+                    onChange={(e) => handleChange(field, e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                  >
+                    {field.options.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="number"
+                    step={field.step || "any"}
+                    min={field.min}
+                    max={field.max}
+                    required={field.required}
+                    value={currentValues[field.name] ?? ""}
+                    onChange={(e) => handleChange(field, e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                  />
+                )}
+              </label>
+            ))}
+          </div>
+
+          {error && (
+            <div className="mt-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Running Calibrated Model + SHAP...
+              </>
+            ) : (
+              "Run Risk Assessment"
+            )}
+          </button>
+        </form>
+
+        <div className="space-y-5 lg:col-span-6">
+          {!result ? (
+            <div className="flex h-full min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+              <Activity className="h-10 w-10 text-slate-300" />
+              <p className="mt-3 text-sm font-semibold text-slate-700">
+                Ready for risk evaluation
+              </p>
+              <p className="mt-1 max-w-xs text-xs text-slate-500">
+                Submit the patient vitals on the left to view the calibrated
+                probability gauge, top SHAP risk drivers, and validation
+                metrics.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-teal-600">
+                      {result.disease} Assessment · #{result.id}
+                    </p>
+                    <h3 className="mt-1 text-lg font-bold text-slate-900">
+                      {result.model_name}
+                    </h3>
+                    <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                      <div className="rounded-lg bg-slate-50 px-2.5 py-2">
+                        <p className="text-[10px] text-slate-500">ROC AUC</p>
+                        <p className="text-sm font-bold text-slate-900">
+                          {result.model_metrics?.roc_auc}
+                        </p>
+                      </div>
+                      <div className="rounded-lg bg-slate-50 px-2.5 py-2">
+                        <p className="text-[10px] text-slate-500">Brier</p>
+                        <p className="text-sm font-bold text-slate-900">
+                          {result.model_metrics?.brier_score}
+                        </p>
+                      </div>
+                      <div className="rounded-lg bg-slate-50 px-2.5 py-2">
+                        <p className="text-[10px] text-slate-500">LogLoss</p>
+                        <p className="text-sm font-bold text-slate-900">
+                          {result.model_metrics?.log_loss}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <RiskGauge
+                    percent={result.risk_percent}
+                    tier={result.risk_tier}
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 className="text-sm font-bold text-slate-900">
+                  Top SHAP Feature Contributions
+                </h3>
+                <p className="mb-3 text-xs text-slate-500">
+                  Shows how each patient value shifted the prediction relative
+                  to the model baseline ({result.base_value}).
+                </p>
+                <ShapChart factors={result.top_factors} />
+              </div>
+
+              <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+                {result.disclaimer}
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
