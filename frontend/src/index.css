@@ -5,9 +5,11 @@
     font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
       BlinkMacSystemFont, "Segoe UI", sans-serif;
     background:
-      radial-gradient(circle at top right, rgba(20, 184, 166, 0.08), transparent 36%),
-      radial-gradient(circle at top left, rgba(14, 165, 233, 0.06), transparent 34%),
-      #f8fafc;
+      radial-gradient(ellipse 70% 50% at 88% -5%, rgba(20, 184, 166, 0.14), transparent 65%),
+      radial-gradient(ellipse 65% 45% at 8% 0%, rgba(6, 182, 212, 0.12), transparent 62%),
+      radial-gradient(ellipse 60% 45% at 50% 105%, rgba(99, 102, 241, 0.08), transparent 65%),
+      linear-gradient(180deg, #eef6f7 0%, #f1f5f9 48%, #edf2f7 100%);
+    background-attachment: fixed;
     min-height: 100vh;
     @apply text-slate-900 antialiased;
   }
@@ -17,10 +19,41 @@
   }
 }
 
+/* Premium dark ambient backdrop for the login screen */
+.auth-backdrop {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(20, 184, 166, 0.22), transparent 42%),
+    radial-gradient(circle at 85% 18%, rgba(6, 182, 212, 0.18), transparent 40%),
+    radial-gradient(circle at 75% 88%, rgba(99, 102, 241, 0.18), transparent 45%),
+    radial-gradient(circle at 22% 85%, rgba(16, 185, 129, 0.14), transparent 42%),
+    linear-gradient(135deg, #030b10 0%, #061820 45%, #07131e 75%, #040a10 100%);
+}
+
+.auth-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, black 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, black 35%, transparent 100%);
+}
+
+/* Keep Chrome autofill sleek inside dark glass inputs */
+.auth-input:-webkit-autofill,
+.auth-input:-webkit-autofill:hover,
+.auth-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f8fafc !important;
+  -webkit-box-shadow: 0 0 0px 1000px #071720 inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: #5eead4;
+}
+
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -28,8 +61,53 @@
   }
 }
 
+@keyframes orbFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.06);
+  }
+}
+
+@keyframes orbFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-20px, 16px, 0) scale(1.08);
+  }
+}
+
+@keyframes pulseLine {
+  0% {
+    stroke-dashoffset: 680;
+    opacity: 0.25;
+  }
+  45% {
+    opacity: 0.65;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.25;
+  }
+}
+
 .animate-fade-up {
-  animation: fadeUp 0.35s ease-out both;
+  animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-orb {
+  animation: orbFloat 12s ease-in-out infinite;
+}
+
+.animate-orb-slow {
+  animation: orbFloatSlow 16s ease-in-out infinite;
+}
+
+.animate-ecg {
+  stroke-dasharray: 680;
+  animation: pulseLine 7s linear infinite;
 }
 
 @media print {
