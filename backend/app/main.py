@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import health, history, predict
+from app.api.v1 import chat, health, history, predict
 from app.core.config import ALLOWED_ORIGINS
 from app.core.database import Base, engine
 from app.models import prediction as _prediction_models  # noqa: F401
@@ -33,6 +33,7 @@ app.add_middleware(
 app.include_router(health.router, prefix="/api/v1")
 app.include_router(predict.router, prefix="/api/v1")
 app.include_router(history.router, prefix="/api/v1")
+app.include_router(chat.router, prefix="/api/v1")
 
 
 @app.get("/")
