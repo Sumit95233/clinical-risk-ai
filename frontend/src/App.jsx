@@ -114,9 +114,53 @@ export default function App() {
     setStoredToken(res.access_token);
     setUser(res.user);
     setAuthNotice("");
-    const dest = pendingTab || "chat";
+    const dest = pendingTab || "home";
     setPendingTab(null);
     setActiveTab(dest);
+  }
+
+  if (!authReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center gap-2 text-sm font-medium text-slate-500">
+        <Loader2 className="h-5 w-5 animate-spin text-teal-600" />
+        Loading Clinical Risk AI...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center px-4 py-6 sm:px-6">
+        <div className="mb-3 flex w-full max-w-5xl justify-end">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3 py-1 text-[11px] font-semibold text-slate-600 shadow-sm backdrop-blur">
+            <span
+              className={`h-2 w-2 rounded-full ${
+                apiStatus === "ok"
+                  ? "bg-emerald-500"
+                  : apiStatus === "error"
+                  ? "bg-rose-500"
+                  : "bg-amber-400"
+              }`}
+            />
+            <span>
+              {apiStatus === "ok"
+                ? "API Connected"
+                : apiStatus === "error"
+                ? "API Offline"
+                : "Checking API..."}
+            </span>
+          </div>
+        </div>
+        <div className="w-full">
+          <AuthPage
+            key={authMode}
+            initialMode={authMode}
+            notice={authNotice}
+            onSuccess={handleAuthSuccess}
+          />
+        </div>
+      </main>
+    );
   }
 
   return (
@@ -132,19 +176,7 @@ export default function App() {
       />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        {!authReady ? (
-          <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-slate-500">
-            <Loader2 className="h-5 w-5 animate-spin text-teal-600" />
-            Loading Clinical Risk AI...
-          </div>
-        ) : activeTab === "auth" ? (
-          <AuthPage
-            key={authMode}
-            initialMode={authMode}
-            notice={authNotice}
-            onSuccess={handleAuthSuccess}
-          />
-        ) : activeTab === "home" ? (
+        {activeTab === "home" ? (
           <Home
             metadata={metadata}
             user={user}

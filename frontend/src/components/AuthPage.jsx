@@ -95,7 +95,7 @@ export default function AuthPage({ initialMode = "login", notice = "", onSuccess
   }
 
   return (
-    <div className="mx-auto max-w-5xl animate-fade-up py-4 sm:py-8">
+    <div className="mx-auto w-full max-w-5xl animate-fade-up">
       <div className="grid overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl shadow-slate-200/50 lg:grid-cols-12">
         {/* Left Brand & Clinical Value Panel */}
         <div className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 p-7 text-white sm:p-9 lg:col-span-6">
