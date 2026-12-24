@@ -1,49 +1,318 @@
+<div align="center">
+
 # Clinical Risk AI
 
-Explainable multi-disease clinical risk prediction and multimodal lab report triage platform powered by Platt-calibrated gradient boosted models, per-patient SHAP explanations, FastAPI, React + Vite, JWT authentication, and Gemini AI.
+**Voice-first, explainable multi-disease clinical risk prediction, multimodal lab report triage, and family health vault platform.**
 
-> **Educational Prototype:** Risk scores, possible conditions, and medication guidance are educational only—not a confirmed medical diagnosis or prescription. Always consult a qualified doctor or pharmacist.
+Built with **React 19**, **Vite 8**, **Tailwind CSS v4**, **FastAPI**, **PostgreSQL**, **XGBoost / LightGBM**, **SHAP**, and **Gemini Multimodal AI** — deployed **always-on** with zero cold-start sleep.
 
-## Features
+<p>
+  <a href="https://clinical-risk-ai.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-clinical--risk--ai.vercel.app-0d9488?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" /></a>
+  <a href="https://clinical-risk-ai-api-production.up.railway.app/docs"><img src="https://img.shields.io/badge/API_Docs-Swagger_UI-0284c7?style=for-the-badge&logo=fastapi&logoColor=white" alt="Swagger API Docs" /></a>
+  <a href="https://clinical-risk-ai-api-production.up.railway.app/api/v1/health"><img src="https://img.shields.io/badge/Backend-Always--On_Railway-111827?style=for-the-badge&logo=railway&logoColor=white" alt="Railway Backend" /></a>
+</p>
 
-- **User Authentication & Private History**
-  - Register, sign in, and manage optional patient profile (`age`, `sex`, which auto-fill screening forms).
-  - Passwords hashed with `scrypt` (random salt); stateless HMAC-SHA256 Bearer tokens.
-  - All predictions and lab report analyses are strictly isolated per authenticated user.
-- **Accessible Global Voice Care (Built for Everyone, Including Low-Literacy Users)**
-  - **45+ World Languages** searchable website & response language selector in the Navbar (`Auto`, English, Hindi, Hinglish, Bengali, Tamil, Telugu, Marathi, Gujarati, Punjabi, Kannada, Malayalam, Odia, Assamese, Urdu, Nepali, Sinhala, Spanish, French, German, Portuguese, Italian, Dutch, Polish, Russian, Ukrainian, Turkish, Arabic, Persian, Hebrew, Chinese, Japanese, Korean, Vietnamese, Thai, Indonesian, Malay, Filipino, Swahili, Greek, Swedish, Romanian, Czech, Hungarian).
-  - **High-Accuracy Gemini Multimodal Audio STT (`POST /api/v1/chat/transcribe`)**: Real `MediaRecorder` audio capture + live `AudioContext` waveform visualizer — auto-detects **100+ spoken languages & accents** with zero manual voice-language selection and preserves medical terms & numbers accurately (e.g. `102°F`, `HbA1c 8.1%`).
-  - **Jargon-Free Spoken Replies (`voice_script`)**: Text-to-Speech playback with Auto-Speak & Slow/Normal speed toggle.
-  - **Visual Symptom Icon Picker**: Tap large emoji/icon cards (no reading or typing required) + one-tap mobile camera report capture (`capture="environment"`).
-  - **Family & Emergency Support**: One-tap WhatsApp share, Copy summary, Print/PDF export, and prominent `108 / 112` emergency call banner for urgent cases.
-- **Full Dark Obsidian-Teal Glass UI** — Full-bleed edge-to-edge login screen with interactive 60fps 3D DNA double helix `<canvas>` animation, plus cohesive dark frosted glass across Overview, Voice Care, Report Analyzer, Risk Predict, and History.
-- **Industry-Level Lab Report Analyzer (PDF / Image + Symptoms)**
-  - Drag-and-drop upload for CBC, Lipid, KFT, HbA1c, LFT, or Urine reports (PDF, JPG, PNG, WebP up to 5 MB).
-  - Structured clinical report dashboard:
-    - **Urgency triage banner** (`routine`, `soon`, `urgent`, `emergency`)
-    - **Possible conditions** with likelihood tier, clinical reasoning, and supporting markers
-    - **Lab biomarkers table** sorted abnormal-first with reference ranges & plain-language meaning
-    - **Auto-triggered calibrated ML + SHAP assessments** when enough vitals are extracted
-    - **Precautions & lifestyle guidance**
-    - **Educational medication guidance** (OTC supportive care vs Rx classes commonly evaluated, with safety disclaimer)
-    - **Recommended follow-up tests, specialists, & red flags**
-    - **Print / Export PDF** report view
-  - Bilingual / multilingual support (English, Hindi, Hinglish).
-- **Multi-Disease Calibrated ML Models**
-  - **Heart Disease** (`XGBoost`, calibrated) — UCI Heart dataset (302 unique rows)
-  - **Diabetes** (`LightGBM`, calibrated) — Pima Indians Diabetes dataset (768 rows, zero-as-missing imputation)
-  - **Chronic Kidney Disease** (`XGBoost`, calibrated) — UCI CKD dataset (400 rows; note near-separable test AUC of `1.0`)
-- **Unified History** — Filterable ML prediction records (with expandable SHAP charts) and saved Lab Report analyses (with expandable full structured reports).
+<p>
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 8" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/FastAPI-Python_3.12-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/ML-XGBoost_%7C_LightGBM_%7C_SHAP-f97316?style=flat-square" alt="ML Stack" />
+  <img src="https://img.shields.io/badge/Languages-45%2B_Global-10b981?style=flat-square" alt="45+ Languages" />
+</p>
 
-## Model Metrics (Held-Out Test Split, Calibrated)
+<br />
 
-| Disease | Model | Rows (Train / Test) | ROC AUC | Brier Score | Log Loss | Accuracy | F1 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Heart | XGBoost (Calibrated) | 302 (241 / 61) | 0.8582 | 0.1527 | 0.4617 | 0.7541 | 0.7761 |
-| Diabetes | LightGBM (Calibrated) | 768 (614 / 154) | 0.8274 | 0.1611 | 0.4850 | 0.7532 | 0.6122 |
-| Kidney (CKD) | XGBoost (Calibrated) | 400 (320 / 80) | 1.0000 | 0.0064 | 0.0501 | 1.0000 | 1.0000 |
+<img src="docs/screenshots/login-desktop.png" alt="Clinical Risk AI — Editorial Frosted-Glass Login Page" width="100%" />
+
+</div>
+
+> **Educational Prototype Disclaimer:** Risk scores, possible conditions, and medication guidance generated by Clinical Risk AI are strictly for educational triage and clinical decision support—**not** a confirmed medical diagnosis or personal prescription. Always consult a qualified physician or pharmacist before starting, stopping, or changing any treatment.
+
+---
+
+## Live Deployment
+
+| Service | Platform | URL | Status |
+| --- | --- | --- | --- |
+| **Frontend (SPA + CDN)** | Vercel (`frontend/`, Vite) | [clinical-risk-ai.vercel.app](https://clinical-risk-ai.vercel.app) | Always-on Global CDN |
+| **Backend API (Docker)** | Railway (`backend/`, `sleepApplication: false`) | [clinical-risk-ai-api-production.up.railway.app](https://clinical-risk-ai-api-production.up.railway.app) | 24/7 Always-On Container |
+| **Interactive API Docs** | FastAPI Swagger UI | [/docs](https://clinical-risk-ai-api-production.up.railway.app/docs) | Live |
+| **Health & Models Probe** | FastAPI Health Check | [/api/v1/health](https://clinical-risk-ai-api-production.up.railway.app/api/v1/health) | `database: ok` · 3 models |
+| **Database** | Railway Managed PostgreSQL 18 | Private network + persistent volume | Live |
+
+---
+
+## Table of Contents
+
+- [Product Screenshots](#product-screenshots)
+- [Core Features](#core-features)
+- [System Architecture](#system-architecture)
+- [End-to-End Workflows](#end-to-end-workflows)
+- [ML Model Performance](#ml-model-performance)
+- [API Reference](#api-reference)
+- [Project Structure](#project-structure)
+- [Local Development](#local-development)
+- [Deployment & Environment Variables](#deployment--environment-variables)
+- [Security & Privacy](#security--privacy)
+- [Contact](#contact)
+
+---
+
+## Product Screenshots
+
+> All screenshots below were captured directly from the live React + FastAPI application using an isolated demo dataset (`aarav.demo@example.com` and fictional family profiles).
+
+### Bento Command Overview
+Editorial dashboard combining quick-launch tiles (**Voice Care Studio**, **Report AI**, **Risk Radar**), live activity stats, clickable workflow cards, and model ROC-AUC indicators over a 60fps DNA/aurora backdrop.
+
+<img src="docs/screenshots/overview-desktop.png" alt="Overview Bento Command Dashboard" width="100%" />
+
+### Voice Care Studio (100+ Auto-Detected Spoken Languages)
+Designed for everyone — including elderly and low-literacy users. Tap the orbital mic to speak naturally in any language/accent, pick large visual symptom icons without typing, snap a lab report photo, and listen aloud to warm jargon-free replies.
+
+<img src="docs/screenshots/voice-care.png" alt="Voice Care Studio with Orbital Mic and Symptom Icons" width="100%" />
+
+### Calibrated Disease Risk Prediction & Live SHAP Explainability
+Enter vitals (or auto-fill age & sex from a saved family member profile) to get Platt-calibrated disease probabilities alongside per-patient SHAP feature contributions driving the score higher or lower.
+
+<img src="docs/screenshots/risk-predict.png" alt="Risk Predict with Calibrated Gauge and SHAP Chart" width="100%" />
+
+### Family Health Vault & Priority Medical Triage
+Track the entire family's health in one command center. Save reports and ML risk checks under each member's **name, age, sex, relation, blood group & notes**. High-risk or urgent members automatically float to the top with a priority `108 / 112` alert banner, aggregated red flags, precautions, and medication classes.
+
+<img src="docs/screenshots/family-vault.png" alt="Family Health Vault with Priority Triage Alert" width="100%" />
+
+### Structured Lab Report Triage & History
+Upload any CBC, KFT, Lipid, HbA1c, LFT, or Urine PDF/image to extract abnormal biomarkers, possible conditions, precautions, OTC vs Rx medication classes, follow-up tests, specialists, spoken readout, WhatsApp share, and print/PDF export.
+
+<img src="docs/screenshots/report-history.png" alt="Structured Urgent Lab Report Card" width="100%" />
+
+### Mobile-First Experience (Native Bottom Dock Navigation)
+Designed from `360px` to ultrawide monitors with zero overlaps, responsive modals, safe-area padding (`viewport-fit=cover`), and a fixed 6-tab bottom dock on phones.
+
+<p align="center">
+  <img src="docs/screenshots/login-mobile.png" alt="Mobile Login Screen" width="31%" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-family.png" alt="Mobile Family Health Vault" width="31%" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-history.png" alt="Mobile Report History with Bottom Navigation" width="31%" />
+</p>
+
+---
+
+## Core Features
+
+| Capability | Highlights |
+| --- | --- |
+| **Editorial Login & Auth** | Full-bleed frosted-glass heart landing page, `scrypt` salted password hashing, HMAC-SHA256 Bearer JWT sessions, login gate on entry, strict per-user data isolation, and editable user profile (`age`, `sex`). |
+| **Family Health Vault** | Full CRUD for family members (`name`, `relation`, `age`, `sex`, `blood_group`, `notes/allergies`). Cross-tab `FamilyMemberPicker` with inline `+ Add Member`, auto-fill `age`/`sex` in ML forms, automatic priority triage sorting (`emergency > urgent > soon > routine`), 1-click assignment of older unassigned records, and safe unlink-on-delete (historical reports preserved). |
+| **Global Voice Care** | Real `MediaRecorder` audio capture + `AudioContext` live waveform sent to `POST /api/v1/chat/transcribe` (Gemini multimodal STT auto-detects **100+ spoken languages & accents**, preserving numbers like `102°F` & `HbA1c 8.1%`). Visual 12-icon symptom picker, camera capture (`capture="environment"`), and TTS playback (`voice_script`, Auto-Speak, Slow/Normal speed). |
+| **45+ World Languages (0ms Switch)** | Single searchable Navbar language picker with **24 pre-bundled lazy-loaded static locale JSON packs** for instant switching, RTL layout support (`ar-SA`, `ur-IN`, `fa-IR`, `he-IL`), DB-cached UI translation (`POST /api/v1/i18n/translate`), and LRU-cached live content/transcript translation (`POST /api/v1/i18n/translate-content`) with `Original` toggle. |
+| **Multimodal Lab Report Analyzer** | Drag-and-drop PDF/JPG/PNG/WebP upload (up to 5 MB). Returns structured `ClinicalReport` JSON: urgency banner, possible conditions + likelihood, abnormal-first biomarker table, precautions, lifestyle tips, OTC vs Rx medication classes, recommended tests/specialists, red flags, WhatsApp share, and Print/PDF CSS. |
+| **Auto-ML + Calibrated SHAP** | When enough clinical vitals are extracted from a report or voice input, calibrated **Heart (XGBoost)**, **Diabetes (LightGBM)**, and **Kidney/CKD (XGBoost)** models auto-execute with zero-as-missing clinical imputation and per-patient SHAP attributions. |
+| **Resilient AI Failover** | 7-model Gemini fallback chain with minimum `12000ms` HTTP deadline enforcement, single-attempt failover, and friendly quota error handling. |
+| **Emergency & Accessibility** | Prominent `108 / 112` emergency call banner for urgent/high-risk cases, copyable summaries, WhatsApp sharing, mobile bottom dock nav, and `prefers-reduced-motion` support. |
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    subgraph Client["Frontend — Vercel Global CDN"]
+        UI["React 19 + Vite 8 + Tailwind v4"]
+        I18N["24 Lazy Locale Packs + RTL"]
+        AUDIO["MediaRecorder + Web Speech TTS"]
+        UI --> I18N
+        UI --> AUDIO
+    end
+
+    subgraph API["Backend — Railway Always-On Docker (Port 7860)"]
+        GW["FastAPI + CORS + JWT Auth"]
+        FAM["Family Vault & Triage Engine"]
+        ML["Calibrated ML Registry\nXGBoost · LightGBM · SHAP"]
+        LLM["Gemini Fallback Chain\n7 Models · Multimodal"]
+        GW --> FAM
+        GW --> ML
+        GW --> LLM
+    end
+
+    subgraph Data["Persistent Storage — Railway Private Network"]
+        PG[("PostgreSQL 18\nusers · family_members · predictions\nreport_analyses · ui_translations")]
+    end
+
+    UI -- "HTTPS + Bearer JWT\n(Multipart PDF / Audio / JSON)" --> GW
+    GW --> PG
+    FAM --> PG
+    ML --> PG
+```
+
+---
+
+## End-to-End Workflows
+
+### 1. Multimodal Voice & Lab Report Triage Pipeline
+
+```mermaid
+sequenceDiagram
+    actor User as Patient / Caregiver
+    participant FE as React App (Vercel)
+    participant API as FastAPI (Railway)
+    participant STT as Gemini Audio STT
+    participant EXT as Clinical Extractor
+    participant ML as Calibrated ML + SHAP
+    participant DB as PostgreSQL
+
+    User->>FE: Select family member (optional) + Speak / Snap PDF / Tap Icons
+    opt Voice clip recorded
+        FE->>API: POST /api/v1/chat/transcribe (WebM/OGG/WAV/M4A)
+        API->>STT: Multimodal transcription (auto-detect 100+ langs)
+        STT-->>FE: Accurate transcript + detected BCP-47 locale
+    end
+    FE->>API: POST /api/v1/chat/analyze (message, language, family_member_id, report)
+    API->>EXT: Extract symptoms, findings, and numeric vitals/labs
+    opt Sufficient vitals found
+        API->>ML: Auto-run Heart / Diabetes / CKD + SHAP explainers
+        ML-->>API: Calibrated risk %, tier & top SHAP factors
+        API->>DB: Save PredictionRecord (linked to user & family_member_id)
+    end
+    API->>EXT: Generate structured ClinicalReport JSON + spoken voice_script
+    API->>DB: Save ReportAnalysis (linked to user & family_member_id)
+    API-->>FE: Structured report + auto-ML cards + model_used
+    FE-->>User: Read aloud (TTS) · Print/PDF · WhatsApp Share · Instant language switch
+```
+
+### 2. Family Health Vault Priority Triage Flow
+
+```mermaid
+flowchart TD
+    A["Add Family Member\n(Name, Relation, Age, Sex, Blood Group, Notes)"] --> B["Link Checks via Voice Care,\nReport Analyzer, or Risk Predict"]
+    B --> C["Risk Predict auto-fills\nMember's Age & Sex"]
+    B --> D["GET /api/v1/family/overview\nAggregates all member records"]
+    D --> E{"Evaluate Worst Severity\nacross Reports & Latest ML Risks"}
+    E -- "Emergency report" --> F["Rank 4: Critical / Emergency\nTop priority banner + 108/112 call"]
+    E -- "Urgent report OR High ML risk" --> G["Rank 3: Serious / High Risk\nFloats to top + Red flags & Precautions"]
+    E -- "Soon report OR Moderate ML risk" --> H["Rank 2: Review Soon\nFollow-up tests & specialists"]
+    E -- "Routine / Low ML risk" --> I["Rank 1: Stable / Routine"]
+    F & G & H & I --> J["Expand Member Card:\nRed Flags · Precautions · Lifestyle · Rx/OTC · Reports · SHAP"]
+```
+
+### 3. Instant Multilingual Switching Workflow
+
+```mermaid
+flowchart LR
+    U["User picks any of\n45+ languages in Navbar"] --> CHECK{"Bundled in\n24 static locales?"}
+    CHECK -- "Yes (0ms)" --> APPLY["Lazy-load JSON chunk\n+ Flip RTL if ar/ur/fa/he"]
+    CHECK -- "Other world language" --> DB["POST /api/v1/i18n/translate\nDB + localStorage cached"]
+    DB --> APPLY
+    APPLY --> LIVE["Auto-translate active spoken\ntranscript & ClinicalReportCard\n(Original toggle preserved)"]
+```
+
+---
+
+## ML Model Performance
+
+Held-out test split evaluation using Platt-calibrated ensemble models stored under `backend/app/artifacts/`:
+
+| Disease | Dataset | Model | Rows (Train / Test) | ROC AUC | Brier Score | Log Loss | Accuracy | F1 |
+| --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Heart Disease** | UCI Heart | XGBoost (Calibrated) | 302 (241 / 61) | `0.8582` | `0.1527` | `0.4617` | `75.4%` | `0.7761` |
+| **Diabetes** | Pima Indians *(zero-as-missing)* | LightGBM (Calibrated) | 768 (614 / 154) | `0.8274` | `0.1611` | `0.4850` | `75.3%` | `0.6122` |
+| **Chronic Kidney Disease** | UCI CKD | XGBoost (Calibrated) | 400 (320 / 80) | `1.0000`* | `0.0064` | `0.0501` | `100.0%` | `1.0000` |
+
+*\*Note: UCI CKD is a small, near-separable benchmark dataset; real-world generalization requires larger multi-center clinical validation.*
+
+---
+
+## API Reference
+
+### Public Endpoints
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/api/v1/health` | Service health, DB check, and loaded ML model names |
+| `GET` | `/api/v1/predict/metadata` | Calibrated metrics and metadata for all 3 models |
+| `GET` | `/api/v1/predict/features/{disease}` | Input feature schema for `heart`, `diabetes`, or `kidney` |
+| `POST` | `/api/v1/i18n/translate` | Translate & permanently DB-cache UI strings for 45+ locales |
+| `POST` | `/api/v1/i18n/translate-content` | LRU-cached live translation of transcripts & clinical reports |
+
+### Authentication
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/api/v1/auth/register` | Create account, return Bearer JWT (`201`) |
+| `POST` | `/api/v1/auth/login` | Authenticate user, return Bearer JWT |
+| `GET` | `/api/v1/auth/me` | Return current authenticated user profile |
+| `PATCH` | `/api/v1/auth/me` | Update `name`, `age`, or `sex` |
+
+### Protected Endpoints *(Bearer Token Required)*
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/api/v1/family` | List user's family member profiles |
+| `GET` | `/api/v1/family/overview` | Priority-sorted family triage summary with risk snapshots, red flags & precautions |
+| `POST` | `/api/v1/family` | Create a new family member (`name`, `relation`, `age`, `sex`, `blood_group`, `notes`) |
+| `PATCH` | `/api/v1/family/{member_id}` | Update a family member profile |
+| `DELETE` | `/api/v1/family/{member_id}` | Delete profile while preserving past records as unassigned |
+| `POST` | `/api/v1/predict/{disease}?family_member_id=` | Run calibrated prediction + SHAP explanation |
+| `GET` | `/api/v1/history?disease=&family_member_id=&limit=50` | List user's saved ML assessments |
+| `PATCH` | `/api/v1/history/{record_id}/assign` | Assign or unlink a prediction to/from a family member |
+| `DELETE` | `/api/v1/history/{record_id}` | Delete saved ML assessment |
+| `POST` | `/api/v1/chat/transcribe` | Multipart audio STT auto-detecting 100+ languages |
+| `POST` | `/api/v1/chat/analyze` | Multipart (`message`, `language`, optional `family_member_id`, optional `report`) analysis + auto-ML |
+| `GET` | `/api/v1/chat/history?family_member_id=&limit=30` | List user's saved lab report analyses |
+| `PATCH` | `/api/v1/chat/history/{analysis_id}/assign` | Assign or unlink a report analysis to/from a family member |
+| `DELETE` | `/api/v1/chat/history/{analysis_id}` | Delete saved lab report analysis |
+
+---
+
+## Project Structure
+
+```text
+clinical-risk-ai/
+├── backend/
+│   ├── app/
+│   │   ├── api/v1/             # auth, chat, family, health, history, i18n, predict
+│   │   ├── artifacts/          # diabetes/heart/kidney .joblib + feature_metadata.json
+│   │   ├── core/               # config (psycopg2 URL normalization), database + migrations, security (scrypt/JWT)
+│   │   ├── models/             # User, FamilyMember, PredictionRecord, ReportAnalysis, UiTranslation
+│   │   ├── schemas/            # Pydantic v2 request/response contracts
+│   │   ├── services/           # chat_agent, transcriber, report_parser, llm_client, predictor, explainer
+│   │   └── main.py             # FastAPI app, CORS, lifespan migrations & model loader
+│   ├── Dockerfile              # python:3.12-slim + libgomp1 (XGBoost/LightGBM) + non-root user
+│   ├── railway.json            # Railway Dockerfile build, /api/v1/health check, restart policy
+│   ├── requirements.txt
+│   └── .env.example
+├── frontend/
+│   ├── public/                 # hero-clinical.jpg, favicon.svg
+│   ├── src/
+│   │   ├── api/client.js       # Axios client with JWT interceptor & typed endpoint helpers
+│   │   ├── components/         # AuthPage, Navbar (+ mobile bottom dock), LanguagePicker,
+│   │   │                       # BioCanvas, ClinicalReportCard, FamilyMemberModal/Picker,
+│   │   │                       # ProfileModal, RiskGauge, ShapChart
+│   │   ├── context/            # I18nContext + useI18n (0ms local packs + live fallback)
+│   │   ├── data/
+│   │   │   ├── languages.js    # 45+ world languages + 12 visual symptom tiles
+│   │   │   ├── uiStrings.js    # Canonical EN/HI/Hinglish string catalog
+│   │   │   └── locales/        # 24 lazy-loaded native locale JSON packs
+│   │   ├── pages/              # Home (Bento), VoiceCare, ChatAssistant, Predict, FamilyHub, History
+│   │   ├── utils/              # audioRecorder (MediaRecorder + AudioContext), speech (TTS)
+│   │   ├── App.jsx             # Auth gate, living aurora/DNA backdrop, tab router
+│   │   └── index.css           # Tailwind v4 + obsidian glass tokens + print CSS + safe-area
+│   ├── vercel.json             # Clean UTF-8 SPA rewrite rules
+│   └── package.json
+├── docs/screenshots/           # Desktop & mobile live product screenshots
+├── DEPLOY.md                   # Always-on cloud deployment guide
+└── README.md
+```
+
+---
 
 ## Local Development
+
+### Prerequisites
+- **Python 3.12+**
+- **Node.js 20+**
+- A free Google Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) *(required only for Voice STT, Report Analyzer, and live translation of unbundled languages)*
 
 ### 1. Backend (FastAPI)
 
@@ -52,22 +321,11 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+copy .env.example .env    # Add your GEMINI_API_KEY and a random JWT_SECRET
 uvicorn app.main:app --reload --port 8000
 ```
 
-Environment variables in `backend/.env`:
-
-```env
-DATABASE_URL=                       # Empty falls back to local SQLite (local_dev.db)
-ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
-JWT_SECRET=generate_a_long_random_secret
-TOKEN_EXPIRE_HOURS=72
-GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-4-hydrogen
-GEMINI_EXTRACT_MODEL=gemini-3.5-flash-lite
-GEMINI_FALLBACK_MODELS=gemini-4-hydrogen,gemini-3.5-flash-lite,gemini-helium
-MAX_UPLOAD_MB=5
-```
+> Leave `DATABASE_URL` empty in local development to automatically use SQLite (`backend/local_dev.db`).
 
 ### 2. Frontend (React + Vite)
 
@@ -77,23 +335,52 @@ npm install
 npm run dev
 ```
 
-## API Endpoints
+Open `http://localhost:5173`. Production build & lint checks:
 
-### Public
-- `GET /api/v1/health` — API health, DB connectivity, loaded models
-- `GET /api/v1/predict/metadata` — Model metadata, feature bounds, metrics
-- `GET /api/v1/predict/features/{disease}` — Feature specs for `heart`, `diabetes`, or `kidney`
+```powershell
+npm run lint    # oxlint (0 warnings, 0 errors)
+npm run build   # Vite production bundle
+```
 
-### Authentication
-- `POST /api/v1/auth/register` — Create user account & return Bearer token
-- `POST /api/v1/auth/login` — Authenticate user & return Bearer token
-- `GET /api/v1/auth/me` — Fetch current user profile
-- `PATCH /api/v1/auth/me` — Update `name`, `age`, or `sex`
+---
 
-### Protected (Bearer Token Required)
-- `POST /api/v1/predict/{disease}` — Run calibrated prediction + SHAP explanation (saved to user)
-- `GET /api/v1/history?disease=&limit=50` — List user's saved ML assessments
-- `DELETE /api/v1/history/{record_id}` — Delete user's saved ML assessment
-- `POST /api/v1/chat/analyze` — Multipart (`message`, optional `report`) structured clinical analysis + auto-ML
-- `GET /api/v1/chat/history?limit=30` — List user's saved lab report analyses
-- `DELETE /api/v1/chat/history/{analysis_id}` — Delete user's saved lab report analysis
+## Deployment & Environment Variables
+
+See [DEPLOY.md](DEPLOY.md) for full step-by-step deployment instructions.
+
+| Variable | Side | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Backend | PostgreSQL connection string (`postgres://` / `postgresql://` auto-rewritten to `postgresql+psycopg2://` for SQLAlchemy 2.1+) |
+| `ALLOWED_ORIGINS` | Backend | Comma-separated CORS allowlist (Vercel production & alias domains + localhost) |
+| `JWT_SECRET` | Backend | Long random secret used to sign HMAC-SHA256 Bearer tokens |
+| `TOKEN_EXPIRE_HOURS` | Backend | JWT lifetime (default `72`) |
+| `GEMINI_API_KEY` | Backend | Google AI Studio key for multimodal report reading, audio STT & live translation |
+| `GEMINI_MODEL` | Backend | Primary Gemini model (default `gemini-3.5-flash`) |
+| `GEMINI_EXTRACT_MODEL` | Backend | Fast extraction model (default `gemini-3.5-flash-lite`) |
+| `GEMINI_FALLBACK_MODELS` | Backend | Comma-separated 7-model fallback chain |
+| `MAX_UPLOAD_MB` | Backend | Max PDF/image upload size in MB (default `5`) |
+| `VITE_API_BASE_URL` | Frontend | Public Railway API base URL baked in at Vite build time |
+
+---
+
+## Security & Privacy
+
+- Passwords are stored exclusively as salted **`scrypt`** hashes (never plaintext).
+- Every user's predictions, lab reports, and family member profiles are strictly scoped by authenticated `user_id` (`404` on cross-user access attempts).
+- Removing a family member safely unlinks past reports/assessments (`family_member_id = NULL`) instead of destroying medical history.
+- Secrets (`.env`, `GEMINI_API_KEY`, `JWT_SECRET`, `local_dev.db`) are gitignored and stored solely in Railway environment variables.
+- SQLite and PostgreSQL schema evolution runs automatically on startup via safe additive migrations in `ensure_schema_migrations()`.
+
+---
+
+## Contact
+
+- **Developer:** Sumit Raj ([@Sumit95233](https://github.com/Sumit95233))
+- **Email:** [Sumitrajslm2018@gmail.com](mailto:Sumitrajslm2018@gmail.com)
+- **Phone:** [+91 95233 34322](tel:+919523334322)
+- **Live App:** [clinical-risk-ai.vercel.app](https://clinical-risk-ai.vercel.app)
+
+<div align="center">
+  <br />
+  <sub>Built with care to make clinical insights accessible in every language.</sub>
+</div>
