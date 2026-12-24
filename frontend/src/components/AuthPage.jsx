@@ -16,13 +16,11 @@ import {
   Mic,
   Phone,
   ShieldCheck,
-  Sparkles,
   Stethoscope,
   User,
 } from "lucide-react";
 import { loginUser, registerUser } from "../api/client";
 
-const CONTACT_NAME = "Sumit Raj";
 const CONTACT_EMAIL = "Sumitrajslm2018@gmail.com";
 const CONTACT_PHONE_HREF = "+919523334322";
 const CONTACT_PHONE_DISPLAY = "+91 95233 34322";
@@ -220,10 +218,6 @@ export default function AuthPage({
             <MessageCircle className="h-3.5 w-3.5 text-emerald-300" />
             <span>Connect with Sumit</span>
           </a>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#fda88a]/25 bg-[#fda88a]/[0.08] px-3 py-1.5 text-[11px] font-semibold text-[#fed7c5] backdrop-blur-xl">
-            <Sparkles className="h-3.5 w-3.5 text-[#fda88a]" />
-            <span>v2.0</span>
-          </span>
         </div>
       </header>
 
@@ -617,17 +611,6 @@ export default function AuthPage({
           </p>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px]">
-            <div className="inline-flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#fda88a] to-teal-300 text-[10px] font-extrabold text-slate-950 shadow-[0_0_16px_rgba(253,168,138,0.3)]">
-                SR
-              </span>
-              <span className="text-slate-400">
-                Crafted by <strong className="font-semibold text-white">{CONTACT_NAME}</strong>
-              </span>
-            </div>
-
-            <span className="hidden h-3.5 w-px bg-white/12 sm:inline-block" />
-
             <div className="inline-flex items-center gap-1">
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
@@ -675,16 +658,6 @@ export default function AuthPage({
                 )}
               </button>
             </div>
-
-            <a
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-200 transition hover:border-emerald-300/50 hover:bg-emerald-400/20 hover:text-white"
-            >
-              <MessageCircle className="h-3 w-3" />
-              WhatsApp
-            </a>
           </div>
         </div>
       </footer>
