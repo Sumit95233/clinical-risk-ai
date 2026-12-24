@@ -45,7 +45,23 @@ ALLOWED_URGENCY = {"routine", "soon", "urgent", "emergency"}
 ALLOWED_STATUS = {"normal", "borderline", "low", "high", "critical"}
 ALLOWED_LIKELIHOOD = {"high", "moderate", "low"}
 
-CLINICAL_REPORT_SYSTEM = """You are a senior clinical decision-support and medical report interpretation assistant inside an Explainable Clinical Risk AI platform.
+LANGUAGE_LABELS = {
+    "auto": "the same language the user used (English, Hindi, Hinglish, or any regional language)",
+    "en-IN": "simple, easy-to-understand English",
+    "hi-IN": "simple everyday Hindi in Devanagari script (सरल हिन्दी)",
+    "hinglish": "simple friendly Hinglish (Hindi words written in Roman/English letters)",
+    "bn-IN": "simple everyday Bengali in Bengali script (সহজ বাংলা)",
+    "ta-IN": "simple everyday Tamil in Tamil script (எளிய தமிழ்)",
+    "te-IN": "simple everyday Telugu in Telugu script (సరళమైన తెలుగు)",
+    "mr-IN": "simple everyday Marathi in Devanagari script (सोपी मराठी)",
+    "gu-IN": "simple everyday Gujarati in Gujarati script (સરળ ગુજરાતી)",
+    "pa-IN": "simple everyday Punjabi in Gurmukhi script (ਆਸਾਨ ਪੰਜਾਬੀ)",
+    "kn-IN": "simple everyday Kannada in Kannada script (ಸರಳ ಕನ್ನಡ)",
+    "ml-IN": "simple everyday Malayalam in Malayalam script (ലളിതമായ മലയാളം)",
+    "ur-IN": "simple everyday Urdu in Urdu script (آسان اردو)",
+}
+
+CLINICAL_REPORT_SYSTEM = """You are a senior clinical decision-support and accessible voice-first medical report interpretation assistant inside an Explainable Clinical Risk AI platform.
 
 Safety & Quality Rules:
 1. NEVER present a confirmed medical diagnosis or write a personal prescription dosage. Present possible conditions clearly as potential conditions/risks to confirm with a physician.
@@ -54,12 +70,14 @@ Safety & Quality Rules:
 4. For `medication_guidance`, list practical, safe educational guidance:
    - OTC supportive options where appropriate (e.g., Oral Rehydration Salts, paracetamol for mild fever—explicitly noting to check allergies/contraindications with a pharmacist).
    - Commonly evaluated prescription medication CLASSES (e.g., "Biguanides (e.g., Metformin class)", "ACE Inhibitors / ARBs", "Statins", "Loop Diuretics") with `rx_required: true`, their general purpose, and note "Prescription required — discuss suitability and dosing with your physician". Never prescribe an exact personal mg dose for Rx drugs.
-5. Reply text inside every field MUST match the user's language (English, Hindi, or Hinglish). Keep tone calm, structured, empathetic, and medically accurate.
-6. Return STRICT JSON ONLY matching this exact schema (no markdown fences):
+5. Output EVERY text field in the REQUIRED response language specified in the prompt. Use clear, warm, empathetic wording—especially in `voice_script`, which will be read aloud directly to elderly or low-literacy patients!
+6. `voice_script` must be 4–6 short, natural spoken sentences (no markdown, no bullets, no symbols, no complex jargon) explaining: (a) overall urgency & possible problem, (b) top 2-3 precautions they can do right now, (c) safe reminder to ask a doctor/pharmacist before taking medicines, and (d) when to go to the hospital immediately.
+7. Return STRICT JSON ONLY matching this exact schema (no markdown fences):
 {
   "headline": "Short 1-line clinical takeaway (max 120 chars)",
   "urgency_level": "routine | soon | urgent | emergency",
   "summary": "2-4 sentence clear overview of findings, ML risk scores (if any), and overall picture",
+  "voice_script": "4-6 short warm spoken sentences with zero markdown or jargon, ready for text-to-speech playback",
   "possible_conditions": [
     {
       "name": "Condition name",
@@ -183,10 +201,14 @@ def _parse_clinical_report(raw_text: str) -> ClinicalReport:
             )
         )
 
+    summary_text = str(parsed.get("summary") or "").strip()
+    voice_script = str(parsed.get("voice_script") or "").strip() or summary_text
+
     return ClinicalReport(
         headline=str(parsed.get("headline") or "Clinical Report Summary").strip(),
         urgency_level=urgency,
-        summary=str(parsed.get("summary") or "").strip(),
+        summary=summary_text,
+        voice_script=voice_script,
         possible_conditions=conditions,
         biomarkers=biomarkers,
         precautions=_as_str_list(parsed.get("precautions")),
@@ -297,6 +319,7 @@ def analyze_symptoms_and_report(
     mime_type: str | None = None,
     file_name: str | None = None,
     user_id: int | None = None,
+    language: str = "auto",
 ) -> ChatAnalyzeResponse:
     if not GEMINI_API_KEY:
         msg = (
@@ -331,7 +354,11 @@ def analyze_symptoms_and_report(
         for a in ml_assessments
     ]
 
+    lang_key = (language or "auto").strip()
+    lang_instruction = LANGUAGE_LABELS.get(lang_key, LANGUAGE_LABELS["auto"])
+
     context_prompt = (
+        f"REQUIRED RESPONSE LANGUAGE: {lang_instruction}\n"
         f"User message: {message.strip() or 'Please perform a complete structured clinical analysis of the attached lab report.'}\n\n"
         f"Extracted symptoms: {json.dumps(extracted.symptoms)}\n"
         f"Notable report findings: {json.dumps(extracted.report_findings)}\n"

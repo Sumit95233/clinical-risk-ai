@@ -33,6 +33,7 @@ def _resolve_mime_type(upload: UploadFile) -> str | None:
 @router.post("/analyze", response_model=ChatAnalyzeResponse)
 async def chat_analyze(
     message: str = Form(default=""),
+    language: str = Form(default="auto"),
     report: UploadFile | None = File(default=None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -79,6 +80,7 @@ async def chat_analyze(
             mime_type,
             file_name,
             current_user.id,
+            language,
         )
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc

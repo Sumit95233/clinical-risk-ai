@@ -54,6 +54,7 @@ class ClinicalReport(BaseModel):
     headline: str = ""
     urgency_level: str = "routine"  # routine | soon | urgent | emergency
     summary: str = ""
+    voice_script: str = ""
     possible_conditions: list[PossibleCondition] = Field(default_factory=list)
     biomarkers: list[BiomarkerReading] = Field(default_factory=list)
     precautions: list[str] = Field(default_factory=list)
