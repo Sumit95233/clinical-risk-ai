@@ -1,0 +1,367 @@
+{
+  "heart": {
+    "model_name": "XGBoost (Calibrated)",
+    "artifact_file": "heart_model.joblib",
+    "features": {
+      "age": {
+        "type": "numeric",
+        "min": 29.0,
+        "max": 77.0,
+        "default": 55.5
+      },
+      "sex": {
+        "type": "numeric",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      "cp": {
+        "type": "numeric",
+        "min": 0.0,
+        "max": 3.0,
+        "default": 1.0
+      },
+      "trestbps": {
+        "type": "numeric",
+        "min": 94.0,
+        "max": 200.0,
+        "default": 130.0
+      },
+      "chol": {
+        "type": "numeric",
+        "min": 126.0,
+        "max": 564.0,
+        "default": 240.5
+      },
+      "fbs": {
+        "type": "numeric",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      "restecg": {
+        "type": "numeric",
+        "min": 0.0,
+        "max": 2.0,
+        "default": 1.0
+      },
+      "thalach": {
+        "type": "numeric",
+        "min": 71.0,
+        "max": 202.0,
+        "default": 152.5
+      },
+      "exang": {
+        "type": "numeric",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      "oldpeak": {
+        "type": "numeric",
+        "min": 0.0,
+        "max": 6.2,
+        "default": 0.8
+      },
+      "slope": {
+        "type": "numeric",
+        "min": 0.0,
+        "max": 2.0,
+        "default": 1.0
+      },
+      "ca": {
+        "type": "numeric",
+        "min": 0.0,
+        "max": 4.0,
+        "default": 0.0
+      },
+      "thal": {
+        "type": "numeric",
+        "min": 0.0,
+        "max": 3.0,
+        "default": 2.0
+      }
+    },
+    "metrics": {
+      "uncalibrated": {
+        "roc_auc": 0.8669,
+        "brier_score": 0.1647,
+        "log_loss": 0.5055,
+        "accuracy": 0.7541,
+        "f1": 0.7761
+      },
+      "calibrated": {
+        "roc_auc": 0.8582,
+        "brier_score": 0.1527,
+        "log_loss": 0.4617,
+        "accuracy": 0.7541,
+        "f1": 0.7761
+      },
+      "n_rows_used": 302,
+      "n_train": 241,
+      "n_test": 61
+    }
+  },
+  "diabetes": {
+    "model_name": "LightGBM (Calibrated)",
+    "artifact_file": "diabetes_model.joblib",
+    "features": {
+      "pregnancies": {
+        "type": "numeric",
+        "min": 0.0,
+        "max": 17.0,
+        "default": 3.0
+      },
+      "glucose": {
+        "type": "numeric",
+        "min": 44.0,
+        "max": 199.0,
+        "default": 117.0
+      },
+      "blood_pressure": {
+        "type": "numeric",
+        "min": 24.0,
+        "max": 122.0,
+        "default": 72.0
+      },
+      "skin_thickness": {
+        "type": "numeric",
+        "min": 7.0,
+        "max": 99.0,
+        "default": 29.0
+      },
+      "insulin": {
+        "type": "numeric",
+        "min": 14.0,
+        "max": 846.0,
+        "default": 125.0
+      },
+      "bmi": {
+        "type": "numeric",
+        "min": 18.2,
+        "max": 67.1,
+        "default": 32.3
+      },
+      "diabetes_pedigree": {
+        "type": "numeric",
+        "min": 0.078,
+        "max": 2.42,
+        "default": 0.372
+      },
+      "age": {
+        "type": "numeric",
+        "min": 21.0,
+        "max": 81.0,
+        "default": 29.0
+      }
+    },
+    "metrics": {
+      "uncalibrated": {
+        "roc_auc": 0.8211,
+        "brier_score": 0.1727,
+        "log_loss": 0.5384,
+        "accuracy": 0.7597,
+        "f1": 0.6838
+      },
+      "calibrated": {
+        "roc_auc": 0.8274,
+        "brier_score": 0.1611,
+        "log_loss": 0.485,
+        "accuracy": 0.7532,
+        "f1": 0.6122
+      },
+      "n_rows_used": 768,
+      "n_train": 614,
+      "n_test": 154
+    }
+  },
+  "kidney": {
+    "model_name": "XGBoost (Calibrated)",
+    "artifact_file": "kidney_model.joblib",
+    "features": {
+      "age": {
+        "type": "numeric",
+        "min": 2.0,
+        "max": 90.0,
+        "default": 55.0
+      },
+      "bp": {
+        "type": "numeric",
+        "min": 50.0,
+        "max": 180.0,
+        "default": 80.0
+      },
+      "sg": {
+        "type": "numeric",
+        "min": 1.005,
+        "max": 1.025,
+        "default": 1.02
+      },
+      "al": {
+        "type": "numeric",
+        "min": 0.0,
+        "max": 5.0,
+        "default": 0.0
+      },
+      "su": {
+        "type": "numeric",
+        "min": 0.0,
+        "max": 5.0,
+        "default": 0.0
+      },
+      "bgr": {
+        "type": "numeric",
+        "min": 22.0,
+        "max": 490.0,
+        "default": 121.0
+      },
+      "bu": {
+        "type": "numeric",
+        "min": 1.5,
+        "max": 391.0,
+        "default": 42.0
+      },
+      "sc": {
+        "type": "numeric",
+        "min": 0.4,
+        "max": 76.0,
+        "default": 1.3
+      },
+      "sod": {
+        "type": "numeric",
+        "min": 4.5,
+        "max": 163.0,
+        "default": 138.0
+      },
+      "pot": {
+        "type": "numeric",
+        "min": 2.5,
+        "max": 47.0,
+        "default": 4.4
+      },
+      "hemo": {
+        "type": "numeric",
+        "min": 3.1,
+        "max": 17.8,
+        "default": 12.65
+      },
+      "pcv": {
+        "type": "numeric",
+        "min": 9.0,
+        "max": 54.0,
+        "default": 40.0
+      },
+      "wc": {
+        "type": "numeric",
+        "min": 2200.0,
+        "max": 26400.0,
+        "default": 8000.0
+      },
+      "rc": {
+        "type": "numeric",
+        "min": 2.1,
+        "max": 8.0,
+        "default": 4.8
+      },
+      "rbc": {
+        "type": "categorical",
+        "options": [
+          "abnormal",
+          "normal"
+        ],
+        "default": "normal"
+      },
+      "pc": {
+        "type": "categorical",
+        "options": [
+          "abnormal",
+          "normal"
+        ],
+        "default": "normal"
+      },
+      "pcc": {
+        "type": "categorical",
+        "options": [
+          "notpresent",
+          "present"
+        ],
+        "default": "notpresent"
+      },
+      "ba": {
+        "type": "categorical",
+        "options": [
+          "notpresent",
+          "present"
+        ],
+        "default": "notpresent"
+      },
+      "htn": {
+        "type": "categorical",
+        "options": [
+          "no",
+          "yes"
+        ],
+        "default": "no"
+      },
+      "dm": {
+        "type": "categorical",
+        "options": [
+          "no",
+          "yes"
+        ],
+        "default": "no"
+      },
+      "cad": {
+        "type": "categorical",
+        "options": [
+          "no",
+          "yes"
+        ],
+        "default": "no"
+      },
+      "appet": {
+        "type": "categorical",
+        "options": [
+          "good",
+          "poor"
+        ],
+        "default": "good"
+      },
+      "pe": {
+        "type": "categorical",
+        "options": [
+          "no",
+          "yes"
+        ],
+        "default": "no"
+      },
+      "ane": {
+        "type": "categorical",
+        "options": [
+          "no",
+          "yes"
+        ],
+        "default": "no"
+      }
+    },
+    "metrics": {
+      "uncalibrated": {
+        "roc_auc": 1.0,
+        "brier_score": 0.0028,
+        "log_loss": 0.0242,
+        "accuracy": 1.0,
+        "f1": 1.0
+      },
+      "calibrated": {
+        "roc_auc": 1.0,
+        "brier_score": 0.0064,
+        "log_loss": 0.0501,
+        "accuracy": 1.0,
+        "f1": 1.0
+      },
+      "n_rows_used": 400,
+      "n_train": 320,
+      "n_test": 80
+    }
+  }
+}
