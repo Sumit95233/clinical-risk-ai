@@ -130,73 +130,13 @@ export default function App() {
 
   if (!user) {
     return (
-      <main className="auth-backdrop flex min-h-screen flex-col items-center justify-center px-4 py-5 sm:px-6">
-        {/* Ambient lighting layers */}
-        <div className="auth-grid pointer-events-none absolute inset-0" />
-        <div className="animate-orb pointer-events-none absolute -left-24 top-10 h-80 w-80 rounded-full bg-teal-500/20 blur-[110px]" />
-        <div className="animate-orb-slow pointer-events-none absolute -right-24 bottom-8 h-96 w-96 rounded-full bg-cyan-500/20 blur-[120px]" />
-        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-500/10 blur-[130px]" />
-
-        {/* Subtle ambient ECG waveform across lower backdrop */}
-        <svg
-          className="pointer-events-none absolute bottom-6 left-0 right-0 w-full opacity-35"
-          viewBox="0 0 1200 120"
-          fill="none"
-          preserveAspectRatio="none"
-        >
-          <path
-            className="animate-ecg"
-            d="M0 70 H260 L290 70 L312 32 L336 102 L358 18 L382 88 L402 70 H720 L748 70 L768 38 L790 98 L814 26 L836 86 L856 70 H1200"
-            stroke="url(#ecgGrad)"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <defs>
-            <linearGradient id="ecgGrad" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#14b8a6" stopOpacity="0" />
-              <stop offset="30%" stopColor="#2dd4bf" stopOpacity="0.8" />
-              <stop offset="70%" stopColor="#22d3ee" stopOpacity="0.7" />
-              <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-        </svg>
-
-        {/* Top floating status strip */}
-        <div className="relative z-10 mb-3 flex w-full max-w-5xl items-center justify-between">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-teal-100/90 backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full bg-teal-400 shadow-[0_0_8px_#2dd4bf]" />
-            Explainable Healthcare AI Platform
-          </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-slate-900/60 px-3 py-1 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                apiStatus === "ok"
-                  ? "bg-emerald-400 shadow-[0_0_8px_#34d399]"
-                  : apiStatus === "error"
-                  ? "bg-rose-400 shadow-[0_0_8px_#fb7185]"
-                  : "bg-amber-400"
-              }`}
-            />
-            <span>
-              {apiStatus === "ok"
-                ? "API Connected"
-                : apiStatus === "error"
-                ? "API Offline"
-                : "Checking API..."}
-            </span>
-          </div>
-        </div>
-
-        <div className="relative z-10 w-full">
-          <AuthPage
-            key={authMode}
-            initialMode={authMode}
-            notice={authNotice}
-            onSuccess={handleAuthSuccess}
-          />
-        </div>
-      </main>
+      <AuthPage
+        key={authMode}
+        initialMode={authMode}
+        notice={authNotice}
+        apiStatus={apiStatus}
+        onSuccess={handleAuthSuccess}
+      />
     );
   }
 

@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   FileSearch,
+  FlaskConical,
   KeyRound,
   Loader2,
   Lock,
@@ -17,6 +18,7 @@ import {
   User,
 } from "lucide-react";
 import { loginUser, registerUser } from "../api/client";
+import BioCanvas from "./BioCanvas";
 
 function getPasswordStrength(pw = "") {
   if (!pw) return { score: 0, label: "", color: "bg-white/10" };
@@ -31,30 +33,25 @@ function getPasswordStrength(pw = "") {
   return { score: 4, label: "Strong", color: "bg-emerald-400" };
 }
 
-const HIGHLIGHTS = [
-  {
-    icon: FileSearch,
-    title: "Instant Lab Report Analysis",
-    desc: "Upload PDF or photo lab reports to flag abnormal biomarkers and possible conditions.",
-  },
-  {
-    icon: Activity,
-    title: "Calibrated ML + SHAP Explanations",
-    desc: "Platt-calibrated Heart, Diabetes & Kidney models with per-patient impact charts.",
-  },
-  {
-    icon: Pill,
-    title: "Precautions & Safe Medication Guidance",
-    desc: "Actionable care steps, OTC supportive options, Rx classes to discuss, and red flags.",
-  },
-  {
-    icon: Lock,
-    title: "Private Per-User History",
-    desc: "Saved assessments and analyzed reports stay isolated to your authenticated account.",
-  },
+const PREVIEW_BIOMARKERS = [
+  { label: "HbA1c", value: "8.1%", status: "HIGH", cls: "border-rose-400/30 bg-rose-500/15 text-rose-200" },
+  { label: "Creatinine", value: "1.9 mg/dL", status: "HIGH", cls: "border-amber-400/30 bg-amber-500/15 text-amber-200" },
+  { label: "Hemoglobin", value: "10.8 g/dL", status: "LOW", cls: "border-sky-400/30 bg-sky-500/15 text-sky-200" },
 ];
 
-export default function AuthPage({ initialMode = "login", notice = "", onSuccess }) {
+const PREVIEW_SHAP = [
+  { label: "Glucose", pct: 86, impact: "+0.62", pos: true },
+  { label: "BMI", pct: 60, impact: "+0.41", pos: true },
+  { label: "Age", pct: 34, impact: "+0.19", pos: true },
+  { label: "Activity", pct: 28, impact: "-0.14", pos: false },
+];
+
+export default function AuthPage({
+  initialMode = "login",
+  notice = "",
+  apiStatus = "checking",
+  onSuccess,
+}) {
   const [mode, setMode] = useState(initialMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -99,88 +96,235 @@ export default function AuthPage({ initialMode = "login", notice = "", onSuccess
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl animate-fade-up">
-      <div className="relative grid overflow-hidden rounded-[28px] border border-white/12 bg-slate-950/60 shadow-[0_32px_90px_-18px_rgba(0,0,0,0.8)] ring-1 ring-white/5 backdrop-blur-2xl lg:grid-cols-12">
-        {/* Delicate top specular edge */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal-300/50 to-transparent" />
+    <div className="auth-full-shell relative grid min-h-screen w-full text-white lg:h-screen lg:grid-cols-[1.28fr_0.92fr] lg:overflow-hidden">
+      {/* FULL-BLEED LEFT VISUAL SHOWCASE CANVAS */}
+      <section className="relative flex flex-col justify-between overflow-hidden px-6 py-7 sm:px-10 lg:px-12 lg:py-8 xl:px-16">
+        {/* Live 60FPS 3D Bioluminescent DNA Helix + Neural Constellation */}
+        <BioCanvas />
+        <div className="auth-dot-grid pointer-events-none absolute inset-0 opacity-60" />
+        <div className="auth-grain pointer-events-none absolute inset-0" />
+        {/* Left legibility scrim so text pops sharply over glowing helix */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#02080e]/90 via-[#02080e]/55 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#02080e]/85 to-transparent" />
 
-        {/* Left Brand & Clinical Value Panel */}
-        <div className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-teal-950/80 via-slate-950/70 to-cyan-950/50 p-6 text-white sm:p-8 lg:col-span-6">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-teal-400/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-cyan-500/15 blur-3xl" />
+        {/* Subtle ECG pulse ribbon along the lower horizon */}
+        <svg
+          className="pointer-events-none absolute bottom-14 left-0 right-0 h-20 w-full opacity-40"
+          viewBox="0 0 1000 100"
+          fill="none"
+          preserveAspectRatio="none"
+        >
+          <path
+            className="animate-ecg"
+            d="M0 56 H190 L212 56 L230 28 L250 86 L268 14 L288 72 L305 56 H620 L642 56 L660 32 L680 82 L698 18 L718 70 L736 56 H1000"
+            stroke="url(#ecgLeft)"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <defs>
+            <linearGradient id="ecgLeft" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#14b8a6" stopOpacity="0" />
+              <stop offset="35%" stopColor="#2dd4bf" stopOpacity="0.9" />
+              <stop offset="75%" stopColor="#38bdf8" stopOpacity="0.7" />
+              <stop offset="100%" stopColor="#818cf8" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+        </svg>
 
-          <div className="relative">
-            <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/25 bg-teal-500/10 px-3 py-1 text-[11px] font-semibold text-teal-200">
-              <Sparkles className="h-3.5 w-3.5 text-teal-300" />
-              Clinical Intelligence Suite
-            </div>
-
-            <div className="mt-4 flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 text-slate-950 shadow-lg shadow-teal-500/30">
-                <Stethoscope className="h-6 w-6 stroke-[2.3]" />
-              </span>
-              <div>
-                <h1 className="text-xl font-extrabold tracking-tight text-white">
-                  Clinical Risk AI
-                </h1>
-                <p className="text-[11px] font-medium text-teal-200/80">
-                  Explainable ML · SHAP · Multimodal Lab AI
-                </p>
-              </div>
-            </div>
-
-            <h2 className="mt-5 text-2xl font-extrabold leading-snug tracking-tight sm:text-[28px]">
-              Understand lab reports &{" "}
-              <span className="bg-gradient-to-r from-teal-300 via-cyan-200 to-emerald-300 bg-clip-text text-transparent">
-                clinical risks in seconds.
-              </span>
-            </h2>
-
-            {/* Compact Model Metrics Strip */}
-            <div className="mt-4 grid grid-cols-3 gap-2.5">
-              <div className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-center backdrop-blur">
-                <p className="text-sm font-extrabold text-teal-300">3 Models</p>
-                <p className="text-[10px] text-slate-400">Heart · Sugar · CKD</p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-center backdrop-blur">
-                <p className="text-sm font-extrabold text-cyan-300">SHAP</p>
-                <p className="text-[10px] text-slate-400">Explainable AI</p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-center backdrop-blur">
-                <p className="text-sm font-extrabold text-emerald-300">PDF / Img</p>
-                <p className="text-[10px] text-slate-400">Report OCR</p>
-              </div>
-            </div>
-
-            <div className="mt-5 space-y-3">
-              {HIGHLIGHTS.map(({ icon: Icon, title, desc }) => (
-                <div
-                  key={title}
-                  className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] p-2.5 transition hover:border-teal-400/20 hover:bg-white/[0.045]"
-                >
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-teal-400/20 bg-teal-400/10 text-teal-300">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <p className="text-xs font-bold text-white sm:text-[13px]">{title}</p>
-                    <p className="text-[11px] leading-relaxed text-slate-300/85">{desc}</p>
-                  </div>
-                </div>
-              ))}
+        {/* Top Brand Header */}
+        <div className="relative z-10 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 via-cyan-400 to-emerald-400 text-slate-950 shadow-[0_0_28px_rgba(45,212,191,0.45)]">
+              <Stethoscope className="h-6 w-6 stroke-[2.3]" />
+            </span>
+            <div>
+              <p className="text-lg font-extrabold tracking-tight text-white">
+                Clinical Risk AI
+              </p>
+              <p className="text-[11px] font-medium tracking-wide text-teal-200/80">
+                Explainable ML · SHAP · Lab Intelligence
+              </p>
             </div>
           </div>
 
-          <div className="relative mt-5 flex items-start gap-2.5 rounded-xl border border-white/10 bg-slate-950/50 p-3 text-[11px] leading-relaxed text-slate-300/90">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" />
+          <div className="hidden items-center gap-1.5 rounded-full border border-teal-400/25 bg-teal-400/10 px-3 py-1 text-[11px] font-semibold text-teal-200 backdrop-blur-md sm:inline-flex">
+            <Sparkles className="h-3.5 w-3.5 text-teal-300" />
+            v2.0 Suite
+          </div>
+        </div>
+
+        {/* Center Hero Headline + Floating Live Glass Telemetry Cards */}
+        <div className="relative z-10 my-8 grid items-center gap-7 xl:grid-cols-12">
+          <div className="space-y-5 xl:col-span-7">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 text-xs font-medium text-cyan-100 backdrop-blur-md">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+              Calibrated Multi-Disease Diagnostics
+            </div>
+
+            <h1 className="text-3xl font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl xl:text-[54px]">
+              Clinical insight,{" "}
+              <span className="bg-gradient-to-r from-teal-300 via-cyan-200 to-emerald-300 bg-clip-text text-transparent">
+                decoded in seconds.
+              </span>
+            </h1>
+
+            <p className="max-w-lg text-sm leading-relaxed text-slate-300/90 sm:text-[15px]">
+              Upload any pathology report photo or PDF to instantly flag abnormal
+              biomarkers, possible conditions, calibrated ML + SHAP risk scores,
+              precautions, and safe medication guidance.
+            </p>
+
+            <div className="flex flex-wrap gap-2.5 pt-1 text-[11px] font-semibold text-slate-200">
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 backdrop-blur-md">
+                <FileSearch className="h-3.5 w-3.5 text-teal-300" />
+                PDF & Photo OCR
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 backdrop-blur-md">
+                <Activity className="h-3.5 w-3.5 text-cyan-300" />
+                XGBoost & LightGBM
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 backdrop-blur-md">
+                <Pill className="h-3.5 w-3.5 text-emerald-300" />
+                Precautions & Meds
+              </span>
+            </div>
+          </div>
+
+          {/* Floating Glass Product Preview Cards (desktop showcase) */}
+          <div className="hidden flex-col gap-3.5 xl:col-span-5 xl:flex">
+            {/* Mini Report Triage Card */}
+            <div className="animate-float rounded-2xl border border-white/15 bg-slate-950/60 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-xl">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-teal-200">
+                  <FlaskConical className="h-3.5 w-3.5 text-teal-300" />
+                  Live Report Extraction
+                </span>
+                <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-300">
+                  Auto-ML
+                </span>
+              </div>
+              <div className="mt-3 space-y-2">
+                {PREVIEW_BIOMARKERS.map((b) => (
+                  <div
+                    key={b.label}
+                    className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.04] px-2.5 py-1.5 text-[11px]"
+                  >
+                    <span className="font-medium text-slate-300">{b.label}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-white">{b.value}</span>
+                      <span className={`rounded border px-1.5 py-0.5 text-[9px] font-extrabold ${b.cls}`}>
+                        {b.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Mini Risk Gauge + SHAP Impact Card */}
+            <div className="animate-float-delayed ml-6 rounded-2xl border border-white/15 bg-slate-950/65 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                    SHAP Attribution
+                  </p>
+                  <p className="text-xs font-extrabold text-white">Diabetes Risk Model</p>
+                </div>
+                <div className="relative flex h-12 w-12 items-center justify-center">
+                  <svg className="h-12 w-12 -rotate-90" viewBox="0 0 48 48">
+                    <circle cx="24" cy="24" r="19" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="4.5" />
+                    <circle
+                      cx="24"
+                      cy="24"
+                      r="19"
+                      fill="none"
+                      stroke="#fb7185"
+                      strokeWidth="4.5"
+                      strokeLinecap="round"
+                      strokeDasharray={119.4}
+                      strokeDashoffset={119.4 * 0.21}
+                    />
+                  </svg>
+                  <span className="absolute text-[10px] font-extrabold text-white">79.6%</span>
+                </div>
+              </div>
+              <div className="mt-3 space-y-1.5">
+                {PREVIEW_SHAP.map((row) => (
+                  <div key={row.label} className="grid grid-cols-[56px_1fr_36px] items-center gap-2 text-[10px]">
+                    <span className="text-slate-400">{row.label}</span>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                      <div
+                        className={`h-full rounded-full ${
+                          row.pos
+                            ? "bg-gradient-to-r from-rose-500 to-orange-400"
+                            : "bg-gradient-to-r from-emerald-500 to-teal-400"
+                        }`}
+                        style={{ width: `${row.pct}%` }}
+                      />
+                    </div>
+                    <span className={`text-right font-bold ${row.pos ? "text-rose-300" : "text-emerald-300"}`}>
+                      {row.impact}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Trust Strip */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5 text-[11px] text-slate-400">
+          <div className="flex flex-wrap items-center gap-5">
+            <div>
+              <span className="font-extrabold text-white">3</span> Calibrated Models
+            </div>
+            <div>
+              <span className="font-extrabold text-teal-300">SHAP</span> Explainability
+            </div>
+            <div>
+              <span className="font-extrabold text-cyan-300">EN · HI</span> Hinglish Support
+            </div>
+          </div>
+          <div className="inline-flex items-center gap-1.5 text-[10px] text-slate-400">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-400" />
+            Educational AI prototype — always consult a qualified clinician.
+          </div>
+        </div>
+      </section>
+
+      {/* FULL-BLEED RIGHT OBSIDIAN AUTH PANEL */}
+      <section className="relative flex flex-col justify-between border-t border-white/10 bg-[#050d16]/90 px-6 py-7 backdrop-blur-2xl sm:px-12 lg:border-l lg:border-t-0 lg:px-10 lg:py-8 xl:px-14">
+        {/* Luminous hairline left divider accent */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-px bg-gradient-to-b from-transparent via-teal-400/50 to-transparent lg:block" />
+        {/* Soft corner glow inside right panel */}
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-cyan-500/12 blur-[100px]" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-teal-500/10 blur-[100px]" />
+
+        {/* Right Top Status Bar */}
+        <div className="relative z-10 flex items-center justify-end">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
+            <span
+              className={`h-2 w-2 rounded-full ${
+                apiStatus === "ok"
+                  ? "bg-emerald-400 shadow-[0_0_10px_#34d399]"
+                  : apiStatus === "error"
+                  ? "bg-rose-400 shadow-[0_0_10px_#fb7185]"
+                  : "bg-amber-400"
+              }`}
+            />
             <span>
-              Educational clinical decision-support prototype. Always confirm
-              diagnoses and medications with a qualified doctor or pharmacist.
+              {apiStatus === "ok"
+                ? "API Connected"
+                : apiStatus === "error"
+                ? "API Offline"
+                : "Checking API..."}
             </span>
           </div>
         </div>
 
-        {/* Right Frosted Dark Form Panel */}
-        <div className="relative flex flex-col justify-center border-t border-white/10 bg-slate-900/65 p-6 sm:p-8 lg:col-span-6 lg:border-l lg:border-t-0">
+        {/* Centered Form Core */}
+        <div className="relative z-10 mx-auto my-8 w-full max-w-[390px] animate-fade-up lg:my-0">
           {notice && (
             <div className="mb-4 rounded-xl border border-teal-400/30 bg-teal-500/10 px-3.5 py-2.5 text-xs font-medium text-teal-100">
               {notice}
@@ -188,16 +332,16 @@ export default function AuthPage({ initialMode = "login", notice = "", onSuccess
           )}
 
           {/* Segmented Mode Switcher */}
-          <div className="inline-flex w-full rounded-xl border border-white/10 bg-slate-950/70 p-1">
+          <div className="inline-flex w-full rounded-xl border border-white/10 bg-black/35 p-1">
             <button
               type="button"
               onClick={() => {
                 setMode("login");
                 setError("");
               }}
-              className={`flex-1 rounded-lg py-2 text-xs font-bold transition sm:text-sm ${
+              className={`flex-1 rounded-lg py-2.5 text-xs font-bold transition sm:text-sm ${
                 !isSignup
-                  ? "bg-gradient-to-r from-teal-500/25 to-cyan-500/20 text-white shadow-sm ring-1 ring-teal-400/35"
+                  ? "bg-gradient-to-r from-teal-500/30 to-cyan-500/20 text-white shadow-sm ring-1 ring-teal-400/40"
                   : "text-slate-400 hover:text-slate-200"
               }`}
             >
@@ -209,9 +353,9 @@ export default function AuthPage({ initialMode = "login", notice = "", onSuccess
                 setMode("signup");
                 setError("");
               }}
-              className={`flex-1 rounded-lg py-2 text-xs font-bold transition sm:text-sm ${
+              className={`flex-1 rounded-lg py-2.5 text-xs font-bold transition sm:text-sm ${
                 isSignup
-                  ? "bg-gradient-to-r from-teal-500/25 to-cyan-500/20 text-white shadow-sm ring-1 ring-teal-400/35"
+                  ? "bg-gradient-to-r from-teal-500/30 to-cyan-500/20 text-white shadow-sm ring-1 ring-teal-400/40"
                   : "text-slate-400 hover:text-slate-200"
               }`}
             >
@@ -219,18 +363,18 @@ export default function AuthPage({ initialMode = "login", notice = "", onSuccess
             </button>
           </div>
 
-          <div className="mt-5">
-            <h3 className="text-2xl font-extrabold tracking-tight text-white">
+          <div className="mt-6">
+            <h2 className="text-[28px] font-extrabold tracking-tight text-white">
               {isSignup ? "Create your workspace" : "Welcome back"}
-            </h3>
-            <p className="mt-1 text-xs text-slate-400 sm:text-[13px]">
+            </h2>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-slate-400">
               {isSignup
-                ? "Save lab report analyses, calibrated risk scores & SHAP histories securely."
-                : "Sign in to access the Report Analyzer, Risk Predictor & private history."}
+                ? "Start analyzing lab reports and saving private clinical insights."
+                : "Sign in to open the Report Analyzer, Risk Predictor & history."}
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             {isSignup && (
               <label className="block">
                 <span className="mb-1.5 block text-xs font-semibold text-slate-300">
@@ -245,7 +389,7 @@ export default function AuthPage({ initialMode = "login", notice = "", onSuccess
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Rahul Sharma"
-                    className="auth-input w-full rounded-xl border border-white/10 bg-slate-950/65 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-teal-400 focus:bg-slate-950/90 focus:ring-4 focus:ring-teal-400/15"
+                    className="auth-input w-full rounded-xl border border-white/12 bg-black/35 py-3 pl-10 pr-3.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-teal-400 focus:bg-black/55 focus:ring-4 focus:ring-teal-400/15"
                   />
                 </div>
               </label>
@@ -264,7 +408,7 @@ export default function AuthPage({ initialMode = "login", notice = "", onSuccess
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   autoComplete="email"
-                  className="auth-input w-full rounded-xl border border-white/10 bg-slate-950/65 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-teal-400 focus:bg-slate-950/90 focus:ring-4 focus:ring-teal-400/15"
+                  className="auth-input w-full rounded-xl border border-white/12 bg-black/35 py-3 pl-10 pr-3.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-teal-400 focus:bg-black/55 focus:ring-4 focus:ring-teal-400/15"
                 />
               </div>
             </label>
@@ -283,7 +427,7 @@ export default function AuthPage({ initialMode = "login", notice = "", onSuccess
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={isSignup ? "Minimum 8 characters" : "Enter your password"}
                   autoComplete={isSignup ? "new-password" : "current-password"}
-                  className="auth-input w-full rounded-xl border border-white/10 bg-slate-950/65 py-2.5 pl-10 pr-10 text-sm text-white placeholder-slate-500 outline-none transition focus:border-teal-400 focus:bg-slate-950/90 focus:ring-4 focus:ring-teal-400/15"
+                  className="auth-input w-full rounded-xl border border-white/12 bg-black/35 py-3 pl-10 pr-10 text-sm text-white placeholder-slate-500 outline-none transition focus:border-teal-400 focus:bg-black/55 focus:ring-4 focus:ring-teal-400/15"
                 />
                 <button
                   type="button"
@@ -326,7 +470,7 @@ export default function AuthPage({ initialMode = "login", notice = "", onSuccess
                     value={age}
                     onChange={(e) => setAge(e.target.value)}
                     placeholder="e.g. 32"
-                    className="auth-input w-full rounded-xl border border-white/10 bg-slate-950/65 px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none transition focus:border-teal-400 focus:ring-4 focus:ring-teal-400/15"
+                    className="auth-input w-full rounded-xl border border-white/12 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-teal-400 focus:ring-4 focus:ring-teal-400/15"
                   />
                 </label>
                 <label className="block">
@@ -336,7 +480,7 @@ export default function AuthPage({ initialMode = "login", notice = "", onSuccess
                   <select
                     value={sex}
                     onChange={(e) => setSex(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-slate-950/65 px-3 py-2 text-sm text-white outline-none transition focus:border-teal-400 focus:ring-4 focus:ring-teal-400/15"
+                    className="w-full rounded-xl border border-white/12 bg-black/35 px-3 py-2.5 text-sm text-white outline-none transition focus:border-teal-400 focus:ring-4 focus:ring-teal-400/15"
                   >
                     <option value="" className="bg-slate-900">Prefer not to say</option>
                     <option value="male" className="bg-slate-900">Male</option>
@@ -357,23 +501,23 @@ export default function AuthPage({ initialMode = "login", notice = "", onSuccess
             <button
               type="submit"
               disabled={loading}
-              className="group mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-4 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-teal-500/25 transition hover:from-teal-400 hover:to-cyan-400 hover:shadow-teal-400/35 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-shimmer relative mt-2 flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-teal-400 via-cyan-400 to-emerald-400 px-4 py-3.5 text-sm font-extrabold text-slate-950 shadow-[0_10px_30px_-6px_rgba(45,212,191,0.55)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  {isSignup ? "Creating account..." : "Signing in..."}
+                  {isSignup ? "Creating workspace..." : "Signing in..."}
                 </>
               ) : (
                 <>
                   {isSignup ? "Create Account & Continue" : "Sign In to Workspace"}
-                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                  <ArrowRight className="h-4 w-4" />
                 </>
               )}
             </button>
           </form>
 
-          <p className="mt-4 text-center text-xs text-slate-400">
+          <p className="mt-5 text-center text-xs text-slate-400">
             {isSignup ? "Already have an account? " : "New to Clinical Risk AI? "}
             <button
               type="button"
@@ -386,22 +530,23 @@ export default function AuthPage({ initialMode = "login", notice = "", onSuccess
               {isSignup ? "Sign in" : "Create a free account"}
             </button>
           </p>
-
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3 border-t border-white/10 pt-4 text-[10px] font-medium text-slate-400">
-            <span className="inline-flex items-center gap-1">
-              <Lock className="h-3 w-3 text-teal-400" />
-              Scrypt Salted Hash
-            </span>
-            <span className="text-slate-600">•</span>
-            <span className="inline-flex items-center gap-1">
-              <ShieldCheck className="h-3 w-3 text-cyan-400" />
-              Bearer JWT Session
-            </span>
-            <span className="text-slate-600">•</span>
-            <span>Per-User Private Data</span>
-          </div>
         </div>
-      </div>
+
+        {/* Bottom Security Strip */}
+        <div className="relative z-10 flex flex-wrap items-center justify-center gap-3.5 border-t border-white/10 pt-5 text-[10px] font-medium text-slate-400">
+          <span className="inline-flex items-center gap-1">
+            <Lock className="h-3 w-3 text-teal-400" />
+            Scrypt Salted Hash
+          </span>
+          <span className="text-slate-700">•</span>
+          <span className="inline-flex items-center gap-1">
+            <ShieldCheck className="h-3 w-3 text-cyan-400" />
+            Bearer JWT
+          </span>
+          <span className="text-slate-700">•</span>
+          <span>Isolated User Data</span>
+        </div>
+      </section>
     </div>
   );
 }
