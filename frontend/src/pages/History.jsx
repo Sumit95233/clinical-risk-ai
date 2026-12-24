@@ -30,7 +30,22 @@ export default function History() {
   }
 
   useEffect(() => {
-    load(filter);
+    let active = true;
+    getHistory(filter, 50)
+      .then((data) => {
+        if (!active) return;
+        setItems(data);
+        setError("");
+      })
+      .catch(() => {
+        if (active) setError("Could not load prediction history from the API.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [filter]);
 
   async function handleDelete(id) {
@@ -69,7 +84,12 @@ export default function History() {
           {FILTERS.map((f) => (
             <button
               key={f.key || "all"}
-              onClick={() => setFilter(f.key)}
+              onClick={() => {
+                if (f.key !== filter) {
+                  setLoading(true);
+                  setFilter(f.key);
+                }
+              }}
               className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                 filter === f.key
                   ? "border-teal-600 bg-teal-600 text-white"
