@@ -1,0 +1,21 @@
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+load_dotenv(BACKEND_ROOT / ".env")
+
+raw_db_url = os.getenv("DATABASE_URL", "").strip()
+if raw_db_url.startswith("postgres://"):
+    raw_db_url = raw_db_url.replace("postgres://", "postgresql://", 1)
+
+# Falls back to local SQLite if Neon DATABASE_URL is not set yet
+DATABASE_URL = raw_db_url or f"sqlite:///{(BACKEND_ROOT / 'local_dev.db').as_posix()}"
+
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",")
+    if origin.strip()
+]
+
+ARTIFACTS_DIR = BACKEND_ROOT / "app" / "artifacts"
