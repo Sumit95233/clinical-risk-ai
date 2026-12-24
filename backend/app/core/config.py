@@ -1,4 +1,5 @@
 import os
+import secrets
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -34,3 +35,8 @@ GEMINI_FALLBACK_MODELS = [
     if m.strip()
 ]
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "5"))
+
+# JWT auth configuration
+_jwt_secret = os.getenv("JWT_SECRET", "").strip()
+JWT_SECRET = _jwt_secret or secrets.token_urlsafe(48)
+TOKEN_EXPIRE_HOURS = int(os.getenv("TOKEN_EXPIRE_HOURS", "72"))
