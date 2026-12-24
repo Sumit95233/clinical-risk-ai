@@ -4,6 +4,8 @@ import {
   FileSearch,
   FileText,
   Loader2,
+  Mic,
+  MicOff,
   Send,
   Sparkles,
   UploadCloud,
@@ -11,6 +13,8 @@ import {
 } from "lucide-react";
 import { analyzeChat } from "../api/client";
 import ClinicalReportCard from "../components/ClinicalReportCard";
+import { getLanguageConfig } from "../data/languages";
+import { createRecognizer, isSpeechRecognitionSupported, stopSpeaking } from "../utils/speech";
 
 const ALLOWED_TYPES = new Set([
   "application/pdf",
@@ -42,19 +46,22 @@ const PROGRESS_STAGES = [
   "Reading lab report & clinical symptoms...",
   "Extracting biomarkers & checking reference ranges...",
   "Running calibrated ML + SHAP risk models...",
-  "Preparing conditions, precautions & safe medication guidance...",
+  "Preparing conditions, precautions, meds & spoken summary...",
 ];
 
-export default function ChatAssistant() {
+export default function ChatAssistant({ language = "hinglish" }) {
+  const langCfg = getLanguageConfig(language);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [dragActive, setDragActive] = useState(false);
+  const [listening, setListening] = useState(false);
   const [loading, setLoading] = useState(false);
   const [stageIdx, setStageIdx] = useState(0);
   const [error, setError] = useState("");
   const fileRef = useRef(null);
+  const recRef = useRef(null);
 
   useEffect(() => {
     if (!previewUrl) return;
@@ -68,6 +75,17 @@ export default function ChatAssistant() {
     }, 2600);
     return () => clearInterval(timer);
   }, [loading]);
+
+  useEffect(() => {
+    return () => {
+      try {
+        recRef.current?.stop();
+      } catch {
+        // ignore
+      }
+      stopSpeaking();
+    };
+  }, []);
 
   function selectFile(picked) {
     if (!picked) return;
@@ -88,6 +106,36 @@ export default function ChatAssistant() {
     setFile(null);
     setPreviewUrl("");
     if (fileRef.current) fileRef.current.value = "";
+  }
+
+  function toggleMic() {
+    if (listening) {
+      try {
+        recRef.current?.stop();
+      } catch {
+        // ignore
+      }
+      setListening(false);
+      return;
+    }
+    if (!isSpeechRecognitionSupported()) {
+      setError("Voice input requires Chrome / Edge browser.");
+      return;
+    }
+    const rec = createRecognizer({
+      lang: langCfg.speechLang,
+      onFinal: (chunk) => setInput((prev) => (prev ? `${prev} ${chunk}` : chunk)),
+      onError: () => setListening(false),
+      onEnd: () => setListening(false),
+    });
+    if (!rec) return;
+    recRef.current = rec;
+    try {
+      rec.start();
+      setListening(true);
+    } catch {
+      setListening(false);
+    }
   }
 
   function handleDrop(e) {
@@ -119,7 +167,7 @@ export default function ChatAssistant() {
     setError("");
 
     try {
-      const data = await analyzeChat(msg, fileToSend);
+      const data = await analyzeChat(msg, fileToSend, language);
       setMessages((prev) => [...prev, { role: "assistant", data }]);
     } catch (err) {
       const detail = err.response?.data?.detail;
@@ -135,25 +183,25 @@ export default function ChatAssistant() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 animate-fade-up">
-      {/* Top Upload & Composer Hero */}
-      <section className="no-print rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      {/* Dark Frosted Upload & Composer Hero */}
+      <section className="no-print dark-glass rounded-3xl p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-[11px] font-bold text-teal-700">
-              <Sparkles className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-500/10 px-3 py-1 text-[11px] font-bold text-teal-200">
+              <Sparkles className="h-3.5 w-3.5 text-teal-300" />
               Multimodal Clinical Report Analyzer
             </div>
-            <h2 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+            <h2 className="mt-2 text-xl font-extrabold tracking-tight text-white sm:text-2xl">
               Upload a lab report or describe symptoms
             </h2>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-500 sm:text-sm">
-              Get a complete structured breakdown: abnormal biomarkers, possible
-              conditions, calibrated ML + SHAP scores, precautions, safe OTC /
-              Rx-class medication guidance, recommended tests, and urgent red flags.
+            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-300 sm:text-sm">
+              Structured breakdown in <strong className="text-teal-200">{langCfg.nativeName}</strong>:
+              abnormal biomarkers, possible conditions, calibrated ML + SHAP scores,
+              precautions, safe OTC/Rx guidance, WhatsApp share & spoken audio!
             </p>
           </div>
-          <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-600">
-            English · Hindi · Hinglish
+          <span className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-teal-200">
+            12+ Languages + Audio
           </span>
         </div>
 
@@ -167,10 +215,10 @@ export default function ChatAssistant() {
           onDrop={handleDrop}
           className={`mt-4 rounded-2xl border-2 border-dashed p-5 text-center transition ${
             dragActive
-              ? "border-teal-500 bg-teal-50"
+              ? "border-teal-400 bg-teal-500/15"
               : file
-              ? "border-teal-300 bg-teal-50/40"
-              : "border-slate-200 bg-slate-50/70 hover:border-teal-300 hover:bg-teal-50/30"
+              ? "border-teal-400/45 bg-teal-500/10"
+              : "border-white/15 bg-black/25 hover:border-teal-400/40 hover:bg-teal-500/[0.06]"
           }`}
         >
           <input
@@ -187,25 +235,25 @@ export default function ChatAssistant() {
                 <img
                   src={previewUrl}
                   alt="Report preview"
-                  className="h-16 w-16 rounded-xl border border-slate-200 object-cover shadow-sm"
+                  className="h-16 w-16 rounded-xl border border-white/15 object-cover"
                 />
               ) : (
-                <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
+                <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-teal-500/20 text-teal-300">
                   <FileText className="h-7 w-7" />
                 </span>
               )}
               <div className="text-left">
-                <p className="max-w-xs truncate text-sm font-bold text-slate-900">
+                <p className="max-w-xs truncate text-sm font-bold text-white">
                   {file.name}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-400">
                   {(file.size / 1024).toFixed(1)} KB · Ready for clinical extraction
                 </p>
               </div>
               <button
                 type="button"
                 onClick={clearFile}
-                className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-rose-400/35 bg-rose-500/15 px-2.5 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/25"
               >
                 <X className="h-3.5 w-3.5" />
                 Remove
@@ -217,20 +265,20 @@ export default function ChatAssistant() {
               onClick={() => fileRef.current?.click()}
               className="mx-auto flex flex-col items-center gap-1.5"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-teal-600 shadow-sm ring-1 ring-slate-200">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-teal-400/25 bg-teal-500/15 text-teal-300 shadow-lg">
                 <UploadCloud className="h-5 w-5" />
               </span>
-              <span className="text-sm font-semibold text-slate-800">
+              <span className="text-sm font-bold text-white">
                 Click to upload or drag & drop a lab report
               </span>
-              <span className="text-[11px] text-slate-500">
-                CBC, Lipid, Kidney (KFT), Diabetes (HbA1c), Liver (LFT), or Urine reports · PDF, JPG, PNG, WebP (max 5 MB)
+              <span className="text-[11px] text-slate-400">
+                CBC, Lipid, Kidney (KFT), Diabetes (HbA1c), LFT, or Urine reports · PDF, JPG, PNG, WebP (max 5 MB)
               </span>
             </button>
           )}
         </div>
 
-        {/* Message Composer */}
+        {/* Message Composer with Inline Mic */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -238,17 +286,30 @@ export default function ChatAssistant() {
           }}
           className="mt-4 flex flex-col gap-2.5 sm:flex-row"
         >
+          <button
+            type="button"
+            onClick={toggleMic}
+            title="Speak symptoms"
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition ${
+              listening
+                ? "border-rose-400 bg-rose-500 text-white shadow-[0_0_20px_rgba(244,63,94,0.5)]"
+                : "border-white/15 bg-black/35 text-teal-300 hover:border-teal-400/50 hover:bg-teal-500/15"
+            }`}
+          >
+            {listening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+          </button>
+
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Add symptoms or questions (optional when a report is attached)..."
-            className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
+            placeholder="Speak or type symptoms (optional when a report is attached)..."
+            className="auth-input flex-1 rounded-xl border border-white/12 bg-black/35 px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-teal-400 focus:ring-4 focus:ring-teal-400/15"
           />
           <button
             type="submit"
             disabled={loading || (!input.trim() && !file)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-teal-600/20 transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-shimmer relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-teal-400 via-cyan-400 to-emerald-400 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-teal-500/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? (
               <>
@@ -258,7 +319,7 @@ export default function ChatAssistant() {
             ) : (
               <>
                 <Send className="h-4 w-4" />
-                Analyze Report
+                Analyze
               </>
             )}
           </button>
@@ -266,14 +327,14 @@ export default function ChatAssistant() {
 
         {/* Quick Sample Prompts */}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold text-slate-400">Try sample:</span>
+          <span className="text-[11px] font-semibold text-slate-500">Try sample:</span>
           {QUICK_PROMPTS.map((item) => (
             <button
               key={item.label}
               type="button"
               disabled={loading}
               onClick={() => sendMessage(item.text)}
-              className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 disabled:opacity-50"
+              className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold text-slate-300 transition hover:border-teal-400/40 hover:bg-teal-500/15 hover:text-teal-200 disabled:opacity-50"
             >
               {item.label}
             </button>
@@ -281,8 +342,8 @@ export default function ChatAssistant() {
         </div>
 
         {error && (
-          <div className="mt-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="mt-3 flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
             <span>{error}</span>
           </div>
         )}
@@ -290,11 +351,11 @@ export default function ChatAssistant() {
 
       {/* Live Multi-Stage Progress */}
       {loading && (
-        <div className="no-print flex items-center gap-3 rounded-2xl border border-teal-200 bg-teal-50/70 px-5 py-4 text-sm text-teal-900">
-          <Loader2 className="h-5 w-5 shrink-0 animate-spin text-teal-600" />
+        <div className="no-print flex items-center gap-3 rounded-2xl border border-teal-400/30 bg-teal-500/10 px-5 py-4 text-sm text-teal-100 backdrop-blur-md">
+          <Loader2 className="h-5 w-5 shrink-0 animate-spin text-teal-300" />
           <div>
-            <p className="font-bold">Generating clinical report analysis...</p>
-            <p className="text-xs text-teal-700">{PROGRESS_STAGES[stageIdx]}</p>
+            <p className="font-bold text-white">Generating clinical report analysis...</p>
+            <p className="text-xs text-teal-200/90">{PROGRESS_STAGES[stageIdx]}</p>
           </div>
         </div>
       )}
@@ -302,14 +363,14 @@ export default function ChatAssistant() {
       {/* Results Feed */}
       <div className="space-y-5">
         {!messages.length && !loading && (
-          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white/70 px-6 py-14 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/15 bg-black/20 px-6 py-14 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-slate-400">
               <FileSearch className="h-6 w-6" />
             </span>
-            <p className="mt-3 text-sm font-bold text-slate-700">
+            <p className="mt-3 text-sm font-bold text-slate-200">
               Your structured clinical report will appear here
             </p>
-            <p className="mt-1 max-w-md text-xs text-slate-500">
+            <p className="mt-1 max-w-md text-xs text-slate-400">
               Upload any anonymized lab report photo/PDF above or click a sample
               case. Every analysis is saved automatically inside your History tab.
             </p>
@@ -319,10 +380,10 @@ export default function ChatAssistant() {
         {messages.map((m, idx) =>
           m.role === "user" ? (
             <div key={idx} className="no-print flex justify-end">
-              <div className="max-w-2xl rounded-2xl rounded-tr-sm bg-gradient-to-br from-teal-600 to-cyan-700 px-4 py-3 text-sm text-white shadow-sm">
+              <div className="max-w-2xl rounded-2xl rounded-tr-sm bg-gradient-to-br from-teal-500 to-cyan-600 px-4 py-3 text-sm font-medium text-white shadow-lg">
                 <p>{m.text}</p>
                 {m.fileName && (
-                  <p className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-white/15 px-2 py-0.5 text-[11px] font-medium">
+                  <p className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-black/20 px-2 py-0.5 text-[11px] font-medium">
                     <FileText className="h-3 w-3" />
                     {m.fileName}
                   </p>
@@ -330,7 +391,7 @@ export default function ChatAssistant() {
               </div>
             </div>
           ) : (
-            <ClinicalReportCard key={idx} data={m.data} />
+            <ClinicalReportCard key={idx} data={m.data} language={language} />
           )
         )}
       </div>

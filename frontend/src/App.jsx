@@ -15,13 +15,12 @@ import ChatAssistant from "./pages/ChatAssistant";
 import History from "./pages/History";
 import Home from "./pages/Home";
 import Predict from "./pages/Predict";
+import VoiceCare from "./pages/VoiceCare";
 
-const PROTECTED_TABS = new Set(["chat", "predict", "history"]);
+const LANG_KEY = "clinical_risk_ai_lang";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("home");
-  const [pendingTab, setPendingTab] = useState(null);
-  const [authMode, setAuthMode] = useState("login");
   const [authNotice, setAuthNotice] = useState("");
   const [selectedDisease, setSelectedDisease] = useState("heart");
   const [apiStatus, setApiStatus] = useState("checking");
@@ -29,19 +28,29 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(() => !getStoredToken());
   const [showProfile, setShowProfile] = useState(false);
+  const [language, setLanguage] = useState(() => {
+    try {
+      return localStorage.getItem(LANG_KEY) || "hinglish";
+    } catch {
+      return "hinglish";
+    }
+  });
+
+  function handleLanguageChange(code) {
+    setLanguage(code);
+    try {
+      localStorage.setItem(LANG_KEY, code);
+    } catch {
+      // ignore storage errors
+    }
+  }
 
   const handleLogout = useCallback((notice = "") => {
     setStoredToken("");
     setUser(null);
     setShowProfile(false);
-    if (notice) {
-      setAuthNotice(notice);
-      setActiveTab("auth");
-      setAuthMode("login");
-    } else {
-      setAuthNotice("");
-      setActiveTab("home");
-    }
+    setAuthNotice(notice);
+    setActiveTab("home");
   }, []);
 
   useEffect(() => {
@@ -86,43 +95,22 @@ export default function App() {
     };
   }, []);
 
-  function navigate(tab) {
-    if (PROTECTED_TABS.has(tab) && !user) {
-      setPendingTab(tab);
-      setAuthNotice("Please sign in or create an account to continue.");
-      setAuthMode("login");
-      setActiveTab("auth");
-      return;
-    }
-    setAuthNotice("");
-    setActiveTab(tab);
-  }
-
   function handleSelectDisease(disease) {
     setSelectedDisease(disease);
-    navigate("predict");
-  }
-
-  function handleOpenAuth(mode = "login") {
-    setPendingTab(null);
-    setAuthNotice("");
-    setAuthMode(mode);
-    setActiveTab("auth");
+    setActiveTab("predict");
   }
 
   function handleAuthSuccess(res) {
     setStoredToken(res.access_token);
     setUser(res.user);
     setAuthNotice("");
-    const dest = pendingTab || "home";
-    setPendingTab(null);
-    setActiveTab(dest);
+    setActiveTab("home");
   }
 
   if (!authReady) {
     return (
-      <div className="flex min-h-screen items-center justify-center gap-2 text-sm font-medium text-slate-500">
-        <Loader2 className="h-5 w-5 animate-spin text-teal-600" />
+      <div className="flex min-h-screen items-center justify-center gap-2 text-sm font-semibold text-teal-200">
+        <Loader2 className="h-5 w-5 animate-spin text-teal-400" />
         Loading Clinical Risk AI...
       </div>
     );
@@ -131,8 +119,6 @@ export default function App() {
   if (!user) {
     return (
       <AuthPage
-        key={authMode}
-        initialMode={authMode}
         notice={authNotice}
         apiStatus={apiStatus}
         onSuccess={handleAuthSuccess}
@@ -141,38 +127,52 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen">
-      <Navbar
-        activeTab={activeTab}
-        onNavigate={navigate}
-        apiStatus={apiStatus}
-        user={user}
-        onOpenAuth={handleOpenAuth}
-        onOpenProfile={() => setShowProfile(true)}
-        onLogout={() => handleLogout("")}
-      />
+    <div className="relative min-h-screen overflow-x-hidden">
+      {/* Cohesive dark ambient dot-grid & film grain inside the full app */}
+      <div className="app-dot-grid pointer-events-none fixed inset-0 opacity-65" />
+      <div className="auth-grain pointer-events-none fixed inset-0" />
+      <div className="pointer-events-none fixed -left-28 top-16 h-96 w-96 rounded-full bg-teal-500/10 blur-[130px]" />
+      <div className="pointer-events-none fixed -right-28 bottom-10 h-96 w-96 rounded-full bg-indigo-500/10 blur-[140px]" />
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        {activeTab === "home" ? (
-          <Home
-            metadata={metadata}
-            user={user}
-            onSelectDisease={handleSelectDisease}
-            onOpenChat={() => navigate("chat")}
-            onOpenAuth={handleOpenAuth}
-          />
-        ) : activeTab === "predict" ? (
-          <Predict
-            selectedDisease={selectedDisease}
-            onDiseaseChange={setSelectedDisease}
-            user={user}
-          />
-        ) : activeTab === "chat" ? (
-          <ChatAssistant />
-        ) : (
-          <History />
-        )}
-      </main>
+      <div className="relative z-10">
+        <Navbar
+          activeTab={activeTab}
+          onNavigate={setActiveTab}
+          apiStatus={apiStatus}
+          user={user}
+          language={language}
+          onLanguageChange={handleLanguageChange}
+          onOpenProfile={() => setShowProfile(true)}
+          onLogout={() => handleLogout("")}
+        />
+
+        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+          {activeTab === "home" ? (
+            <Home
+              metadata={metadata}
+              user={user}
+              onSelectDisease={handleSelectDisease}
+              onOpenChat={() => setActiveTab("chat")}
+              onOpenVoice={() => setActiveTab("voice")}
+            />
+          ) : activeTab === "voice" ? (
+            <VoiceCare
+              language={language}
+              onLanguageChange={handleLanguageChange}
+            />
+          ) : activeTab === "chat" ? (
+            <ChatAssistant language={language} />
+          ) : activeTab === "predict" ? (
+            <Predict
+              selectedDisease={selectedDisease}
+              onDiseaseChange={setSelectedDisease}
+              user={user}
+            />
+          ) : (
+            <History language={language} />
+          )}
+        </main>
+      </div>
 
       {showProfile && user && (
         <ProfileModal

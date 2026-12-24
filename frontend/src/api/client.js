@@ -85,10 +85,11 @@ export const getHistory = (disease = "", limit = 50) => {
 export const deleteHistory = (id) =>
   api.delete(`/api/v1/history/${id}`).then((r) => r.data);
 
-// AI Report Analyzer & Chat endpoints (auth required)
-export const analyzeChat = (message, file = null) => {
+// AI Report Analyzer, Voice Care & Chat endpoints (auth required)
+export const analyzeChat = (message, file = null, language = "auto") => {
   const formData = new FormData();
   formData.append("message", message);
+  formData.append("language", language);
   if (file) formData.append("report", file);
   return api.post("/api/v1/chat/analyze", formData).then((r) => r.data);
 };

@@ -48,9 +48,7 @@ const FEATURE_LABELS = {
 
 function formatFeatureLabel(name = "") {
   if (FEATURE_LABELS[name]) return FEATURE_LABELS[name];
-  return name
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+  return name.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 function CustomTooltip({ active, payload }) {
@@ -58,14 +56,14 @@ function CustomTooltip({ active, payload }) {
   const item = payload[0].payload;
   const increases = item.impact >= 0;
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg">
-      <p className="font-semibold text-slate-900">{item.label}</p>
-      <p className="mt-0.5 text-slate-600">
-        Patient value: <span className="font-medium">{String(item.value)}</span>
+    <div className="rounded-xl border border-white/15 bg-slate-950/95 px-3 py-2 text-xs shadow-2xl backdrop-blur-md">
+      <p className="font-bold text-white">{item.label}</p>
+      <p className="mt-0.5 text-slate-300">
+        Patient value: <span className="font-semibold text-white">{String(item.value)}</span>
       </p>
       <p
-        className={`mt-0.5 font-semibold ${
-          increases ? "text-rose-600" : "text-emerald-600"
+        className={`mt-0.5 font-bold ${
+          increases ? "text-rose-300" : "text-emerald-300"
         }`}
       >
         SHAP: {increases ? "+" : ""}
@@ -80,7 +78,7 @@ function ShapBarShape(props) {
   return (
     <Rectangle
       {...props}
-      fill={isPositive ? "#e11d48" : "#059669"}
+      fill={isPositive ? "#fb7185" : "#34d399"}
       radius={4}
     />
   );
@@ -89,7 +87,7 @@ function ShapBarShape(props) {
 export default function ShapChart({ factors = [], height = 280 }) {
   if (!factors.length) {
     return (
-      <p className="py-8 text-center text-sm text-slate-500">
+      <p className="py-8 text-center text-sm text-slate-400">
         No SHAP feature attributions available.
       </p>
     );
@@ -114,31 +112,33 @@ export default function ShapChart({ factors = [], height = 280 }) {
             layout="vertical"
             margin={{ top: 6, right: 20, left: 12, bottom: 6 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" horizontal={false} />
             <XAxis
               type="number"
               domain={[-bound, bound]}
-              tick={{ fontSize: 11, fill: "#64748b" }}
+              tick={{ fontSize: 11, fill: "#94a3b8" }}
+              axisLine={{ stroke: "rgba(255,255,255,0.12)" }}
             />
             <YAxis
               type="category"
               dataKey="label"
               width={122}
-              tick={{ fontSize: 11, fill: "#334155" }}
+              tick={{ fontSize: 11, fill: "#cbd5e1" }}
+              axisLine={{ stroke: "rgba(255,255,255,0.12)" }}
             />
-            <Tooltip content={<CustomTooltip />} />
-            <ReferenceLine x={0} stroke="#64748b" strokeWidth={1.5} />
+            <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
+            <ReferenceLine x={0} stroke="rgba(148,163,184,0.55)" strokeWidth={1.5} />
             <Bar dataKey="impact" shape={ShapBarShape} barSize={18} />
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-4 text-[11px] text-slate-600">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-4 text-[11px] text-slate-300">
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-rose-600" />
+          <span className="h-2.5 w-2.5 rounded-sm bg-rose-400" />
           Pushes risk higher (+)
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-emerald-600" />
+          <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" />
           Pushes risk lower (−)
         </span>
       </div>

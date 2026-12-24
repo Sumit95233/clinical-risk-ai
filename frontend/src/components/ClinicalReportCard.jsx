@@ -1,60 +1,69 @@
+import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import {
   Activity,
   AlertOctagon,
   AlertTriangle,
+  Check,
   CheckCircle2,
   ClipboardList,
+  Copy,
   FlaskConical,
   HeartPulse,
+  PhoneCall,
   Pill,
   Printer,
+  Share2,
   ShieldAlert,
   Sparkles,
   Stethoscope,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
+import { getLanguageConfig } from "../data/languages";
+import { speakText, stopSpeaking } from "../utils/speech";
 import RiskGauge from "./RiskGauge";
 import ShapChart from "./ShapChart";
 
 const URGENCY_STYLES = {
   emergency: {
     label: "Emergency Care Recommended",
-    wrap: "border-rose-300 bg-rose-50 text-rose-900",
-    badge: "bg-rose-600 text-white",
+    wrap: "border-rose-400/40 bg-rose-500/15 text-rose-100",
+    badge: "bg-rose-500 text-white",
     icon: AlertOctagon,
   },
   urgent: {
     label: "Prompt Evaluation (Same Day)",
-    wrap: "border-orange-300 bg-orange-50 text-orange-900",
-    badge: "bg-orange-600 text-white",
+    wrap: "border-orange-400/40 bg-orange-500/15 text-orange-100",
+    badge: "bg-orange-500 text-white",
     icon: AlertTriangle,
   },
   soon: {
     label: "Consult Doctor Soon",
-    wrap: "border-amber-300 bg-amber-50 text-amber-900",
-    badge: "bg-amber-600 text-white",
+    wrap: "border-amber-400/40 bg-amber-500/15 text-amber-100",
+    badge: "bg-amber-500 text-slate-950",
     icon: ShieldAlert,
   },
   routine: {
     label: "Routine Follow-Up",
-    wrap: "border-emerald-200 bg-emerald-50 text-emerald-900",
-    badge: "bg-emerald-600 text-white",
+    wrap: "border-emerald-400/35 bg-emerald-500/12 text-emerald-100",
+    badge: "bg-emerald-500 text-slate-950",
     icon: CheckCircle2,
   },
 };
 
 const LIKELIHOOD_BADGE = {
-  high: "border-rose-200 bg-rose-50 text-rose-700",
-  moderate: "border-amber-200 bg-amber-50 text-amber-700",
-  low: "border-slate-200 bg-slate-100 text-slate-600",
+  high: "border-rose-400/35 bg-rose-500/15 text-rose-200",
+  moderate: "border-amber-400/35 bg-amber-500/15 text-amber-200",
+  low: "border-white/15 bg-white/5 text-slate-300",
 };
 
 const STATUS_BADGE = {
-  critical: "border-rose-300 bg-rose-100 text-rose-800",
-  high: "border-rose-200 bg-rose-50 text-rose-700",
-  low: "border-sky-200 bg-sky-50 text-sky-700",
-  borderline: "border-amber-200 bg-amber-50 text-amber-700",
-  normal: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  critical: "border-rose-400/50 bg-rose-500/25 text-rose-100",
+  high: "border-rose-400/35 bg-rose-500/15 text-rose-200",
+  low: "border-sky-400/35 bg-sky-500/15 text-sky-200",
+  borderline: "border-amber-400/35 bg-amber-500/15 text-amber-200",
+  normal: "border-emerald-400/35 bg-emerald-500/15 text-emerald-200",
 };
 
 const STATUS_ORDER = { critical: 0, high: 1, low: 2, borderline: 3, normal: 4 };
@@ -62,26 +71,98 @@ const STATUS_ORDER = { critical: 0, high: 1, low: 2, borderline: 3, normal: 4 };
 const MARKDOWN_COMPONENTS = {
   p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
   ul: ({ children }) => <ul className="mb-2 list-disc space-y-1 pl-5">{children}</ul>,
-  strong: ({ children }) => <strong className="font-semibold text-slate-900">{children}</strong>,
-  h3: ({ children }) => <h3 className="mb-1 mt-3 text-sm font-bold text-slate-900">{children}</h3>,
+  strong: ({ children }) => <strong className="font-bold text-white">{children}</strong>,
+  h3: ({ children }) => <h3 className="mb-1 mt-3 text-sm font-bold text-teal-200">{children}</h3>,
 };
 
-export default function ClinicalReportCard({ data, allowPrint = true }) {
+function buildShareText(data) {
+  const r = data?.clinical_report;
+  if (!r) return data?.reply || "Clinical Risk AI summary";
+  const lines = [
+    `Clinical Risk AI Summary (${(r.urgency_level || "routine").toUpperCase()})`,
+    r.headline,
+    "",
+    r.summary,
+  ];
+  if (r.possible_conditions?.length) {
+    lines.push("", "Possible Conditions:");
+    r.possible_conditions.slice(0, 4).forEach((c) => {
+      lines.push(`- ${c.name} (${c.likelihood})`);
+    });
+  }
+  if (r.precautions?.length) {
+    lines.push("", "Precautions:");
+    r.precautions.slice(0, 4).forEach((p) => lines.push(`- ${p}`));
+  }
+  if (r.recommended_specialists?.length) {
+    lines.push("", `Consult: ${r.recommended_specialists.join(", ")}`);
+  }
+  lines.push("", "Note: Educational summary only — please confirm with a qualified doctor.");
+  return lines.join("\n");
+}
+
+export default function ClinicalReportCard({
+  data,
+  language = "hinglish",
+  allowPrint = true,
+  autoReadBadge = false,
+}) {
+  const langCfg = getLanguageConfig(language);
+  const [speaking, setSpeaking] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    return () => stopSpeaking();
+  }, []);
+
   const report = data?.clinical_report;
   const mlAssessments = data?.ml_assessments || [];
   const symptoms = data?.extracted_symptoms || [];
   const findings = data?.report_findings || [];
 
+  const speechText =
+    report?.voice_script || report?.summary || data?.reply || "";
+
+  function toggleSpeak() {
+    if (speaking) {
+      stopSpeaking();
+      setSpeaking(false);
+      return;
+    }
+    const ok = speakText(speechText, {
+      lang: langCfg.ttsLang,
+      rate: 0.88,
+      onEnd: () => setSpeaking(false),
+      onError: () => setSpeaking(false),
+    });
+    if (ok) setSpeaking(true);
+  }
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(buildShareText(data));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard may be blocked in restricted contexts
+    }
+  }
+
+  function handleWhatsAppShare() {
+    const url = `https://wa.me/?text=${encodeURIComponent(buildShareText(data))}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
   if (!report) {
     return (
-      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm print-card">
-        <div className="flex items-center justify-between text-xs text-slate-500">
-          <span className="font-semibold text-teal-700">Clinical Assistant</span>
-          <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5">
-            model: {data?.model_used || "none"}
+      <div className="dark-glass space-y-3 rounded-3xl p-5 print-card">
+        <div className="flex items-center justify-between text-xs text-slate-400">
+          <span className="font-bold text-teal-300">Clinical Assistant</span>
+          <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5">
+            {data?.model_used || "none"}
           </span>
         </div>
-        <div className="text-sm leading-relaxed text-slate-700">
+        <div className="text-sm leading-relaxed text-slate-200">
           <ReactMarkdown components={MARKDOWN_COMPONENTS}>{data?.reply || ""}</ReactMarkdown>
         </div>
       </div>
@@ -90,56 +171,113 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
 
   const urgency = URGENCY_STYLES[report.urgency_level] || URGENCY_STYLES.routine;
   const UrgencyIcon = urgency.icon;
+  const isCritical =
+    report.urgency_level === "emergency" || report.urgency_level === "urgent";
   const sortedBiomarkers = [...(report.biomarkers || [])].sort(
     (a, b) => (STATUS_ORDER[a.status] ?? 5) - (STATUS_ORDER[b.status] ?? 5)
   );
   const abnormalCount = sortedBiomarkers.filter((b) => b.status !== "normal").length;
 
   return (
-    <div className="animate-fade-up space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 print-card">
+    <div className="dark-glass animate-fade-up space-y-5 rounded-3xl p-5 sm:p-6 print-card">
       {/* Header + Urgency Triage Banner */}
-      <div className={`flex flex-wrap items-start justify-between gap-3 rounded-2xl border p-4 ${urgency.wrap}`}>
-        <div className="flex items-start gap-3">
-          <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${urgency.badge}`}>
-            <UrgencyIcon className="h-5 w-5" />
-          </span>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${urgency.badge}`}>
-                {urgency.label}
-              </span>
-              {data?.file_name && (
-                <span className="rounded-full border border-black/10 bg-white/70 px-2.5 py-0.5 text-[10px] font-semibold">
-                  Report: {data.file_name}
+      <div className={`flex flex-col gap-4 rounded-2xl border p-4 sm:p-5 ${urgency.wrap}`}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <span className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${urgency.badge}`}>
+              <UrgencyIcon className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${urgency.badge}`}>
+                  {urgency.label}
                 </span>
+                {data?.file_name && (
+                  <span className="rounded-full border border-white/15 bg-black/25 px-2.5 py-0.5 text-[10px] font-semibold">
+                    {data.file_name}
+                  </span>
+                )}
+                {autoReadBadge && (
+                  <span className="rounded-full border border-teal-400/35 bg-teal-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-teal-100">
+                    Voice Ready
+                  </span>
+                )}
+              </div>
+              <h3 className="mt-2 text-base font-extrabold leading-snug text-white sm:text-xl">
+                {report.headline || "Clinical Report Summary"}
+              </h3>
+              {report.summary && (
+                <p className="mt-1.5 text-xs leading-relaxed opacity-95 sm:text-sm">
+                  {report.summary}
+                </p>
               )}
             </div>
-            <h3 className="mt-1.5 text-base font-extrabold leading-snug sm:text-lg">
-              {report.headline || "Clinical Report Summary"}
-            </h3>
-            {report.summary && (
-              <p className="mt-1 text-xs leading-relaxed opacity-90 sm:text-sm">
-                {report.summary}
-              </p>
-            )}
           </div>
-        </div>
 
-        <div className="no-print flex shrink-0 items-center gap-2">
-          <span className="rounded-lg border border-black/10 bg-white/75 px-2.5 py-1 text-[10px] font-semibold text-slate-600">
+          <span className="no-print rounded-lg border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] font-semibold text-slate-200">
             {data?.model_used || "ai"}
           </span>
+        </div>
+
+        {/* Action Bar: Voice Listen + WhatsApp + Copy + Print PDF */}
+        <div className="no-print flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+          <button
+            type="button"
+            onClick={toggleSpeak}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+              speaking
+                ? "bg-rose-500 text-white shadow-lg shadow-rose-500/30"
+                : "bg-gradient-to-r from-teal-400 to-cyan-400 text-slate-950 shadow-lg shadow-teal-500/25 hover:brightness-110"
+            }`}
+          >
+            {speaking ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+            {speaking ? langCfg.ui.stopAudio : langCfg.ui.listenReport}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleWhatsAppShare}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-100 transition hover:bg-emerald-500/25"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            WhatsApp Share
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-100 transition hover:bg-white/10"
+          >
+            {copied ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? langCfg.ui.copied : langCfg.ui.copySummary}
+          </button>
+
           {allowPrint && (
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-black/10 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-100 transition hover:bg-white/10"
             >
               <Printer className="h-3.5 w-3.5" />
               Print / PDF
             </button>
           )}
         </div>
+
+        {isCritical && (
+          <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-400/40 bg-rose-950/60 px-3.5 py-2.5 text-xs text-rose-100">
+            <span className="inline-flex items-center gap-2 font-bold">
+              <PhoneCall className="h-4 w-4 text-rose-300" />
+              {langCfg.ui.emergencyCall}
+            </span>
+            <a
+              href="tel:108"
+              className="rounded-lg bg-rose-500 px-3 py-1 text-[11px] font-extrabold text-white hover:bg-rose-400"
+            >
+              Call 108 Now
+            </a>
+          </div>
+        )}
       </div>
 
       {/* Extracted Symptom & Finding Tags */}
@@ -148,7 +286,7 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
           {symptoms.map((s) => (
             <span
               key={`s-${s}`}
-              className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-medium text-teal-800"
+              className="rounded-full border border-teal-400/25 bg-teal-500/12 px-2.5 py-1 text-[11px] font-semibold text-teal-200"
             >
               Symptom: {s}
             </span>
@@ -156,7 +294,7 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
           {findings.map((f) => (
             <span
               key={`f-${f}`}
-              className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-900"
+              className="rounded-full border border-amber-400/25 bg-amber-500/12 px-2.5 py-1 text-[11px] font-semibold text-amber-200"
             >
               {f}
             </span>
@@ -168,8 +306,8 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
       {report.possible_conditions?.length > 0 && (
         <section className="space-y-2.5">
           <div className="flex items-center gap-2">
-            <Stethoscope className="h-4 w-4 text-teal-600" />
-            <h4 className="text-sm font-bold text-slate-900">
+            <Stethoscope className="h-4 w-4 text-teal-300" />
+            <h4 className="text-sm font-extrabold text-white">
               Possible Conditions to Discuss With a Doctor
             </h4>
           </div>
@@ -177,20 +315,20 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
             {report.possible_conditions.map((cond, idx) => (
               <div
                 key={`${cond.name}-${idx}`}
-                className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                className="rounded-2xl border border-white/10 bg-black/25 p-4"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm font-bold text-slate-900">{cond.name}</p>
+                  <p className="text-sm font-bold text-white">{cond.name}</p>
                   <span
                     className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
                       LIKELIHOOD_BADGE[cond.likelihood] || LIKELIHOOD_BADGE.moderate
                     }`}
                   >
-                    {cond.likelihood} likelihood
+                    {cond.likelihood}
                   </span>
                 </div>
                 {cond.reasoning && (
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
                     {cond.reasoning}
                   </p>
                 )}
@@ -199,7 +337,7 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
                     {cond.supporting_markers.map((m) => (
                       <span
                         key={m}
-                        className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700"
+                        className="rounded-md border border-white/10 bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold text-slate-200"
                       >
                         {m}
                       </span>
@@ -217,35 +355,35 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
         <section className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <FlaskConical className="h-4 w-4 text-cyan-600" />
-              <h4 className="text-sm font-bold text-slate-900">
+              <FlaskConical className="h-4 w-4 text-cyan-300" />
+              <h4 className="text-sm font-extrabold text-white">
                 Lab Biomarkers Breakdown
               </h4>
             </div>
-            <span className="text-[11px] font-semibold text-slate-500">
+            <span className="text-[11px] font-semibold text-slate-400">
               {sortedBiomarkers.length} readings ·{" "}
-              <span className={abnormalCount > 0 ? "text-rose-600" : "text-emerald-600"}>
+              <span className={abnormalCount > 0 ? "text-rose-300" : "text-emerald-300"}>
                 {abnormalCount} abnormal / borderline
               </span>
             </span>
           </div>
-          <div className="overflow-x-auto rounded-2xl border border-slate-200">
+          <div className="overflow-x-auto rounded-2xl border border-white/10 bg-black/25">
             <table className="w-full min-w-[560px] text-left text-xs">
-              <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+              <thead className="border-b border-white/10 bg-white/[0.04] text-[10px] uppercase tracking-wider text-slate-400">
                 <tr>
-                  <th className="px-4 py-2.5 font-semibold">Parameter</th>
-                  <th className="px-4 py-2.5 font-semibold">Result</th>
-                  <th className="px-4 py-2.5 font-semibold">Reference</th>
-                  <th className="px-4 py-2.5 font-semibold">Status</th>
-                  <th className="px-4 py-2.5 font-semibold">Clinical Meaning</th>
+                  <th className="px-4 py-2.5 font-bold">Parameter</th>
+                  <th className="px-4 py-2.5 font-bold">Result</th>
+                  <th className="px-4 py-2.5 font-bold">Reference</th>
+                  <th className="px-4 py-2.5 font-bold">Status</th>
+                  <th className="px-4 py-2.5 font-bold">Clinical Meaning</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
+              <tbody className="divide-y divide-white/[0.06]">
                 {sortedBiomarkers.map((b, idx) => (
-                  <tr key={`${b.name}-${idx}`} className={b.status !== "normal" ? "bg-rose-50/20" : ""}>
-                    <td className="px-4 py-2.5 font-semibold text-slate-900">{b.name}</td>
-                    <td className="px-4 py-2.5 font-bold text-slate-800">{b.value}</td>
-                    <td className="px-4 py-2.5 text-slate-500">{b.reference_range || "—"}</td>
+                  <tr key={`${b.name}-${idx}`} className={b.status !== "normal" ? "bg-rose-500/[0.04]" : ""}>
+                    <td className="px-4 py-2.5 font-semibold text-white">{b.name}</td>
+                    <td className="px-4 py-2.5 font-extrabold text-teal-200">{b.value}</td>
+                    <td className="px-4 py-2.5 text-slate-400">{b.reference_range || "—"}</td>
                     <td className="px-4 py-2.5">
                       <span
                         className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
@@ -255,7 +393,7 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
                         {b.status}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 text-slate-600">{b.interpretation || "—"}</td>
+                    <td className="px-4 py-2.5 text-slate-300">{b.interpretation || "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -268,8 +406,8 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
       {mlAssessments.length > 0 && (
         <section className="space-y-2.5">
           <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-teal-600" />
-            <h4 className="text-sm font-bold text-slate-900">
+            <Activity className="h-4 w-4 text-teal-300" />
+            <h4 className="text-sm font-extrabold text-white">
               Auto-Triggered Calibrated ML + SHAP Risk Models
             </h4>
           </div>
@@ -277,19 +415,19 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
             {mlAssessments.map((assess) => (
               <div
                 key={assess.disease}
-                className="rounded-2xl border border-teal-200/80 bg-gradient-to-br from-teal-50/40 to-white p-4"
+                className="rounded-2xl border border-teal-400/25 bg-gradient-to-br from-teal-950/40 to-black/30 p-4"
               >
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs font-extrabold uppercase tracking-wide text-teal-700">
+                    <p className="text-xs font-extrabold uppercase tracking-wide text-teal-300">
                       {assess.disease} Risk Model · {assess.prediction.model_name}
                     </p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-slate-400">
                       {assess.provided_fields.length} extracted fields ·{" "}
                       {assess.imputed_fields.length} median-imputed fields
                     </p>
                   </div>
-                  <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-slate-600 border border-slate-200">
+                  <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] font-semibold text-slate-300">
                     AUC {assess.prediction.model_metrics?.roc_auc}
                   </span>
                 </div>
@@ -318,15 +456,15 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
       {(report.precautions?.length > 0 || report.lifestyle_tips?.length > 0) && (
         <div className="grid gap-4 md:grid-cols-2">
           {report.precautions?.length > 0 && (
-            <section className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+            <section className="rounded-2xl border border-amber-400/20 bg-amber-500/[0.06] p-4">
               <div className="mb-2.5 flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-amber-600" />
-                <h4 className="text-sm font-bold text-slate-900">Precautions to Take</h4>
+                <ShieldAlert className="h-4 w-4 text-amber-300" />
+                <h4 className="text-sm font-bold text-white">Precautions to Take</h4>
               </div>
-              <ul className="space-y-2 text-xs leading-relaxed text-slate-700">
+              <ul className="space-y-2 text-xs leading-relaxed text-slate-200">
                 {report.precautions.map((p, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
                     <span>{p}</span>
                   </li>
                 ))}
@@ -335,15 +473,15 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
           )}
 
           {report.lifestyle_tips?.length > 0 && (
-            <section className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+            <section className="rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.06] p-4">
               <div className="mb-2.5 flex items-center gap-2">
-                <HeartPulse className="h-4 w-4 text-emerald-600" />
-                <h4 className="text-sm font-bold text-slate-900">Diet & Lifestyle Guidance</h4>
+                <HeartPulse className="h-4 w-4 text-emerald-300" />
+                <h4 className="text-sm font-bold text-white">Diet & Lifestyle Guidance</h4>
               </div>
-              <ul className="space-y-2 text-xs leading-relaxed text-slate-700">
+              <ul className="space-y-2 text-xs leading-relaxed text-slate-200">
                 {report.lifestyle_tips.map((t, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                    <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300" />
                     <span>{t}</span>
                   </li>
                 ))}
@@ -357,8 +495,8 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
       {report.medication_guidance?.length > 0 && (
         <section className="space-y-2.5">
           <div className="flex items-center gap-2">
-            <Pill className="h-4 w-4 text-indigo-600" />
-            <h4 className="text-sm font-bold text-slate-900">
+            <Pill className="h-4 w-4 text-indigo-300" />
+            <h4 className="text-sm font-extrabold text-white">
               Medication & Treatment Options (Educational)
             </h4>
           </div>
@@ -366,38 +504,38 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
             {report.medication_guidance.map((med, idx) => (
               <div
                 key={`${med.name}-${idx}`}
-                className="rounded-2xl border border-indigo-100 bg-indigo-50/40 p-4"
+                className="rounded-2xl border border-indigo-400/20 bg-indigo-500/[0.08] p-4"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-300">
                       {med.category}
                     </p>
-                    <p className="mt-0.5 text-sm font-bold text-slate-900">{med.name}</p>
+                    <p className="mt-0.5 text-sm font-bold text-white">{med.name}</p>
                   </div>
                   <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
                       med.rx_required
-                        ? "bg-rose-100 text-rose-700"
-                        : "bg-emerald-100 text-emerald-700"
+                        ? "border-rose-400/35 bg-rose-500/20 text-rose-200"
+                        : "border-emerald-400/35 bg-emerald-500/20 text-emerald-200"
                     }`}
                   >
                     {med.rx_required ? "Rx Only" : "OTC / Supportive"}
                   </span>
                 </div>
                 {med.purpose && (
-                  <p className="mt-1.5 text-xs text-slate-700">{med.purpose}</p>
+                  <p className="mt-1.5 text-xs text-slate-200">{med.purpose}</p>
                 )}
                 {med.note && (
-                  <p className="mt-1.5 text-[11px] font-medium text-indigo-900/80">
+                  <p className="mt-1.5 text-[11px] font-medium text-indigo-200/85">
                     Note: {med.note}
                   </p>
                 )}
               </div>
             ))}
           </div>
-          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[11px] text-amber-900">
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+          <div className="flex items-start gap-2 rounded-xl border border-amber-400/25 bg-amber-500/10 px-3.5 py-2.5 text-[11px] text-amber-100">
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
             <span>{report.medicine_disclaimer}</span>
           </div>
         </section>
@@ -410,18 +548,18 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
         <div className="grid gap-4 lg:grid-cols-12">
           {(report.recommended_tests?.length > 0 ||
             report.recommended_specialists?.length > 0) && (
-            <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 lg:col-span-7">
+            <section className="space-y-3 rounded-2xl border border-white/10 bg-black/25 p-4 lg:col-span-7">
               {report.recommended_tests?.length > 0 && (
                 <div>
-                  <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-800">
-                    <ClipboardList className="h-3.5 w-3.5 text-teal-600" />
+                  <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-white">
+                    <ClipboardList className="h-3.5 w-3.5 text-teal-300" />
                     Suggested Confirmatory / Follow-up Tests
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {report.recommended_tests.map((test) => (
                       <span
                         key={test}
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700"
+                        className="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-slate-200"
                       >
                         {test}
                       </span>
@@ -431,14 +569,14 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
               )}
               {report.recommended_specialists?.length > 0 && (
                 <div>
-                  <p className="mb-2 text-xs font-bold text-slate-800">
+                  <p className="mb-2 text-xs font-bold text-white">
                     Specialists to Consult
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {report.recommended_specialists.map((spec) => (
                       <span
                         key={spec}
-                        className="rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-800"
+                        className="rounded-lg border border-teal-400/30 bg-teal-500/15 px-2.5 py-1 text-[11px] font-bold text-teal-200"
                       >
                         {spec}
                       </span>
@@ -450,15 +588,15 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
           )}
 
           {report.red_flags?.length > 0 && (
-            <section className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 lg:col-span-5">
-              <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-rose-800">
-                <AlertOctagon className="h-4 w-4" />
+            <section className="rounded-2xl border border-rose-400/30 bg-rose-500/10 p-4 lg:col-span-5">
+              <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-rose-200">
+                <AlertOctagon className="h-4 w-4 text-rose-300" />
                 Red Flags — Seek Urgent Care If
               </div>
-              <ul className="space-y-1.5 text-[11px] leading-relaxed text-rose-900">
+              <ul className="space-y-1.5 text-[11px] leading-relaxed text-rose-100">
                 {report.red_flags.map((rf, idx) => (
                   <li key={idx} className="flex items-start gap-1.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-600" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-400" />
                     <span>{rf}</span>
                   </li>
                 ))}
@@ -469,7 +607,7 @@ export default function ClinicalReportCard({ data, allowPrint = true }) {
       )}
 
       {data?.disclaimer && (
-        <p className="border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+        <p className="border-t border-white/10 pt-3 text-[11px] text-slate-400">
           {data.disclaimer}
         </p>
       )}

@@ -12,10 +12,22 @@ export default function RiskGauge({
 
   const palette =
     tier === "High"
-      ? { stroke: "#e11d48", badge: "bg-rose-50 text-rose-700 border-rose-200" }
+      ? {
+          stroke: "#fb7185",
+          glow: "drop-shadow(0 0 10px rgba(251, 113, 133, 0.5))",
+          badge: "bg-rose-500/15 text-rose-200 border-rose-400/35",
+        }
       : tier === "Moderate"
-      ? { stroke: "#d97706", badge: "bg-amber-50 text-amber-700 border-amber-200" }
-      : { stroke: "#059669", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+      ? {
+          stroke: "#fbbf24",
+          glow: "drop-shadow(0 0 10px rgba(251, 191, 36, 0.45))",
+          badge: "bg-amber-500/15 text-amber-200 border-amber-400/35",
+        }
+      : {
+          stroke: "#34d399",
+          glow: "drop-shadow(0 0 10px rgba(52, 211, 153, 0.45))",
+          badge: "bg-emerald-500/15 text-emerald-200 border-emerald-400/35",
+        };
 
   return (
     <div className="flex flex-col items-center gap-2">
@@ -26,7 +38,7 @@ export default function RiskGauge({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#e2e8f0"
+            stroke="rgba(255,255,255,0.1)"
             strokeWidth={strokeWidth}
           />
           <circle
@@ -39,25 +51,26 @@ export default function RiskGauge({
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={offset}
+            style={{ filter: palette.glow }}
             className="transition-all duration-700 ease-out"
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span
-            className={`font-bold text-slate-900 ${
+            className={`font-extrabold text-white ${
               compact ? "text-xl" : "text-3xl"
             }`}
           >
             {clamped.toFixed(1)}%
           </span>
-          <span className="text-[11px] font-medium text-slate-500">
+          <span className="text-[11px] font-medium text-slate-400">
             Risk Score
           </span>
         </div>
       </div>
 
       <span
-        className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${palette.badge}`}
+        className={`rounded-full border px-3 py-0.5 text-xs font-bold ${palette.badge}`}
       >
         {tier} Risk
       </span>
