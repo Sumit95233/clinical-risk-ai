@@ -62,7 +62,7 @@ Built with **React 19**, **Vite 8**, **Tailwind CSS v4**, **FastAPI**, **Postgre
 
 ## Product Screenshots
 
-> All screenshots below were captured directly from the live React + FastAPI application using an isolated demo dataset (`aarav.demo@example.com` and fictional family profiles).
+> All screenshots below were captured directly from the live React + FastAPI application using an isolated demo dataset (`Sumit Raj` with fictional family profiles and lab values).
 
 ### Bento Command Overview
 Editorial dashboard combining quick-launch tiles (**Voice Care Studio**, **Report AI**, **Risk Radar**), live activity stats, clickable workflow cards, and model ROC-AUC indicators over a 60fps DNA/aurora backdrop.
