@@ -17,11 +17,26 @@ def classify_risk_tier(prob: float) -> str:
     return "High"
 
 
+DIABETES_ZERO_AS_MISSING = {
+    "glucose",
+    "blood_pressure",
+    "skin_thickness",
+    "insulin",
+    "bmi",
+}
+
+
 def run_prediction(disease: str, payload: dict) -> dict:
     artifact, explainer = registry.get(disease)
     raw_features = artifact["raw_features"]
 
-    row = {feat: payload.get(feat) for feat in raw_features}
+    row = {}
+    for feat in raw_features:
+        val = payload.get(feat)
+        # Match training preprocessing where 0 is clinically impossible -> impute median
+        if disease == "diabetes" and feat in DIABETES_ZERO_AS_MISSING and val == 0:
+            val = None
+        row[feat] = val
     X_df = pd.DataFrame([row], columns=raw_features)
     X_t = artifact["preprocessor"].transform(X_df)
 

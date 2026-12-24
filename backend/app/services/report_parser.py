@@ -122,7 +122,9 @@ def extract_clinical_data(
     except json.JSONDecodeError:
         return ExtractedClinicalData()
 
-    def _coerce_dict(raw_d: dict, string_fields: set[str] | None = None) -> dict:
+    def _coerce_dict(raw_d: dict | None, string_fields: set[str] | None = None) -> dict:
+        if not isinstance(raw_d, dict):
+            return {}
         out = {}
         str_set = string_fields or set()
         int_fields = {"sex", "cp", "fbs", "restecg", "exang", "slope", "ca", "thal", "pregnancies", "age"}
@@ -137,11 +139,21 @@ def extract_clinical_data(
                     continue
         return out
 
+    if not isinstance(parsed, dict):
+        return ExtractedClinicalData()
+
+    raw_symptoms = parsed.get("symptoms") or []
+    raw_findings = parsed.get("report_findings") or []
+    if not isinstance(raw_symptoms, list):
+        raw_symptoms = []
+    if not isinstance(raw_findings, list):
+        raw_findings = []
+
     kidney_str_cols = {"rbc", "pc", "pcc", "ba", "htn", "dm", "cad", "appet", "pe", "ane"}
     return ExtractedClinicalData(
-        symptoms=[str(s).strip() for s in parsed.get("symptoms", []) if str(s).strip()],
-        report_findings=[str(f).strip() for f in parsed.get("report_findings", []) if str(f).strip()],
-        heart=_coerce_dict(parsed.get("heart", {})),
-        diabetes=_coerce_dict(parsed.get("diabetes", {})),
-        kidney=_coerce_dict(parsed.get("kidney", {}), kidney_str_cols),
+        symptoms=[str(s).strip() for s in raw_symptoms if s is not None and str(s).strip()],
+        report_findings=[str(f).strip() for f in raw_findings if f is not None and str(f).strip()],
+        heart=_coerce_dict(parsed.get("heart")),
+        diabetes=_coerce_dict(parsed.get("diabetes")),
+        kidney=_coerce_dict(parsed.get("kidney"), kidney_str_cols),
     )
