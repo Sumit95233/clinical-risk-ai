@@ -327,7 +327,7 @@ export default function AuthPage({
                   <p className="text-[11.5px] leading-relaxed text-slate-300">
                     <span className="text-[#fed7c5]">“मुझे दो दिन से बुखार और खांसी है”</span>
                     <span className="mx-1.5 text-white/25">→</span>
-                    <span className="text-white">Instant Hindi/English care advice, red flags &amp; audio readout.</span>
+                    <span className="text-white">Instant care advice, red flags &amp; audio readout in any language.</span>
                   </p>
                 </div>
               )}
